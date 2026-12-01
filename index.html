@@ -205,6 +205,7 @@ th.today{background:#e2f1f7!important;color:var(--pri)}
       <span class="sp"></span>
       <button class="btn ok" id="bPaid" data-i="markPaid"></button>
       <button class="btn bad" id="bUnpaid" data-i="markUnpaid"></button>
+      <button class="btn" id="bCash" data-i="cashPaySel" style="border-color:#6b7b86"></button>
       <button class="btn acc" id="bRcptGroup" data-i="rcptGroup"></button>
       <button class="btn" id="bExport" data-i="exportXlsx"></button>
       <button class="btn" id="bPrint" data-i="printReq"></button>
@@ -434,7 +435,7 @@ matchTo:'Ghép với nhân công',newWorker:'+ Tạo mới',doImport:'Nhập và
 mismatch:'Tiền trên file chấm công khác Công × Đơn giá: ',skipZero:'Bỏ người 0 công',overwriteQ:'Tháng này đã có bảng lương. Thay các dòng nháp/chờ chuyển bằng dữ liệu mới? (dòng đã chuyển giữ nguyên)',
 approveQ:'Duyệt {n} dòng, tổng {amt} và gửi kế toán?',approved:'Đã duyệt, kế toán có thể chuyển tiền',
 paidQ:'Xác nhận đã chuyển {n} người, tổng {amt}?',paidTitle:'Xác nhận đã chuyển tiền',refHint:'Mã giao dịch (có thể để trống, nhập riêng từng người trong bảng)',
-rcpt:'Giấy ký nhận',rcptTake:'📷 Chụp',rcptGroup:'📷 Giấy ký nhận chung',rcptView:'🖼 Xem',rcptDone:'Hoàn tất',rcptMissing:'Đã chuyển · thiếu giấy ký',rcptWarn:'{n} người đã chuyển tiền nhưng CHƯA có giấy ký nhận',rcptGroupQ:'Gắn 1 ảnh giấy ký nhận chung cho {n} người đã chọn?',rcptUploaded:'Đã lưu giấy ký nhận',rcptDel:'Xoá ảnh này?',rcptRule:'Chỉ tính ĐỦ khi đã chuyển tiền VÀ có ảnh giấy ký nhận.',completeAmt:'Hoàn tất (đủ giấy)',rcptUploading:'Đang tải ảnh…',selectFirst:'Chọn ít nhất 1 dòng',missingAccWarn:'{n} người chưa có số TK/ví nhận tiền',unpaidWarn:'{n} người đã duyệt nhưng chưa chuyển',draftWarn:'{n} dòng chưa duyệt',mismatchWarn:'{n} dòng lệch tiền so với file chấm công',allGood:'Không có gì cần xử lý 👍',
+cashPay:'💵 Tiền mặt',cashPaySel:'💵 Trả tiền mặt + chụp giấy',cashQ:'Trả TIỀN MẶT cho {n} người, tổng {amt}? Bước tiếp theo: chụp giấy ký nhận (1 ảnh chung).',cashDone:'Đã trả tiền mặt + lưu giấy ký nhận',rcpt:'Giấy ký nhận',rcptTake:'📷 Chụp',rcptGroup:'📷 Giấy ký nhận chung',rcptView:'🖼 Xem',rcptDone:'Hoàn tất',rcptMissing:'Đã chuyển · thiếu giấy ký',rcptWarn:'{n} người đã chuyển tiền nhưng CHƯA có giấy ký nhận',rcptGroupQ:'Gắn 1 ảnh giấy ký nhận chung cho {n} người đã chọn?',rcptUploaded:'Đã lưu giấy ký nhận',rcptDel:'Xoá ảnh này?',rcptRule:'Chỉ tính ĐỦ khi đã chuyển tiền VÀ có ảnh giấy ký nhận.',completeAmt:'Hoàn tất (đủ giấy)',rcptUploading:'Đang tải ảnh…',selectFirst:'Chọn ít nhất 1 dòng',missingAccWarn:'{n} người chưa có số TK/ví nhận tiền',unpaidWarn:'{n} người đã duyệt nhưng chưa chuyển',draftWarn:'{n} dòng chưa duyệt',mismatchWarn:'{n} dòng lệch tiền so với file chấm công',allGood:'Không có gì cần xử lý 👍',
 worker:'Nhân công',edit:'Sửa',del:'Xoá',delQ:'Xoá dòng này?',
 wkGroupWorker:'Công nhân (ngày công)',wkGroupStaff:'Nhân viên (cuối tuần)',
 oldPass:'Mật khẩu cũ',newPass:'Mật khẩu mới',passChanged:'Đã đổi mật khẩu',role:'Quyền',fullName:'Tên hiển thị',username:'Tên đăng nhập',password:'Mật khẩu',
@@ -461,7 +462,7 @@ matchTo:'Match to worker',newWorker:'+ Create new',doImport:'Import into payroll
 mismatch:'Amount in timesheet differs from Days × Fee: ',skipZero:'Skip people with 0 days',overwriteQ:'This month already has a payroll. Replace draft/to-transfer lines with new data? (transferred lines are kept)',
 approveQ:'Approve {n} lines, total {amt}, and send to accounting?',approved:'Approved — accounting can transfer now',
 paidQ:'Confirm {n} people transferred, total {amt}?',paidTitle:'Confirm transfers',refHint:'Transaction ref (optional, can be entered per person in the table)',
-rcpt:'Signed receipt',rcptTake:'📷 Photo',rcptGroup:'📷 Shared signed receipt',rcptView:'🖼 View',rcptDone:'Complete',rcptMissing:'Transferred · receipt missing',rcptWarn:'{n} people transferred but WITHOUT a signed receipt',rcptGroupQ:'Attach one shared signed-receipt photo to the {n} selected people?',rcptUploaded:'Signed receipt saved',rcptDel:'Delete this photo?',rcptRule:'A payment counts as COMPLETE only when transferred AND the signed receipt photo is attached.',completeAmt:'Complete (receipt)',rcptUploading:'Uploading photo…',selectFirst:'Select at least one line',missingAccWarn:'{n} people have no account/wallet',unpaidWarn:'{n} approved but not transferred',draftWarn:'{n} lines not approved',mismatchWarn:'{n} lines differ from the timesheet amount',allGood:'Nothing to handle 👍',
+cashPay:'💵 Cash',cashPaySel:'💵 Pay cash + photo receipt',cashQ:'Pay {n} people in CASH, total {amt}? Next: take a photo of the signed receipt (one shared photo).',cashDone:'Paid in cash + receipt saved',rcpt:'Signed receipt',rcptTake:'📷 Photo',rcptGroup:'📷 Shared signed receipt',rcptView:'🖼 View',rcptDone:'Complete',rcptMissing:'Transferred · receipt missing',rcptWarn:'{n} people transferred but WITHOUT a signed receipt',rcptGroupQ:'Attach one shared signed-receipt photo to the {n} selected people?',rcptUploaded:'Signed receipt saved',rcptDel:'Delete this photo?',rcptRule:'A payment counts as COMPLETE only when transferred AND the signed receipt photo is attached.',completeAmt:'Complete (receipt)',rcptUploading:'Uploading photo…',selectFirst:'Select at least one line',missingAccWarn:'{n} people have no account/wallet',unpaidWarn:'{n} approved but not transferred',draftWarn:'{n} lines not approved',mismatchWarn:'{n} lines differ from the timesheet amount',allGood:'Nothing to handle 👍',
 worker:'Worker',edit:'Edit',del:'Delete',delQ:'Delete this line?',
 wkGroupWorker:'Worker (daily)',wkGroupStaff:'Staff (weekend)',
 oldPass:'Old password',newPass:'New password',passChanged:'Password changed',role:'Role',fullName:'Display name',username:'Username',password:'Password',
@@ -488,7 +489,7 @@ matchTo:'Konekte ak travayè',newWorker:'+ Kreye nouvo',doImport:'Enpòte nan pe
 mismatch:'Montan sou fèy prezans diferan de Jou × Pri: ',skipZero:'Sote moun ki gen 0 jou',overwriteQ:'Mwa sa a gen pewòl deja. Ranplase liy bouyon/pou voye yo? (liy voye deja rete)',
 approveQ:'Apwouve {n} liy, total {amt}, epi voye bay kontablite?',approved:'Apwouve — kontablite ka voye lajan',
 paidQ:'Konfime {n} moun resevwa, total {amt}?',paidTitle:'Konfime transfè',refHint:'Ref tranzaksyon (opsyonèl, ka mete pou chak moun nan tablo a)',
-rcpt:'Resi siyen',rcptTake:'📷 Foto',rcptGroup:'📷 Resi siyen komen',rcptView:'🖼 Gade',rcptDone:'Konplè',rcptMissing:'Voye · manke resi',rcptWarn:'{n} moun resevwa lajan men POKO gen resi siyen',rcptGroupQ:'Mete yon sèl foto resi komen pou {n} moun ki chwazi yo?',rcptUploaded:'Resi sere',rcptDel:'Efase foto sa a?',rcptRule:'Yon peman KONPLÈ sèlman lè lajan voye EPI foto resi siyen an la.',completeAmt:'Konplè (resi)',rcptUploading:'Ap voye foto…',selectFirst:'Chwazi omwen yon liy',missingAccWarn:'{n} moun pa gen kont/bous',unpaidWarn:'{n} apwouve men poko voye',draftWarn:'{n} liy poko apwouve',mismatchWarn:'{n} liy diferan de fèy prezans',allGood:'Pa gen anyen pou regle 👍',
+cashPay:'💵 Kach',cashPaySel:'💵 Peye kach + foto resi',cashQ:'Peye {n} moun an KACH, total {amt}? Apre sa: pran foto resi siyen an (yon sèl foto).',cashDone:'Peye kach + resi sere',rcpt:'Resi siyen',rcptTake:'📷 Foto',rcptGroup:'📷 Resi siyen komen',rcptView:'🖼 Gade',rcptDone:'Konplè',rcptMissing:'Voye · manke resi',rcptWarn:'{n} moun resevwa lajan men POKO gen resi siyen',rcptGroupQ:'Mete yon sèl foto resi komen pou {n} moun ki chwazi yo?',rcptUploaded:'Resi sere',rcptDel:'Efase foto sa a?',rcptRule:'Yon peman KONPLÈ sèlman lè lajan voye EPI foto resi siyen an la.',completeAmt:'Konplè (resi)',rcptUploading:'Ap voye foto…',selectFirst:'Chwazi omwen yon liy',missingAccWarn:'{n} moun pa gen kont/bous',unpaidWarn:'{n} apwouve men poko voye',draftWarn:'{n} liy poko apwouve',mismatchWarn:'{n} liy diferan de fèy prezans',allGood:'Pa gen anyen pou regle 👍',
 worker:'Travayè',edit:'Modifye',del:'Efase',delQ:'Efase liy sa a?',
 wkGroupWorker:'Travayè (pa jou)',wkGroupStaff:'Anplwaye (wikenn)',
 oldPass:'Ansyen modpas',newPass:'Nouvo modpas',passChanged:'Modpas chanje',role:'Wòl',fullName:'Non',username:'Non itilizatè',password:'Modpas',
@@ -657,7 +658,7 @@ function enterApp() {
   $('whoName').textContent = S.fullName || S.me; $('whoRole').textContent = S.role;
   document.querySelectorAll('.adm').forEach(function (e) { e.classList.toggle('hide', !isAdmin()); });
   document.querySelectorAll('.att').forEach(function (e) { e.classList.toggle('hide', !canAtt()); });
-  $('bPaid').classList.toggle('hide', !canPay()); $('bRcptGroup').classList.toggle('hide', !canPay()); $('bUnpaid').classList.toggle('hide', !canPay());
+  $('bPaid').classList.toggle('hide', !canPay()); $('bRcptGroup').classList.toggle('hide', !canPay()); $('bCash').classList.toggle('hide', !canPay()); $('bUnpaid').classList.toggle('hide', !canPay());
   var tab = sessionStorage.getItem('ld_tab') || (S.role === 'account' || S.role === 'ketoan' ? 'bank' : S.role === 'chamcong' ? 'att' : 'dash');
   if (weOnly()) { document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('hide', b.dataset.t !== 'att'); }); tab = 'att'; $('aType').value = 'WEEKEND'; document.querySelector('#aTypeSeg [data-ty=DUMEZ]').classList.add('hide'); }
   if (S.role === 'chamcong') { document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('hide', ['att', 'work'].indexOf(b.dataset.t) < 0); }); if (['att', 'work'].indexOf(tab) < 0) tab = 'att'; }
@@ -1069,15 +1070,16 @@ function renderBank() {
     h += '<tr>' + (pay ? '<td><input type="checkbox" class="chk bsel" data-id="' + esc(l.id) + '"' + (BSEL[l.id] ? ' checked' : '') + '></td>' : '') + '<td>' + (i + 1) + '</td><td><b>' + esc(l.name) + '</b><div class="small muted">' + fm(l.days) + ' × ' + fm(l.rate) + (l.otHours ? ' + ' + l.otHours + 'h OT' : '') + (l.advance ? ' − ' + fm(l.advance) : '') + '</div></td><td><span class="tag tg-' + l.type + '">' + t(l.type) + '</span></td>' +
       '<td class="n"><b style="font-size:15px">' + fm(l.net) + '</b></td>' +
       '<td>' + (p.payMethod ? '<span class="dot" style="background:' + MCOL[p.payMethod] + '"></span>' + esc(p.payMethod) : '<span class="badic">' + t('noAccount') + '</span>') + '</td><td>' + esc(p.bank || '') + '</td>' +
-      '<td>' + (p.account ? '<b>' + esc(p.account) + '</b><button class="copy" data-cp="' + esc(p.account) + '">copy</button>' : '<span class="badic">' + t('noAccount') + '</span>') + '</td><td>' + esc(p.accountName || '') + '</td>' +
+      '<td>' + (p.account ? '<b>' + esc(p.account) + '</b><button class="copy" data-cp="' + esc(p.account) + '">copy</button>' : p.payMethod === 'Cash' ? '<span class="muted">—</span>' : '<span class="badic">' + t('noAccount') + '</span>') + '</td><td>' + esc(p.accountName || '') + '</td>' +
       '<td>' + stTag(l) + '</td>' +
       '<td>' + (pay && unpaid ? '<input type="text" data-ref="' + esc(l.id) + '" value="' + esc(l.txRef || '') + '" style="width:120px">' : esc(l.txRef || '')) + '</td>' +
       '<td>' + esc(l.paidDate || '') + '</td><td>' + esc(l.paidBy || '') + '</td>' +
       '<td>' + (hasRcpt(l) ? '<button class="btn sm" data-rv="' + esc(l.id) + '">' + t('rcptView') + '</button><div class="small muted">' + esc(String(l.receiptAt || '').slice(0, 10)) + '</div>' : (pay ? '<button class="btn sm acc" data-rc="' + esc(l.id) + '">' + t('rcptTake') + '</button>' : '<span class="muted">—</span>')) + '</td>' +
-      '<td>' + (pay && unpaid ? '<button class="btn sm ok" data-pay1="' + esc(l.id) + '">✔</button>' : '') + (isAdmin() && unpaid ? ' <button class="btn sm" title="' + esc(t('useLatestAcc')) + '" data-ref1="' + esc(l.id) + '">↻</button>' : '') + '</td></tr>';
+      '<td>' + (pay && unpaid ? '<button class="btn sm ok" data-pay1="' + esc(l.id) + '">✔</button> <button class="btn sm" data-cash1="' + esc(l.id) + '" title="' + esc(t('cashPay')) + '">💵</button>' : '') + (isAdmin() && unpaid ? ' <button class="btn sm" title="' + esc(t('useLatestAcc')) + '" data-ref1="' + esc(l.id) + '">↻</button>' : '') + '</td></tr>';
   });
   h += '</tbody><tfoot><tr>' + (pay ? '<td></td>' : '') + '<td></td><td>' + t('totalWords') + ' (' + L.length + ')</td><td></td><td class="n">' + fm(sumBy(L, function (l) { return l.net; })) + '</td><td colspan="10"></td></tr></tfoot>';
   $('bTable').innerHTML = h;
+  $('bTable').querySelectorAll('[data-cash1]').forEach(function (b) { b.onclick = function () { payCash([b.dataset.cash1]); }; });
   $('bTable').querySelectorAll('[data-rc]').forEach(function (b) { b.onclick = function () { pickReceipt([b.dataset.rc]); }; });
   $('bTable').querySelectorAll('[data-rv]').forEach(function (b) { b.onclick = function () { viewReceipt(S.lines.find(function (x) { return x.id === b.dataset.rv; })); }; });
   $('bTable').querySelectorAll('[data-cp]').forEach(function (b) { b.onclick = function () { copyTxt(b.dataset.cp); }; });
@@ -1109,7 +1111,7 @@ function compressImg(file) {
     rd.onerror = rej; rd.readAsDataURL(file);
   });
 }
-function pickReceipt(ids) {
+function pickReceipt(ids, after) {
   var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment');
   inp.onchange = async function () {
     var f = inp.files[0]; if (!f) return;
@@ -1121,7 +1123,8 @@ function pickReceipt(ids) {
       var r = { receiptId: 'local', receiptAt: new Date().toISOString(), receiptBy: S.me };
       if (online()) { var j = await api('uploadReceipt', { ids: ids, dataUrl: data, name: name }); r.receiptId = j.fileId; r.receiptAt = j.at; }
       L.forEach(function (l) { Object.assign(l, r); if (!online()) l.receiptData = data; });
-      saveLocal(); toast(t('rcptUploaded')); renderBank();
+      saveLocal();
+      if (after) await after(); else { toast(t('rcptUploaded')); renderBank(); }
     } catch (e) { toast(t('errSave') + e.message, true); }
   };
   inp.click();
@@ -1147,6 +1150,19 @@ $('bRcptGroup').onclick = async function () {
   if (!(await confirmBox(t('rcptGroupQ', { n: ids.length })))) return;
   pickReceipt(ids);
 };
+async function payCash(ids) {
+  var L = S.lines.filter(function (l) { return ids.indexOf(l.id) >= 0 && l.status === 'APPROVED'; });
+  if (!L.length) return toast(t('selectFirst'), true);
+  if (!(await confirmBox(t('cashQ', { n: L.length, amt: gds(sumBy(L, function (l) { return l.net; })) })))) return;
+  var today = new Date().toISOString().slice(0, 10);
+  pickReceipt(L.map(function (l) { return l.id; }), async function () {
+    var items = L.map(function (l) { return { id: l.id, status: 'PAID', txRef: l.txRef || 'CASH', paidDate: today, payMethod: 'Cash' }; });
+    if (online()) await api('pay', { items: items });
+    items.forEach(function (it) { var l = S.lines.find(function (x) { return x.id === it.id; }); l.status = 'PAID'; l.txRef = it.txRef; l.paidDate = today; l.paidBy = S.me; l.payMethod = 'Cash'; l.bank = ''; l.account = ''; });
+    saveLocal(); BSEL = {}; toast(t('cashDone')); renderBank();
+  });
+}
+$('bCash').onclick = function () { payCash(Object.keys(BSEL).filter(function (k) { return BSEL[k]; })); };
 async function markPaid(ids, on) {
   if (!ids.length) return toast(t('selectFirst'), true);
   var L = S.lines.filter(function (l) { return ids.indexOf(l.id) >= 0 && l.status === (on ? 'APPROVED' : 'PAID'); });

@@ -143,6 +143,7 @@ function handle_(req) {
           status: it.status, txRef: it.txRef || '', paidDate: it.paidDate || '', paidBy: it.status === 'PAID' ? me.username : '',
           updatedAt: new Date().toISOString(), updatedBy: me.username
         });
+        if (it.payMethod === 'Cash') updateWhere_(SH.LINES, 'id', it.id, { payMethod: 'Cash', bank: '', account: '' });
         n++;
       });
       log_(me.username, 'pay', n + ' dòng');
