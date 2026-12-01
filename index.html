@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trả lương nhân công Dumez</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#14232e;--mut:#5d6f7c;--line:#dfe6eb;--bg:#f3f6f8;--card:#fff;--pri:#0f5d7a;--pri2:#0b4459;--acc:#e0912f;--ok:#1d8a55;--okbg:#e5f5ec;--warn:#b86e00;--warnbg:#fff3df;--bad:#c23b32;--badbg:#fde9e7;--info:#2a64b5;--infobg:#e7f0fb;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:linear-gradient(120deg,var(--pri2),var(--pri));color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .logo{width:38px;height:38px;border-radius:9px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-weight:800;font-size:18px}
+header h1{font-size:17px;margin:0;font-weight:700}
+header .sub{font-size:12px;opacity:.8}
+header .sp{flex:1}
+.langs button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;margin-left:3px;font-size:12px}
+.langs button.on{background:#fff;color:var(--pri2);font-weight:700}
+.who{font-size:12px;text-align:right}
+.who b{display:block;font-size:13px}
+.lnk{background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer;font-size:12px;padding:0}
+nav{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:2px;padding:0 14px;overflow-x:auto;position:sticky;top:0;z-index:5}
+nav button{border:none;background:none;padding:12px 14px;cursor:pointer;color:var(--mut);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--pri);border-bottom-color:var(--pri)}
+main{padding:18px;max-width:1500px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar .sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--pri)}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.bad{color:var(--bad)}
+.btn.sm{padding:3px 8px;font-size:12px;border-radius:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+select,input[type=text],input[type=number],input[type=password],input[type=date],input[type=url],textarea{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.kpi .l{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.kpi .v{font-size:22px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--mut);margin-top:2px}
+.kpi.ok .v{color:var(--ok)}.kpi.warn .v{color:var(--warn)}.kpi.pri .v{color:var(--pri)}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:68vh}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f7fafb;font-size:12px;color:var(--mut);position:sticky;top:0;z-index:1;font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:800;background:#f7fafb;position:sticky;bottom:0}
+tr:hover td{background:#fafcfd}
+td input[type=number]{width:74px;padding:4px 6px;text-align:right}
+td input[type=text]{width:120px;padding:4px 6px}
+.tag{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.st-DRAFT{background:#eef1f4;color:#55636e}.st-APPROVED{background:var(--infobg);color:var(--info)}.st-PAID{background:var(--okbg);color:var(--ok)}
+.tg-DUMEZ{background:#efe9fb;color:#5b3ba8}.tg-WEEKEND{background:#fff0e0;color:#a85b00}
+.warnic{color:var(--warn);cursor:help;font-weight:800}
+.badic{color:var(--bad);cursor:help;font-weight:800}
+.muted{color:var(--mut)}
+.small{font-size:12px}
+.hide{display:none!important}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.frm{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;align-items:center}
+.frm label{font-size:13px;color:var(--mut);font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(15,30,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;z-index:50;overflow:auto}
+.modal .box{background:#fff;border-radius:12px;width:min(960px,100%);padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal .box.sm{width:min(520px,100%)}
+.modal h2{margin:0 0 14px;font-size:17px}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#14232e;color:#fff;padding:10px 18px;border-radius:8px;z-index:99;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.toast.err{background:var(--bad)}
+.login{max-width:380px;margin:8vh auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px}
+.login h2{margin:0 0 4px}
+.login input{width:100%;margin-bottom:10px}
+.hbars .r{display:grid;grid-template-columns:120px 1fr 120px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.hbars .t{height:14px;background:#eef2f5;border-radius:7px;overflow:hidden;display:flex}
+.hbars .t i{display:block;height:100%}
+.alert{border-radius:8px;padding:9px 12px;margin:6px 0;font-size:13px}
+.alert.w{background:var(--warnbg);color:#7a4a00}.alert.b{background:var(--badbg);color:#8d241d}.alert.i{background:var(--infobg);color:#1d4a85}.alert.o{background:var(--okbg);color:#155f3b}
+.pill{display:inline-flex;gap:4px;align-items:center;background:#f0f4f6;border-radius:6px;padding:2px 7px;font-size:12px}
+.chk{width:16px;height:16px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.copy{cursor:pointer;border:none;background:#eef3f6;border-radius:5px;padding:1px 6px;font-size:11px;margin-left:4px}
+.conn{font-size:11.5px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.18)}
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important;padding:0;font-size:11.5px}
+  #printArea table{width:100%}
+  #printArea th,#printArea td{border:1px solid #444;padding:4px 5px;white-space:normal}
+  #printArea th{position:static;background:#e9eef1!important;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:A4 landscape;margin:12mm}
+}
+.ph{display:flex;justify-content:space-between;margin-bottom:10px}
+.ph .c{text-align:center;font-weight:700}
+.sig{display:flex;justify-content:space-around;margin-top:26px;text-align:center;font-weight:700}
+.sig div{min-width:150px}
+.sig small{display:block;font-weight:400;margin-top:60px;color:#555}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">₲</div>
+  <div><h1 data-i="appTitle"></h1><div class="sub" data-i="appSub"></div></div>
+  <div class="sp"></div>
+  <span class="conn" id="connState"></span>
+  <div class="langs"><button data-l="vi">VI</button><button data-l="en">EN</button><button data-l="ht">HT</button></div>
+  <div class="who hide" id="whoBox"><b id="whoName"></b><span id="whoRole"></span> · <button class="lnk" id="btnPass" data-i="changePass"></button> · <button class="lnk" id="btnLogout" data-i="logout"></button></div>
+</header>
+
+<div id="loginView" class="login">
+  <h2 data-i="login"></h2>
+  <p class="muted small" data-i="loginHint"></p>
+  <input type="text" id="lgUser" autocomplete="username" placeholder="username">
+  <input type="password" id="lgPass" autocomplete="current-password" placeholder="password">
+  <button class="btn pri" style="width:100%;justify-content:center" id="lgBtn" data-i="loginBtn"></button>
+  <p class="small muted" id="lgMsg"></p>
+  <details class="small"><summary data-i="serverCfg"></summary>
+    <p class="muted" data-i="serverCfgHint"></p>
+    <input type="url" id="lgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%">
+  </details>
+</div>
+
+<div id="appView" class="hide">
+<nav id="tabs">
+  <button data-t="dash" data-i="tDash"></button>
+  <button data-t="pay" data-i="tPayroll"></button>
+  <button data-t="bank" data-i="tBank"></button>
+  <button data-t="work" data-i="tWorkers"></button>
+  <button data-t="hist" data-i="tHist"></button>
+  <button data-t="set" data-i="tSet"></button>
+</nav>
+<main>
+  <!-- DASHBOARD -->
+  <section id="v-dash">
+    <div class="bar"><b data-i="month"></b><select id="dMonth"></select><span class="sp"></span><button class="btn" data-act="reload" data-i="reload"></button></div>
+    <div class="kpis" id="dKpis"></div>
+    <div class="grid2">
+      <div class="card"><h3 data-i="byStatus"></h3><div class="hbars" id="dStatus"></div><h3 style="margin-top:18px" data-i="byMethod"></h3><div class="hbars" id="dMethod"></div></div>
+      <div class="card"><h3 data-i="needAttention"></h3><div id="dAlerts"></div></div>
+    </div>
+    <div class="card"><h3 data-i="trend"></h3><div class="hbars" id="dTrend"></div></div>
+  </section>
+
+  <!-- PAYROLL -->
+  <section id="v-pay" class="hide">
+    <div class="bar">
+      <b data-i="month"></b><select id="pMonth"></select>
+      <select id="pType"></select>
+      <input type="text" id="pSearch" data-ph="search" style="width:170px">
+      <span class="sp"></span>
+      <button class="btn acc adm" id="pImport" data-i="importTs"></button>
+      <button class="btn adm" id="pAdd" data-i="addLine"></button>
+      <button class="btn pri adm" id="pSave" data-i="save"></button>
+      <button class="btn ok adm" id="pApprove" data-i="approve"></button>
+      <button class="btn adm" id="pUnapprove" data-i="unapprove"></button>
+      <button class="btn" id="pPrint" data-i="printReq"></button>
+    </div>
+    <div id="pInfo"></div>
+    <div class="tw"><table id="pTable"></table></div>
+    <p class="small muted" data-i="payFormula"></p>
+  </section>
+
+  <!-- BANK / ACCOUNTANT -->
+  <section id="v-bank" class="hide">
+    <div class="bar">
+      <b data-i="month"></b><select id="bMonth"></select>
+      <select id="bType"></select>
+      <select id="bStatus"></select>
+      <select id="bMethod"></select>
+      <span class="sp"></span>
+      <button class="btn ok" id="bPaid" data-i="markPaid"></button>
+      <button class="btn bad" id="bUnpaid" data-i="markUnpaid"></button>
+      <button class="btn" id="bExport" data-i="exportXlsx"></button>
+      <button class="btn" id="bPrint" data-i="printReq"></button>
+    </div>
+    <div class="kpis" id="bKpis"></div>
+    <div class="tw"><table id="bTable"></table></div>
+  </section>
+
+  <!-- WORKERS -->
+  <section id="v-work" class="hide">
+    <div class="bar">
+      <input type="text" id="wSearch" data-ph="search" style="width:200px">
+      <select id="wFilter"></select>
+      <span class="sp"></span>
+      <button class="btn pri adm" id="wAdd" data-i="addWorker"></button>
+      <button class="btn" id="wExport" data-i="exportXlsx"></button>
+    </div>
+    <div class="tw"><table id="wTable"></table></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="v-hist" class="hide">
+    <div class="bar"><b data-i="year"></b><select id="hYear"></select><select id="hType"></select><input type="text" id="hSearch" data-ph="search" style="width:180px"><span class="sp"></span><button class="btn" id="hExport" data-i="exportXlsx"></button></div>
+    <div class="tw"><table id="hTable"></table></div>
+    <p class="small muted" data-i="histHint"></p>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="v-set" class="hide">
+    <div class="grid2">
+      <div class="card">
+        <h3 data-i="serverCfg"></h3>
+        <p class="small muted" data-i="serverCfgHint"></p>
+        <div class="frm">
+          <label>Apps Script URL</label><input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div class="mfoot" style="justify-content:flex-start"><button class="btn pri" id="sUrlSave" data-i="saveConnect"></button><button class="btn" id="sTest" data-i="testConn"></button><button class="btn adm" id="sPush" data-i="pushLocal"></button></div>
+        <p id="sConnMsg" class="small"></p>
+      </div>
+      <div class="card adm">
+        <h3 data-i="payRules"></h3>
+        <div class="frm">
+          <label data-i="rateDumez"></label><input type="number" id="sRateD">
+          <label data-i="rateWeekend"></label><input type="number" id="sRateW">
+          <label data-i="otRate"></label><input type="number" id="sOt">
+          <label data-i="company"></label><input type="text" id="sCompany">
+          <label data-i="signers"></label><input type="text" id="sSigners">
+        </div>
+        <div class="mfoot" style="justify-content:flex-start"><button class="btn pri" id="sRuleSave" data-i="save"></button></div>
+      </div>
+    </div>
+    <div class="card adm">
+      <h3 data-i="users"></h3>
+      <div class="bar"><span class="sp"></span><button class="btn pri" id="uAdd" data-i="addUser"></button></div>
+      <div class="tw" style="max-height:none"><table id="uTable"></table></div>
+      <p class="small muted" data-i="rolesHint"></p>
+    </div>
+  </section>
+</main>
+</div>
+
+<div id="modalHost"></div>
+<div id="printArea"></div>
+
+<script>
+/* ===== Timesheet parser (TIME SHEET / TIMESHEET WEEKEND + FEE sheet) ===== */
+var TS = (function () {
+  var MONTHS = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+  function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function key(s) { return norm(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); }
+  function nameKey(s) { return norm(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' '); }
+  function num(v) { if (typeof v === 'number') return v; var n = parseFloat(String(v || '').replace(/[, ]/g, '')); return isNaN(n) ? 0 : n; }
+  function detectMonth(text) {
+    var m = String(text || '').toUpperCase().match(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\.?\s*[-–]?\s*(20\d\d)\b/);
+    if (!m) return null;
+    var mm = MONTHS[m[1]];
+    return m[2] + '-' + (mm < 10 ? '0' : '') + mm;
+  }
+  function grid(ws) { return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true }); }
+  function findCell(rows, maxR, test) {
+    for (var r = 0; r < Math.min(maxR, rows.length); r++) {
+      var row = rows[r] || [];
+      for (var c = 0; c < row.length; c++) if (row[c] != null && test(norm(row[c]), r, c)) return { r: r, c: c };
+    }
+    return null;
+  }
+  function rateFromText(t) {
+    var m = String(t || '').replace(/,/g, '').match(/(\d{3,5})\s*G/i);
+    return m ? +m[1] : 0;
+  }
+
+  /* Parse a TIME SHEET-like sheet */
+  function parseTimesheet(ws, sheetName) {
+    var rows = grid(ws);
+    var title = norm((rows[0] || [])[0]);
+    var month = detectMonth(title) || detectMonth(sheetName);
+    var type = /WEEKEND/i.test(title + ' ' + sheetName) ? 'WEEKEND' : 'DUMEZ';
+    var nameC = findCell(rows, 6, function (v) { return /^(full\s*)?name$/i.test(v); });
+    if (!nameC) return null;
+    var hdr = nameC.r;
+    var totalC = findCell(rows, hdr + 1, function (v) { return v === 'TOTAL'; }) || findCell(rows, hdr + 1, function (v) { return /^total$/i.test(v); });
+    if (!totalC) return null;
+    var moneyC = findCell(rows, hdr + 1, function (v, r, c) { return /^total$/i.test(v) && c > totalC.c; });
+    var noteC = findCell(rows, hdr + 1, function (v, r, c) { return /^note$/i.test(v) && c > totalC.c; });
+    var giveC = findCell(rows, hdr + 1, function (v, r, c) { return /^give$/i.test(v) && c > totalC.c; });
+    function col(re) { var x = findCell(rows, hdr + 1, function (v) { return re.test(v); }); return x ? x.c : -1; }
+    var statC = col(/^statut$/i), phoneC = col(/^phone\s*1?$/i), idC = col(/^employee\s*id$/i), manC = col(/^manage$/i);
+    // global rate cell (e.g. =1100*1.5 on header row after TOTAL)
+    var hdrRate = 0;
+    (rows[hdr] || []).forEach(function (v, c) { if (c > totalC.c && typeof v === 'number' && v >= 100) hdrRate = v; });
+    // day columns
+    var dayCols = [];
+    var hrow = rows[hdr] || [];
+    for (var c = nameC.c + 1; c < totalC.c; c++) {
+      var v = hrow[c];
+      if (typeof v === 'number' && v >= 1 && v <= 31) dayCols.push({ c: c, d: v });
+    }
+    // keep only strictly increasing sequence of real days (drop the "32" helper etc.)
+    var out = [];
+    for (var r = hdr + 1; r < rows.length; r++) {
+      var row = rows[r] || [];
+      var joined = row.slice(0, nameC.c + 1).map(norm).join(' ');
+      if (/total\s*come\s*work/i.test(joined)) break;
+      var name = norm(row[nameC.c]);
+      if (!name || name === '0' || /^(asset|hr)\s*dept$/i.test(name)) continue;
+      var days = [];
+      dayCols.forEach(function (dc) { if (num(row[dc.c]) > 0) days.push(dc.d); });
+      var total = row[totalC.c] != null ? num(row[totalC.c]) : days.length;
+      var money = moneyC ? num(row[moneyC.c]) : 0;
+      var note = noteC ? norm(row[noteC.c]) : '';
+      var rate = rateFromText(note) || hdrRate || (total > 0 && money > 0 ? Math.round(money / total) : 0);
+      out.push({
+        name: name,
+        status: statC >= 0 ? norm(row[statC]) : '',
+        manage: manC >= 0 ? norm(row[manC]) : '',
+        phone: phoneC >= 0 ? norm(row[phoneC]).replace(/[^\d-]/g, '') : '',
+        empId: idC >= 0 ? norm(row[idC]) : '',
+        days: total,
+        dayList: days,
+        rate: rate,
+        sheetAmount: money,
+        given: giveC ? num(row[giveC.c]) : 0,
+        remark: norm(row[row.length - 1] && row.length - 1 > totalC.c + 3 ? row[row.length - 1] : '')
+      });
+    }
+    return { sheet: sheetName, title: title, month: month, type: type, dayCount: dayCols.length, rows: out };
+  }
+
+  /* Parse FEE sheet: OT hours (Qty/Hrs), fee/day, advance (Fanfan Give Already) */
+  function parseFee(ws, sheetName) {
+    var rows = grid(ws);
+    var title = norm((rows[0] || [])[0]);
+    var month = detectMonth(title) || detectMonth(sheetName);
+    var nameC = findCell(rows, 5, function (v) { return /^full\s*name$/i.test(v); });
+    if (!nameC) return null;
+    function col(re) { var x = findCell(rows, 5, function (v) { return re.test(v); }); return x ? x.c : -1; }
+    var feeC = col(/^fee\/day$/i), otC = col(/^qty\/hrs$/i), giveC = col(/give\s*already/i), noteC = col(/^note$/i);
+    var map = {};
+    for (var r = nameC.r + 1; r < rows.length; r++) {
+      var row = rows[r] || [];
+      var name = norm(row[nameC.c]);
+      if (!name || name === '0' || /^working days$/i.test(name)) continue;
+      map[nameKey(name)] = {
+        name: name,
+        fee: feeC >= 0 ? num(row[feeC]) : 0,
+        otHours: otC >= 0 ? num(row[otC]) : 0,
+        advance: giveC >= 0 ? num(row[giveC]) : 0,
+        note: noteC >= 0 ? norm(row[noteC]) : ''
+      };
+    }
+    return { sheet: sheetName, month: month, map: map };
+  }
+
+  /* Parse whole workbook → list of timesheets with FEE info merged */
+  function parseWorkbook(wb) {
+    var sheets = [], fees = {};
+    wb.SheetNames.forEach(function (n) {
+      var ws = wb.Sheets[n];
+      try {
+        if (/^FEE\b/i.test(n)) { var f = parseFee(ws, n); if (f && f.month) fees[f.month] = f; }
+        else if (/TIME\s*SHEET/i.test(n)) { var t = parseTimesheet(ws, n); if (t && t.month && t.rows.length) sheets.push(t); }
+      } catch (e) { console.warn('parse fail', n, e); }
+    });
+    sheets.forEach(function (t) {
+      var f = t.type === 'DUMEZ' ? fees[t.month] : null;
+      t.hasFee = !!f;
+      t.rows.forEach(function (row) {
+        var fe = f && f.map[nameKey(row.name)];
+        row.otHours = fe ? fe.otHours : 0;
+        row.advance = fe ? fe.advance : 0;
+        if (fe && fe.fee) row.rate = fe.fee;
+        row.feeNote = fe ? fe.note : '';
+        row.expected = Math.round(row.days * row.rate);
+        row.mismatch = row.sheetAmount > 0 && Math.abs(row.sheetAmount - row.expected) >= 1;
+      });
+    });
+    sheets.sort(function (a, b) { return a.month < b.month ? 1 : a.month > b.month ? -1 : 0; });
+    return sheets;
+  }
+  return { parseWorkbook: parseWorkbook, nameKey: nameKey, key: key, detectMonth: detectMonth };
+})();
+if (typeof module !== 'undefined') module.exports = TS;
+
+</script>
+<script>
+/* ======================= I18N ======================= */
+var I18N = {
+vi:{appTitle:'Trả lương nhân công Dumez',appSub:'Chấm công → Bảng lương → Kế toán chuyển khoản · Phòng QLTS',login:'Đăng nhập',loginHint:'Admin nhập chấm công & duyệt; Kế toán xác nhận đã chuyển tiền.',loginBtn:'Đăng nhập',serverCfg:'Kết nối Google Sheet',serverCfgHint:'Dán URL Web App (Apps Script /exec). Để trống = lưu tạm trên máy này.',logout:'Đăng xuất',changePass:'Đổi mật khẩu',
+tDash:'Tổng quan',tPayroll:'Bảng lương',tBank:'Chuyển khoản (Kế toán)',tWorkers:'Nhân công & TK nhận',tHist:'Lịch sử',tSet:'Cài đặt',
+month:'Tháng',year:'Năm',reload:'Tải lại',byStatus:'Theo trạng thái',byMethod:'Theo hình thức nhận',needAttention:'Cần xử lý',trend:'Tổng chi theo tháng',
+importTs:'⬆ Nhập file chấm công',addLine:'+ Thêm dòng',save:'Lưu',approve:'✔ Duyệt & gửi kế toán',unapprove:'Huỷ duyệt',printReq:'🖨 In đề nghị thanh toán',
+search:'Tìm tên…',allTypes:'Tất cả loại',DUMEZ:'Ngày công Dumez',WEEKEND:'Làm cuối tuần',allStatus:'Tất cả trạng thái',allMethods:'Tất cả hình thức',
+DRAFT:'Nháp',APPROVED:'Chờ chuyển',PAID:'Đã chuyển',
+no:'STT',name:'Họ tên',type:'Loại',days:'Công',rate:'Đơn giá',ot:'Giờ OT',otAmt:'Tiền OT',bonus:'Thưởng/PC',advance:'Đã ứng',deduct:'Khấu trừ',gross:'Tổng',net:'Thực nhận',method:'Nhận qua',account:'Số TK / ví',bank:'Ngân hàng',accName:'Chủ TK',status:'Trạng thái',txRef:'Mã giao dịch',paidDate:'Ngày chuyển',paidBy:'Người chuyển',note:'Ghi chú',phone:'Điện thoại',group:'Nhóm',empId:'Mã NV',aliases:'Tên khác (phẩy)',active:'Đang làm',actions:'',
+payFormula:'Thực nhận = Công × Đơn giá + Giờ OT × giá OT + Thưởng/PC − Đã ứng − Khấu trừ. Dòng đã duyệt bị khoá; dòng đã chuyển không bị ghi đè khi nhập lại file.',
+markPaid:'✔ Đánh dấu đã chuyển',markUnpaid:'Huỷ đã chuyển',exportXlsx:'⬇ Xuất Excel',
+addWorker:'+ Thêm nhân công',allWorkers:'Tất cả',missingAcc:'Thiếu TK nhận',inactive:'Nghỉ',
+histHint:'Bấm vào ô số tiền để xem chi tiết dòng lương.',
+saveConnect:'Lưu & kết nối',testConn:'Kiểm tra',pushLocal:'Đẩy dữ liệu máy này lên Sheet',payRules:'Quy định tính lương',rateDumez:'Đơn giá ngày Dumez',rateWeekend:'Đơn giá ngày cuối tuần',otRate:'Giá 1 giờ OT (sau 16h)',company:'Tên đơn vị (in)',signers:'Người ký (phẩy)',
+users:'Tài khoản',addUser:'+ Thêm tài khoản',rolesHint:'admin: toàn quyền · ketoan: xem, đánh dấu đã chuyển, xuất file · xem: chỉ xem.',
+people:'Người',totalDays:'Tổng công',totalNet:'Tổng thực nhận',paidAmt:'Đã chuyển',remainAmt:'Còn phải chuyển',draftAmt:'Chưa duyệt',
+saved:'Đã lưu',savedLocal:'Đã lưu trên máy (chưa có Google Sheet)',errSave:'Lỗi lưu: ',noData:'Chưa có dữ liệu tháng này. Bấm "Nhập file chấm công".',
+importTitle:'Nhập file chấm công',chooseFile:'Chọn file Excel chấm công (TIME SHEET…)',pickSheet:'Chọn bảng chấm công',rows:'dòng',withFee:'có sheet FEE (lấy giờ OT + tiền đã ứng)',
+matchTo:'Ghép với nhân công',newWorker:'+ Tạo mới',doImport:'Nhập vào bảng lương',cancel:'Huỷ',close:'Đóng',ok:'Đồng ý',
+mismatch:'Tiền trên file chấm công khác Công × Đơn giá: ',skipZero:'Bỏ người 0 công',overwriteQ:'Tháng này đã có bảng lương. Thay các dòng nháp/chờ chuyển bằng dữ liệu mới? (dòng đã chuyển giữ nguyên)',
+approveQ:'Duyệt {n} dòng, tổng {amt} và gửi kế toán?',approved:'Đã duyệt, kế toán có thể chuyển tiền',
+paidQ:'Xác nhận đã chuyển {n} người, tổng {amt}?',paidTitle:'Xác nhận đã chuyển tiền',refHint:'Mã giao dịch (có thể để trống, nhập riêng từng người trong bảng)',
+selectFirst:'Chọn ít nhất 1 dòng',missingAccWarn:'{n} người chưa có số TK/ví nhận tiền',unpaidWarn:'{n} người đã duyệt nhưng chưa chuyển',draftWarn:'{n} dòng chưa duyệt',mismatchWarn:'{n} dòng lệch tiền so với file chấm công',allGood:'Không có gì cần xử lý 👍',
+worker:'Nhân công',edit:'Sửa',del:'Xoá',delQ:'Xoá dòng này?',
+wkGroupWorker:'Công nhân (ngày công)',wkGroupStaff:'Nhân viên (cuối tuần)',
+oldPass:'Mật khẩu cũ',newPass:'Mật khẩu mới',passChanged:'Đã đổi mật khẩu',role:'Quyền',fullName:'Tên hiển thị',username:'Tên đăng nhập',password:'Mật khẩu',
+loginFail:'Sai tài khoản hoặc mật khẩu',connOk:'Kết nối Google Sheet OK',connLocal:'Lưu trên máy',connErr:'Lỗi kết nối',
+reqTitle:'ĐỀ NGHỊ THANH TOÁN TIỀN CÔNG CHO NHÂN CÔNG LÀM VIỆC TẠI DUMEZ — THÁNG {m}',reqTitleW:'ĐỀ NGHỊ THANH TOÁN TIỀN CÔNG LÀM CUỐI TUẦN TẠI DUMEZ — THÁNG {m}',sign:'Ký nhận',totalWords:'Tổng cộng',
+defaultPassWarn:'Bạn đang dùng mật khẩu mặc định — hãy đổi ngay.',noAccount:'chưa có',copied:'Đã copy',useLatestAcc:'Cập nhật TK từ danh sách nhân công'},
+en:{appTitle:'Dumez Workers Payroll',appSub:'Timesheet → Payroll → Accounting transfers · Asset Mgmt Dept',login:'Sign in',loginHint:'Admin imports timesheets & approves; Accounting confirms transfers.',loginBtn:'Sign in',serverCfg:'Google Sheet connection',serverCfgHint:'Paste the Web App URL (Apps Script /exec). Empty = saved on this device only.',logout:'Sign out',changePass:'Change password',
+tDash:'Overview',tPayroll:'Payroll',tBank:'Transfers (Accounting)',tWorkers:'Workers & accounts',tHist:'History',tSet:'Settings',
+month:'Month',year:'Year',reload:'Reload',byStatus:'By status',byMethod:'By payment method',needAttention:'Needs attention',trend:'Total paid per month',
+importTs:'⬆ Import timesheet',addLine:'+ Add line',save:'Save',approve:'✔ Approve & send to accounting',unapprove:'Unapprove',printReq:'🖨 Print payment request',
+search:'Search name…',allTypes:'All types',DUMEZ:'Dumez daily work',WEEKEND:'Weekend work',allStatus:'All statuses',allMethods:'All methods',
+DRAFT:'Draft',APPROVED:'To transfer',PAID:'Transferred',
+no:'No',name:'Full name',type:'Type',days:'Days',rate:'Fee/day',ot:'OT hrs',otAmt:'OT amount',bonus:'Bonus',advance:'Advance',deduct:'Deduction',gross:'Gross',net:'Net pay',method:'Paid via',account:'Account / wallet',bank:'Bank',accName:'Account holder',status:'Status',txRef:'Transaction ref',paidDate:'Paid on',paidBy:'Paid by',note:'Note',phone:'Phone',group:'Group',empId:'Emp. ID',aliases:'Other names (comma)',active:'Active',actions:'',
+payFormula:'Net = Days × Fee/day + OT hrs × OT rate + Bonus − Advance − Deduction. Approved lines are locked; transferred lines are never overwritten by a re-import.',
+markPaid:'✔ Mark as transferred',markUnpaid:'Undo transferred',exportXlsx:'⬇ Export Excel',
+addWorker:'+ Add worker',allWorkers:'All',missingAcc:'Missing account',inactive:'Inactive',
+histHint:'Click an amount to see the payroll line.',
+saveConnect:'Save & connect',testConn:'Test',pushLocal:'Push this device\'s data to Sheet',payRules:'Pay rules',rateDumez:'Dumez daily fee',rateWeekend:'Weekend daily fee',otRate:'OT hourly rate (after 4 PM)',company:'Company name (print)',signers:'Signers (comma)',
+users:'Users',addUser:'+ Add user',rolesHint:'admin: full access · ketoan: view, mark transferred, export · xem: view only.',
+people:'People',totalDays:'Total days',totalNet:'Total net pay',paidAmt:'Transferred',remainAmt:'Left to transfer',draftAmt:'Not approved',
+saved:'Saved',savedLocal:'Saved on this device (no Google Sheet yet)',errSave:'Save error: ',noData:'No data for this month. Click "Import timesheet".',
+importTitle:'Import timesheet',chooseFile:'Choose the timesheet Excel file (TIME SHEET…)',pickSheet:'Choose a timesheet',rows:'rows',withFee:'has FEE sheet (OT hours + advances)',
+matchTo:'Match to worker',newWorker:'+ Create new',doImport:'Import into payroll',cancel:'Cancel',close:'Close',ok:'OK',
+mismatch:'Amount in timesheet differs from Days × Fee: ',skipZero:'Skip people with 0 days',overwriteQ:'This month already has a payroll. Replace draft/to-transfer lines with new data? (transferred lines are kept)',
+approveQ:'Approve {n} lines, total {amt}, and send to accounting?',approved:'Approved — accounting can transfer now',
+paidQ:'Confirm {n} people transferred, total {amt}?',paidTitle:'Confirm transfers',refHint:'Transaction ref (optional, can be entered per person in the table)',
+selectFirst:'Select at least one line',missingAccWarn:'{n} people have no account/wallet',unpaidWarn:'{n} approved but not transferred',draftWarn:'{n} lines not approved',mismatchWarn:'{n} lines differ from the timesheet amount',allGood:'Nothing to handle 👍',
+worker:'Worker',edit:'Edit',del:'Delete',delQ:'Delete this line?',
+wkGroupWorker:'Worker (daily)',wkGroupStaff:'Staff (weekend)',
+oldPass:'Old password',newPass:'New password',passChanged:'Password changed',role:'Role',fullName:'Display name',username:'Username',password:'Password',
+loginFail:'Wrong username or password',connOk:'Google Sheet connected',connLocal:'Saved locally',connErr:'Connection error',
+reqTitle:'REQUEST TO SUPPORT FEE FOR COLLABORATORS WHO WORK AT DUMEZ FOR THE MONTH OF {m}',reqTitleW:'REQUEST TO PAY WEEKEND WORK AT DUMEZ FOR THE MONTH OF {m}',sign:'Signature',totalWords:'Total',
+defaultPassWarn:'You are using the default password — change it now.',noAccount:'none',copied:'Copied',useLatestAcc:'Refresh accounts from worker list'},
+ht:{appTitle:'Peman travayè Dumez',appSub:'Fèy prezans → Pewòl → Kontablite voye lajan · Depatman Byen',login:'Konekte',loginHint:'Admin enpòte fèy prezans epi apwouve; Kontablite konfime transfè yo.',loginBtn:'Konekte',serverCfg:'Koneksyon Google Sheet',serverCfgHint:'Kole URL Web App la (Apps Script /exec). Vid = sere sou aparèy sa a sèlman.',logout:'Dekonekte',changePass:'Chanje modpas',
+tDash:'Apèsi',tPayroll:'Pewòl',tBank:'Transfè (Kontablite)',tWorkers:'Travayè & kont',tHist:'Istwa',tSet:'Paramèt',
+month:'Mwa',year:'Ane',reload:'Rechaje',byStatus:'Pa estati',byMethod:'Pa mwayen peman',needAttention:'Pou regle',trend:'Total pa mwa',
+importTs:'⬆ Enpòte fèy prezans',addLine:'+ Ajoute liy',save:'Sere',approve:'✔ Apwouve & voye bay kontablite',unapprove:'Anile apwobasyon',printReq:'🖨 Enprime demann peman',
+search:'Chèche non…',allTypes:'Tout kalite',DUMEZ:'Jou travay Dumez',WEEKEND:'Travay wikenn',allStatus:'Tout estati',allMethods:'Tout mwayen',
+DRAFT:'Bouyon',APPROVED:'Pou voye',PAID:'Voye deja',
+no:'No',name:'Non konplè',type:'Kalite',days:'Jou',rate:'Pri/jou',ot:'È siplemantè',otAmt:'Lajan siplemantè',bonus:'Bonis',advance:'Avans',deduct:'Retni',gross:'Total',net:'Pou resevwa',method:'Resevwa pa',account:'Kont / bous',bank:'Bank',accName:'Mèt kont',status:'Estati',txRef:'Ref tranzaksyon',paidDate:'Dat voye',paidBy:'Voye pa',note:'Nòt',phone:'Telefòn',group:'Gwoup',empId:'ID',aliases:'Lòt non (vigil)',active:'Aktif',actions:'',
+payFormula:'Pou resevwa = Jou × Pri + È siplemantè × pri + Bonis − Avans − Retni. Liy apwouve yo bloke; liy ki voye deja pa janm chanje lè ou re-enpòte.',
+markPaid:'✔ Make voye',markUnpaid:'Anile voye',exportXlsx:'⬇ Ekspòte Excel',
+addWorker:'+ Ajoute travayè',allWorkers:'Tout',missingAcc:'Pa gen kont',inactive:'Pa aktif',
+histHint:'Klike sou yon montan pou wè detay liy lan.',
+saveConnect:'Sere & konekte',testConn:'Teste',pushLocal:'Voye done aparèy sa a nan Sheet',payRules:'Règ peman',rateDumez:'Pri jou Dumez',rateWeekend:'Pri jou wikenn',otRate:'Pri è siplemantè (apre 4è)',company:'Non antrepriz (enprime)',signers:'Siyatè (vigil)',
+users:'Itilizatè',addUser:'+ Ajoute itilizatè',rolesHint:'admin: tout dwa · ketoan: gade, make voye, ekspòte · xem: gade sèlman.',
+people:'Moun',totalDays:'Total jou',totalNet:'Total pou peye',paidAmt:'Voye deja',remainAmt:'Rete pou voye',draftAmt:'Pa apwouve',
+saved:'Sere',savedLocal:'Sere sou aparèy la (pa gen Google Sheet)',errSave:'Erè: ',noData:'Pa gen done pou mwa sa a. Klike "Enpòte fèy prezans".',
+importTitle:'Enpòte fèy prezans',chooseFile:'Chwazi fichye Excel fèy prezans (TIME SHEET…)',pickSheet:'Chwazi fèy prezans',rows:'liy',withFee:'gen fèy FEE (è siplemantè + avans)',
+matchTo:'Konekte ak travayè',newWorker:'+ Kreye nouvo',doImport:'Enpòte nan pewòl',cancel:'Anile',close:'Fèmen',ok:'Dakò',
+mismatch:'Montan sou fèy prezans diferan de Jou × Pri: ',skipZero:'Sote moun ki gen 0 jou',overwriteQ:'Mwa sa a gen pewòl deja. Ranplase liy bouyon/pou voye yo? (liy voye deja rete)',
+approveQ:'Apwouve {n} liy, total {amt}, epi voye bay kontablite?',approved:'Apwouve — kontablite ka voye lajan',
+paidQ:'Konfime {n} moun resevwa, total {amt}?',paidTitle:'Konfime transfè',refHint:'Ref tranzaksyon (opsyonèl, ka mete pou chak moun nan tablo a)',
+selectFirst:'Chwazi omwen yon liy',missingAccWarn:'{n} moun pa gen kont/bous',unpaidWarn:'{n} apwouve men poko voye',draftWarn:'{n} liy poko apwouve',mismatchWarn:'{n} liy diferan de fèy prezans',allGood:'Pa gen anyen pou regle 👍',
+worker:'Travayè',edit:'Modifye',del:'Efase',delQ:'Efase liy sa a?',
+wkGroupWorker:'Travayè (pa jou)',wkGroupStaff:'Anplwaye (wikenn)',
+oldPass:'Ansyen modpas',newPass:'Nouvo modpas',passChanged:'Modpas chanje',role:'Wòl',fullName:'Non',username:'Non itilizatè',password:'Modpas',
+loginFail:'Non oswa modpas pa bon',connOk:'Google Sheet konekte',connLocal:'Sere lokal',connErr:'Erè koneksyon',
+reqTitle:'DEMANN PEMAN POU TRAVAYÈ KI TRAVAY NAN DUMEZ — MWA {m}',reqTitleW:'DEMANN PEMAN TRAVAY WIKENN NAN DUMEZ — MWA {m}',sign:'Siyati',totalWords:'Total',
+defaultPassWarn:'Ou ap itilize modpas default la — chanje l kounye a.',noAccount:'okenn',copied:'Kopye',useLatestAcc:'Mete kont yo ajou'}
+};
+var LANG = localStorage.getItem('ld_lang') || 'vi';
+function t(k, o) { var s = (I18N[LANG] && I18N[LANG][k]) || I18N.vi[k] || k; if (o) Object.keys(o).forEach(function (x) { s = s.replace('{' + x + '}', o[x]); }); return s; }
+function applyI18n() {
+  document.querySelectorAll('[data-i]').forEach(function (e) { e.textContent = t(e.dataset.i); });
+  document.querySelectorAll('[data-ph]').forEach(function (e) { e.placeholder = t(e.dataset.ph); });
+  document.querySelectorAll('.langs button').forEach(function (b) { b.classList.toggle('on', b.dataset.l === LANG); });
+  document.documentElement.lang = LANG === 'ht' ? 'ht' : LANG;
+  document.title = t('appTitle');
+}
+
+/* ======================= STATE / STORAGE ======================= */
+var LS = 'luongDumez_v1';
+var DEF_SETTINGS = { rateDUMEZ: 830, rateWEEKEND: 1650, otRate: 150, company: 'NATCOM S.A. — PHÒNG QUẢN LÝ TÀI SẢN', signers: 'ASSET DEPT, HR DEPT, ACCOUNTING, CTO' };
+var S = { workers: [], lines: [], users: [], settings: Object.assign({}, DEF_SETTINGS), me: null, role: null, url: localStorage.getItem('ld_url') || 'https://script.google.com/macros/s/AKfycby52Ux7yjOn5fLYlFN36CgI5KRNAzPlL9QIWaLBkyO_gAEnvsr1Yqrp6i0iUpgv18wV/exec' };
+var METHODS = ['NatCash', 'MonCash', 'Bank', 'Cash'];
+var MCOL = { NatCash: '#e0912f', MonCash: '#c23b32', Bank: '#2a64b5', Cash: '#6b7b86', '': '#b9c3ca' };
+var SCOL = { DRAFT: '#9aa7b1', APPROVED: '#2a64b5', PAID: '#1d8a55' };
+
+function loadLocal() {
+  try {
+    var d = JSON.parse(localStorage.getItem(LS) || 'null');
+    if (d) { S.workers = d.workers || []; S.lines = d.lines || []; S.settings = Object.assign({}, DEF_SETTINGS, d.settings || {}); S.localUsers = d.users; }
+  } catch (e) {}
+}
+function saveLocal() {
+  try { localStorage.setItem(LS, JSON.stringify({ workers: S.workers, lines: S.lines, settings: S.settings, users: S.localUsers })); } catch (e) {}
+}
+function fixTypes() {
+  var N = ['days', 'rate', 'otHours', 'otRate', 'bonus', 'advance', 'deduction', 'gross', 'net', 'sheetAmount'];
+  S.lines.forEach(function (l) { N.forEach(function (k) { l[k] = +l[k] || 0; }); l.month = String(l.month); });
+  S.workers.forEach(function (w) { w.rate = +w.rate || 0; w.active = !(w.active === false || w.active === 'false' || w.active === 'FALSE'); });
+}
+
+async function sha(s) {
+  var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+}
+async function api(action, data) {
+  var r = await fetch(S.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, user: S.me, pass: S.pass, data: data || {} }), redirect: 'follow' });
+  var j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'ERR');
+  return j;
+}
+function online() { return !!S.url; }
+function setConn(state) {
+  var el = document.getElementById('connState');
+  el.textContent = state === 'ok' ? '● ' + t('connOk') : state === 'err' ? '● ' + t('connErr') : '● ' + t('connLocal');
+  el.style.color = state === 'ok' ? '#9ff0c4' : state === 'err' ? '#ffb4ad' : '#ffe2b3';
+}
+
+/* ======================= UTIL ======================= */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fm(n) { return (Math.round(+n || 0)).toLocaleString('en-US'); }
+function gds(n) { return fm(n) + ' Gds'; }
+function uid() { return 'W' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function toast(msg, err) { var d = document.createElement('div'); d.className = 'toast' + (err ? ' err' : ''); d.textContent = msg; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
+function monthLabel(m) { if (!m) return ''; var p = m.split('-'); var names = { vi: 'Tháng ' + (+p[1]) + '/' + p[0], en: new Date(+p[0], +p[1] - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }), ht: 'Mwa ' + (+p[1]) + '/' + p[0] }; return names[LANG]; }
+function monthUpper(m) { var p = m.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }).toUpperCase(); }
+function isAdmin() { return S.role === 'admin'; }
+function canPay() { return S.role === 'admin' || S.role === 'ketoan'; }
+function workerById(id) { return S.workers.find(function (w) { return w.id === id; }); }
+function calc(l) {
+  l.gross = Math.round((+l.days || 0) * (+l.rate || 0) + (+l.otHours || 0) * (+l.otRate || 0) + (+l.bonus || 0));
+  l.net = Math.round(l.gross - (+l.advance || 0) - (+l.deduction || 0));
+  return l;
+}
+function payInfo(l) { // account to use: snapshot on line if approved, else current worker info
+  var w = workerById(l.workerId) || {};
+  if (l.status !== 'DRAFT' && (l.account || l.payMethod)) return { payMethod: l.payMethod, bank: l.bank, account: l.account, accountName: l.accountName };
+  return { payMethod: w.payMethod || '', bank: w.bank || '', account: w.account || '', accountName: w.accountName || '' };
+}
+function hasAcc(l) { var p = payInfo(l); return p.payMethod === 'Cash' || !!String(p.account || '').trim(); }
+function months() {
+  var set = {}; S.lines.forEach(function (l) { set[l.month] = 1; });
+  var d = new Date(); var cur = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+  var prev = new Date(d.getFullYear(), d.getMonth() - 1, 1); var pm = prev.getFullYear() + '-' + ('0' + (prev.getMonth() + 1)).slice(-2);
+  set[cur] = 1; set[pm] = 1;
+  return Object.keys(set).sort().reverse();
+}
+function fillMonthSel(sel, keep) {
+  var v = keep || sel.value; var ms = months();
+  sel.innerHTML = ms.map(function (m) { return '<option value="' + m + '">' + monthLabel(m) + '</option>'; }).join('');
+  if (v && ms.indexOf(v) >= 0) sel.value = v;
+  else { var withData = ms.find(function (m) { return S.lines.some(function (l) { return l.month === m; }); }); sel.value = withData || ms[0]; }
+}
+function fillSel(sel, opts, keep) { var v = keep != null ? keep : sel.value; sel.innerHTML = opts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join(''); if (opts.some(function (o) { return o[0] === v; })) sel.value = v; }
+function modal(html, cls) {
+  var host = $('modalHost'); var m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = '<div class="box ' + (cls || '') + '">' + html + '</div>';
+  host.appendChild(m);
+  m.addEventListener('mousedown', function (e) { if (e.target === m) m.remove(); });
+  return m;
+}
+function confirmBox(msg) {
+  return new Promise(function (res) {
+    var m = modal('<p style="font-size:15px">' + esc(msg) + '</p><div class="mfoot"><button class="btn" data-x="0">' + t('cancel') + '</button><button class="btn pri" data-x="1">' + t('ok') + '</button></div>', 'sm');
+    m.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { m.remove(); res(b.dataset.x === '1'); }; });
+  });
+}
+function copyTxt(s) { navigator.clipboard && navigator.clipboard.writeText(s).then(function () { toast(t('copied') + ': ' + s); }); }
+
+/* ======================= AUTH ======================= */
+async function doLogin() {
+  var u = $('lgUser').value.trim(), p = $('lgPass').value;
+  var url = $('lgUrl').value.trim();
+  if (url !== S.url) { S.url = url; localStorage.setItem('ld_url', url); }
+  $('lgMsg').textContent = '…';
+  var h = await sha(p);
+  S.me = u; S.pass = h;
+  if (online()) {
+    try {
+      var j = await api('login');
+      S.role = j.role; S.fullName = j.fullName;
+      await reloadAll();
+      setConn('ok');
+    } catch (e) {
+      $('lgMsg').textContent = e.message === 'AUTH' ? t('loginFail') : t('connErr') + ': ' + e.message; return;
+    }
+  } else {
+    loadLocal();
+    var users = S.localUsers || [];
+    if (!users.length) { users = [{ username: 'admin', passHash: await sha('admin123'), role: 'admin', fullName: 'Admin' }, { username: 'ketoan', passHash: await sha('ketoan123'), role: 'ketoan', fullName: 'Kế toán' }]; S.localUsers = users; saveLocal(); }
+    var me = users.find(function (x) { return x.username.toLowerCase() === u.toLowerCase() && x.passHash === h && x.active !== false; });
+    if (!me) { $('lgMsg').textContent = t('loginFail'); return; }
+    S.role = me.role; S.fullName = me.fullName; S.users = users;
+    fixTypes(); setConn('local');
+  }
+  sessionStorage.setItem('ld_sess', JSON.stringify({ me: S.me, pass: S.pass, role: S.role, fullName: S.fullName }));
+  S.defaultPass = (p === 'admin123' || p === 'ketoan123');
+  enterApp();
+}
+async function reloadAll() {
+  if (!online()) { loadLocal(); fixTypes(); return; }
+  var j = await api('load');
+  S.workers = j.workers || []; S.lines = j.lines || []; S.settings = Object.assign({}, DEF_SETTINGS, j.settings || {}); S.users = j.users || [];
+  S.role = j.role;
+  fixTypes(); saveLocal();
+}
+function enterApp() {
+  $('loginView').classList.add('hide'); $('appView').classList.remove('hide'); $('whoBox').classList.remove('hide');
+  $('whoName').textContent = S.fullName || S.me; $('whoRole').textContent = S.role;
+  document.querySelectorAll('.adm').forEach(function (e) { e.classList.toggle('hide', !isAdmin()); });
+  $('bPaid').classList.toggle('hide', !canPay()); $('bUnpaid').classList.toggle('hide', !canPay());
+  var tab = sessionStorage.getItem('ld_tab') || (S.role === 'ketoan' ? 'bank' : 'dash');
+  showTab(tab);
+  if (S.defaultPass) toast(t('defaultPassWarn'), true);
+}
+function logout() { sessionStorage.removeItem('ld_sess'); location.reload(); }
+
+/* ======================= TABS ======================= */
+var CUR = 'dash';
+function showTab(k) {
+  CUR = k; sessionStorage.setItem('ld_tab', k);
+  document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === k); });
+  ['dash', 'pay', 'bank', 'work', 'hist', 'set'].forEach(function (x) { $('v-' + x).classList.toggle('hide', x !== k); });
+  render();
+}
+function render() {
+  ({ dash: renderDash, pay: renderPay, bank: renderBank, work: renderWorkers, hist: renderHist, set: renderSet })[CUR]();
+}
+function typeOpts(all) { var o = [['DUMEZ', t('DUMEZ')], ['WEEKEND', t('WEEKEND')]]; return all ? [['', t('allTypes')]].concat(o) : o; }
+
+/* ======================= DASHBOARD ======================= */
+function sumBy(arr, f) { return arr.reduce(function (a, x) { return a + (+f(x) || 0); }, 0); }
+function renderDash() {
+  fillMonthSel($('dMonth'));
+  var m = $('dMonth').value;
+  var L = S.lines.filter(function (l) { return l.month === m; });
+  var tot = sumBy(L, function (l) { return l.net; }), paid = sumBy(L.filter(function (l) { return l.status === 'PAID'; }), function (l) { return l.net; });
+  var appr = sumBy(L.filter(function (l) { return l.status === 'APPROVED'; }), function (l) { return l.net; });
+  var draft = sumBy(L.filter(function (l) { return l.status === 'DRAFT'; }), function (l) { return l.net; });
+  $('dKpis').innerHTML = [
+    ['pri', t('totalNet'), gds(tot), L.length + ' ' + t('people').toLowerCase() + ' · ' + fm(sumBy(L, function (l) { return l.days; })) + ' ' + t('days').toLowerCase()],
+    ['ok', t('paidAmt'), gds(paid), L.filter(function (l) { return l.status === 'PAID'; }).length + ' ' + t('people').toLowerCase()],
+    ['warn', t('remainAmt'), gds(appr), L.filter(function (l) { return l.status === 'APPROVED'; }).length + ' ' + t('people').toLowerCase()],
+    ['', t('draftAmt'), gds(draft), L.filter(function (l) { return l.status === 'DRAFT'; }).length + ' ' + t('rows')]
+  ].map(function (k) { return '<div class="kpi ' + k[0] + '"><div class="l">' + k[1] + '</div><div class="v">' + k[2] + '</div><div class="s">' + k[3] + '</div></div>'; }).join('');
+  function bars(groups, colors, labelF) {
+    var max = Math.max(1, Math.max.apply(null, Object.values(groups).map(function (g) { return g.v; })));
+    return Object.keys(groups).map(function (k) { var g = groups[k]; return '<div class="r"><span><span class="dot" style="background:' + (colors[k] || '#999') + '"></span>' + esc(labelF(k)) + '</span><div class="t"><i style="width:' + (g.v / max * 100) + '%;background:' + (colors[k] || '#999') + '"></i></div><span class="n" style="text-align:right">' + gds(g.v) + ' <span class="muted small">(' + g.c + ')</span></span></div>'; }).join('') || '<p class="muted">' + t('noData') + '</p>';
+  }
+  var bs = {}; ['DRAFT', 'APPROVED', 'PAID'].forEach(function (s) { var x = L.filter(function (l) { return l.status === s; }); if (x.length) bs[s] = { v: sumBy(x, function (l) { return l.net; }), c: x.length }; });
+  $('dStatus').innerHTML = bars(bs, SCOL, function (k) { return t(k); });
+  var bm = {}; L.forEach(function (l) { var k = payInfo(l).payMethod || ''; bm[k] = bm[k] || { v: 0, c: 0 }; bm[k].v += l.net; bm[k].c++; });
+  $('dMethod').innerHTML = bars(bm, MCOL, function (k) { return k || t('missingAcc'); });
+  var al = [];
+  var noAcc = L.filter(function (l) { return l.status !== 'PAID' && !hasAcc(l); });
+  if (noAcc.length) al.push('<div class="alert b">⚠ ' + t('missingAccWarn', { n: noAcc.length }) + ': ' + noAcc.map(function (l) { return esc(l.name); }).join(', ') + '</div>');
+  var dr = L.filter(function (l) { return l.status === 'DRAFT'; }); if (dr.length) al.push('<div class="alert i">' + t('draftWarn', { n: dr.length }) + '</div>');
+  var ap = L.filter(function (l) { return l.status === 'APPROVED'; }); if (ap.length) al.push('<div class="alert w">' + t('unpaidWarn', { n: ap.length }) + ' — ' + gds(appr) + '</div>');
+  var mm = L.filter(function (l) { return l.sheetAmount > 0 && Math.abs(l.sheetAmount - l.days * l.rate) >= 1; });
+  if (mm.length) al.push('<div class="alert w">' + t('mismatchWarn', { n: mm.length }) + ': ' + mm.map(function (l) { return esc(l.name) + ' (' + fm(l.sheetAmount) + ' ≠ ' + fm(l.days * l.rate) + ')'; }).join(', ') + '</div>');
+  $('dAlerts').innerHTML = al.join('') || '<div class="alert o">' + t('allGood') + '</div>';
+  var tr = {}; S.lines.forEach(function (l) { tr[l.month] = tr[l.month] || { v: 0, c: 0 }; tr[l.month].v += l.net; tr[l.month].c++; });
+  var keys = Object.keys(tr).sort().slice(-12); var tr2 = {}; keys.forEach(function (k) { tr2[k] = tr[k]; });
+  var cols = {}; keys.forEach(function (k) { cols[k] = k === m ? '#0f5d7a' : '#9cc3d3'; });
+  $('dTrend').innerHTML = bars(tr2, cols, monthLabel);
+}
+
+/* ======================= PAYROLL ======================= */
+var PSEL = {};
+function renderPay() {
+  fillMonthSel($('pMonth')); fillSel($('pType'), typeOpts(true));
+  var m = $('pMonth').value, ty = $('pType').value, q = TS.nameKey($('pSearch').value);
+  var L = S.lines.filter(function (l) { return l.month === m && (!ty || l.type === ty) && (!q || TS.nameKey(l.name).indexOf(q) >= 0); });
+  L.sort(function (a, b) { return a.type === b.type ? (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name) : a.type < b.type ? -1 : 1; });
+  var adm = isAdmin();
+  var info = [];
+  if (!L.length) info.push('<div class="alert i">' + t('noData') + '</div>');
+  var noAcc = L.filter(function (l) { return l.status !== 'PAID' && !hasAcc(l); }).length;
+  if (noAcc) info.push('<div class="alert w">⚠ ' + t('missingAccWarn', { n: noAcc }) + ' — ' + t('tWorkers') + '</div>');
+  $('pInfo').innerHTML = info.join('');
+  var h = '<thead><tr>' + (adm ? '<th><input type="checkbox" class="chk" id="pAll"></th>' : '') + '<th>#</th><th>' + t('name') + '</th><th>' + t('type') + '</th><th class="n">' + t('days') + '</th><th class="n">' + t('rate') + '</th><th class="n">' + t('ot') + '</th><th class="n">' + t('otAmt') + '</th><th class="n">' + t('bonus') + '</th><th class="n">' + t('advance') + '</th><th class="n">' + t('deduct') + '</th><th class="n">' + t('net') + '</th><th>' + t('method') + '</th><th>' + t('status') + '</th><th>' + t('note') + '</th><th></th></tr></thead><tbody>';
+  L.forEach(function (l, i) {
+    var ed = adm && l.status === 'DRAFT';
+    function inp(f, w) { return ed ? '<input type="number" data-f="' + f + '" data-id="' + esc(l.id) + '" value="' + (+l[f] || 0) + '"' + (w ? ' style="width:' + w + 'px"' : '') + '>' : fm(l[f]); }
+    var pi = payInfo(l);
+    var warn = '';
+    if (l.sheetAmount > 0 && Math.abs(l.sheetAmount - l.days * l.rate) >= 1) warn += ' <span class="warnic" title="' + esc(t('mismatch') + fm(l.sheetAmount) + ' Gds') + '">⚠</span>';
+    if (l.status !== 'PAID' && !hasAcc(l)) warn += ' <span class="badic" title="' + esc(t('missingAcc')) + '">●</span>';
+    h += '<tr>' + (adm ? '<td><input type="checkbox" class="chk psel" data-id="' + esc(l.id) + '"' + (PSEL[l.id] ? ' checked' : '') + '></td>' : '') +
+      '<td>' + (i + 1) + '</td><td><b>' + esc(l.name) + '</b>' + warn + '<div class="small muted">' + esc((workerById(l.workerId) || {}).status || '') + (l.dayList ? ' · ' + esc(String(l.dayList).split(',').length) + ' ' + t('days').toLowerCase() : '') + '</div></td>' +
+      '<td><span class="tag tg-' + l.type + '">' + t(l.type) + '</span></td>' +
+      '<td class="n">' + inp('days', 56) + '</td><td class="n">' + inp('rate', 70) + '</td><td class="n">' + inp('otHours', 56) + '</td><td class="n">' + fm(l.otHours * l.otRate) + '</td>' +
+      '<td class="n">' + inp('bonus') + '</td><td class="n">' + inp('advance') + '</td><td class="n">' + inp('deduction') + '</td>' +
+      '<td class="n"><b data-net="' + esc(l.id) + '">' + fm(l.net) + '</b></td>' +
+      '<td>' + (pi.payMethod ? '<span class="dot" style="background:' + MCOL[pi.payMethod] + '"></span>' + esc(pi.payMethod) + ' <span class="muted small">' + esc(pi.account || '') + '</span>' : '<span class="muted">—</span>') + '</td>' +
+      '<td><span class="tag st-' + l.status + '">' + t(l.status) + '</span>' + (l.status === 'PAID' ? '<div class="small muted">' + esc(l.paidDate || '') + ' ' + esc(l.txRef || '') + '</div>' : '') + '</td>' +
+      '<td>' + (ed ? '<input type="text" data-f="note" data-id="' + esc(l.id) + '" value="' + esc(l.note || '') + '">' : '<span class="small">' + esc(l.note || '') + '</span>') + '</td>' +
+      '<td>' + (ed ? '<button class="btn sm bad" data-del="' + esc(l.id) + '">✕</button>' : '') + '</td></tr>';
+  });
+  h += '</tbody><tfoot><tr>' + (adm ? '<td></td>' : '') + '<td></td><td>' + t('totalWords') + ' (' + L.length + ')</td><td></td><td class="n">' + fm(sumBy(L, function (l) { return l.days; })) + '</td><td></td><td class="n">' + fm(sumBy(L, function (l) { return l.otHours; })) + '</td><td class="n">' + fm(sumBy(L, function (l) { return l.otHours * l.otRate; })) + '</td><td class="n">' + fm(sumBy(L, function (l) { return l.bonus; })) + '</td><td class="n">' + fm(sumBy(L, function (l) { return l.advance; })) + '</td><td class="n">' + fm(sumBy(L, function (l) { return l.deduction; })) + '</td><td class="n" id="pTotNet">' + fm(sumBy(L, function (l) { return l.net; })) + '</td><td colspan="4"></td></tr></tfoot>';
+  $('pTable').innerHTML = h;
+  $('pTable').querySelectorAll('input[data-f]').forEach(function (e) {
+    e.oninput = function () {
+      var l = S.lines.find(function (x) { return x.id === e.dataset.id; }); if (!l) return;
+      l[e.dataset.f] = e.dataset.f === 'note' ? e.value : (+e.value || 0); calc(l); S.dirty = true;
+      var nb = $('pTable').querySelector('[data-net="' + CSS.escape(l.id) + '"]'); if (nb) nb.textContent = fm(l.net);
+      $('pTotNet').textContent = fm(sumBy(L, function (x) { return x.net; }));
+    };
+  });
+  $('pTable').querySelectorAll('.psel').forEach(function (c) { c.onchange = function () { PSEL[c.dataset.id] = c.checked; }; });
+  var all = $('pAll'); if (all) all.onchange = function () { $('pTable').querySelectorAll('.psel').forEach(function (c) { c.checked = all.checked; PSEL[c.dataset.id] = all.checked; }); };
+  $('pTable').querySelectorAll('[data-del]').forEach(function (b) {
+    b.onclick = async function () { if (!(await confirmBox(t('delQ')))) return; S.lines = S.lines.filter(function (l) { return l.id !== b.dataset.del; }); S.dirty = true; renderPay(); };
+  });
+}
+async function saveMonth(m, types) {
+  saveLocal();
+  if (!online()) { toast(t('savedLocal')); S.dirty = false; return true; }
+  try {
+    for (var i = 0; i < types.length; i++) {
+      var ty = types[i];
+      await api('saveLines', { month: m, type: ty, lines: S.lines.filter(function (l) { return l.month === m && l.type === ty; }) });
+    }
+    S.dirty = false; toast(t('saved')); return true;
+  } catch (e) { toast(t('errSave') + e.message, true); return false; }
+}
+function selectedOrAll(L) { var sel = L.filter(function (l) { return PSEL[l.id]; }); return sel.length ? sel : L; }
+async function approve(on) {
+  var m = $('pMonth').value, ty = $('pType').value;
+  var L = S.lines.filter(function (l) { return l.month === m && (!ty || l.type === ty) && l.status === (on ? 'DRAFT' : 'APPROVED'); });
+  L = selectedOrAll(L);
+  if (!L.length) return toast(t('selectFirst'), true);
+  if (on && !(await confirmBox(t('approveQ', { n: L.length, amt: gds(sumBy(L, function (l) { return l.net; })) })))) return;
+  var now = new Date().toISOString();
+  L.forEach(function (l) {
+    if (on) { var w = workerById(l.workerId) || {}; l.status = 'APPROVED'; l.payMethod = w.payMethod || ''; l.bank = w.bank || ''; l.account = w.account || ''; l.accountName = w.accountName || ''; l.approvedBy = S.me; l.approvedAt = now; }
+    else { l.status = 'DRAFT'; l.approvedBy = ''; l.approvedAt = ''; }
+  });
+  PSEL = {};
+  var types = Array.from(new Set(L.map(function (l) { return l.type; })));
+  if (await saveMonth(m, types) && on) toast(t('approved'));
+  renderPay();
+}
+function addLine() {
+  var m = $('pMonth').value;
+  var opts = S.workers.filter(function (w) { return w.active; }).map(function (w) { return '<option value="' + esc(w.id) + '">' + esc(w.name) + '</option>'; }).join('');
+  var md = modal('<h2>' + t('addLine') + ' — ' + monthLabel(m) + '</h2><div class="frm"><label>' + t('worker') + '</label><select id="alW">' + opts + '</select><label>' + t('type') + '</label><select id="alT">' + typeOpts().map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select><label>' + t('days') + '</label><input type="number" id="alD" value="0"></div><div class="mfoot"><button class="btn" data-c>' + t('cancel') + '</button><button class="btn pri" data-o>' + t('ok') + '</button></div>', 'sm');
+  md.querySelector('[data-c]').onclick = function () { md.remove(); };
+  md.querySelector('[data-o]').onclick = function () {
+    var w = workerById(md.querySelector('#alW').value); if (!w) return;
+    var ty = md.querySelector('#alT').value;
+    var id = m + '|' + ty + '|' + w.id;
+    if (S.lines.some(function (l) { return l.id === id; })) { md.remove(); return toast('Đã có / exists', true); }
+    S.lines.push(calc({ id: id, month: m, type: ty, workerId: w.id, name: w.name, days: +md.querySelector('#alD').value || 0, dayList: '', rate: w.rate || S.settings['rate' + ty], otHours: 0, otRate: +S.settings.otRate, bonus: 0, advance: 0, deduction: 0, sheetAmount: 0, status: 'DRAFT', note: '', order: 999 }));
+    S.dirty = true; md.remove(); renderPay();
+  };
+}
+
+/* ======================= IMPORT ======================= */
+function importDialog() {
+  var md = modal('<h2>' + t('importTitle') + '</h2><p class="muted">' + t('chooseFile') + '</p><input type="file" id="imF" accept=".xlsx,.xls,.xlsm"><div id="imSheets" style="margin-top:12px"></div><div id="imPrev" style="margin-top:12px"></div><div class="mfoot"><button class="btn" data-c>' + t('cancel') + '</button><button class="btn pri" data-o disabled>' + t('doImport') + '</button></div>');
+  md.querySelector('[data-c]').onclick = function () { md.remove(); };
+  var parsed = [], cur = null;
+  md.querySelector('#imF').onchange = function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try { var wb = XLSX.read(new Uint8Array(rd.result), { type: 'array' }); parsed = TS.parseWorkbook(wb).filter(function (s) { return s.rows.some(function (r) { return r.days > 0; }); }); }
+      catch (err) { toast(err.message, true); return; }
+      if (!parsed.length) { md.querySelector('#imSheets').innerHTML = '<div class="alert b">Không tìm thấy bảng chấm công có dữ liệu / No timesheet found</div>'; return; }
+      md.querySelector('#imSheets').innerHTML = '<b>' + t('pickSheet') + '</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + parsed.map(function (s, i) {
+        var nz = s.rows.filter(function (r) { return r.days > 0; });
+        return '<label class="pill" style="cursor:pointer;padding:6px 10px"><input type="radio" name="imS" value="' + i + '"' + (i === 0 ? ' checked' : '') + '> <b>' + monthLabel(s.month) + '</b> · ' + t(s.type) + ' · ' + nz.length + ' ' + t('people').toLowerCase() + (s.hasFee ? ' · FEE ✓' : '') + '</label>';
+      }).join('') + '</div><label class="small" style="display:block;margin-top:8px"><input type="checkbox" id="imZero" checked> ' + t('skipZero') + '</label>';
+      md.querySelectorAll('input[name=imS]').forEach(function (r) { r.onchange = function () { pick(+r.value); }; });
+      md.querySelector('#imZero').onchange = function () { pick(parsed.indexOf(cur)); };
+      pick(0);
+    };
+    rd.readAsArrayBuffer(f);
+  };
+  function matchWorker(r) {
+    var k = TS.nameKey(r.name);
+    return S.workers.find(function (w) { return TS.nameKey(w.name) === k || String(w.aliases || '').split(',').some(function (a) { return a.trim() && TS.nameKey(a) === k; }) || (r.empId && String(w.empId) === String(r.empId)); });
+  }
+  function pick(i) {
+    cur = parsed[i]; if (!cur) return;
+    var skip = md.querySelector('#imZero').checked;
+    var wopts = '<option value="__new">' + t('newWorker') + '</option>' + S.workers.map(function (w) { return '<option value="' + esc(w.id) + '">' + esc(w.name) + '</option>'; }).join('');
+    var defRate = +S.settings['rate' + cur.type] || 0;
+    var h = '<div class="small muted" style="margin-bottom:6px">' + esc(cur.sheet) + ' — ' + esc(cur.title) + (cur.hasFee ? ' · ' + t('withFee') : '') + '</div><div class="tw" style="max-height:46vh"><table><thead><tr><th><input type="checkbox" class="chk" id="imAll" checked></th><th>' + t('name') + '</th><th>' + t('matchTo') + '</th><th class="n">' + t('days') + '</th><th class="n">' + t('rate') + '</th><th class="n">' + t('ot') + '</th><th class="n">' + t('advance') + '</th><th class="n">' + t('net') + '</th><th>' + t('note') + '</th></tr></thead><tbody>';
+    var tot = 0;
+    cur.rows.forEach(function (r, j) {
+      if (skip && !(r.days > 0)) return;
+      var rate = r.rate || defRate;
+      var net = r.days * rate + r.otHours * (+S.settings.otRate) - r.advance;
+      var w = matchWorker(r);
+      var isStaffNoRate = !r.rate && cur.type === 'DUMEZ';
+      var on = r.days > 0 && !isStaffNoRate;
+      if (on) tot += net;
+      var nt = r.mismatch ? '<span class="warnic">⚠</span> ' + t('mismatch') + fm(r.sheetAmount) : '';
+      if (r.remark) nt += (nt ? '<br>' : '') + '<span class="small muted">' + esc(r.remark) + '</span>';
+      h += '<tr><td><input type="checkbox" class="chk imr" data-j="' + j + '"' + (on ? ' checked' : '') + '></td><td><b>' + esc(r.name) + '</b><div class="small muted">' + esc(r.status) + (r.phone ? ' · ' + esc(r.phone) : '') + '</div></td><td><select data-w="' + j + '">' + wopts + '</select></td><td class="n">' + r.days + '</td><td class="n"><input type="number" data-rate="' + j + '" value="' + rate + '" style="width:72px"></td><td class="n">' + r.otHours + '</td><td class="n">' + fm(r.advance) + '</td><td class="n"><b>' + fm(net) + '</b></td><td style="white-space:normal;min-width:180px">' + nt + '</td></tr>';
+      setTimeout(function () { var s = md.querySelector('[data-w="' + j + '"]'); if (s && w) s.value = w.id; }, 0);
+    });
+    h += '</tbody></table></div><p><b>' + t('totalNet') + ': <span id="imTot">' + gds(tot) + '</span></b></p>';
+    md.querySelector('#imPrev').innerHTML = h;
+    md.querySelector('[data-o]').disabled = false;
+    var allc = md.querySelector('#imAll'); allc.onchange = function () { md.querySelectorAll('.imr').forEach(function (c) { c.checked = allc.checked; }); };
+  }
+  md.querySelector('[data-o]').onclick = async function () {
+    if (!cur) return;
+    var m = cur.month, ty = cur.type;
+    var exist = S.lines.filter(function (l) { return l.month === m && l.type === ty; });
+    if (exist.length && !(await confirmBox(t('overwriteQ')))) return;
+    var keepPaid = exist.filter(function (l) { return l.status === 'PAID'; });
+    var newLines = [], order = 0;
+    md.querySelectorAll('.imr').forEach(function (c) {
+      if (!c.checked) return;
+      var j = +c.dataset.j, r = cur.rows[j];
+      var wid = md.querySelector('[data-w="' + j + '"]').value;
+      var rate = +md.querySelector('[data-rate="' + j + '"]').value || 0;
+      var w;
+      if (wid === '__new') {
+        w = { id: uid(), name: r.name, aliases: '', group: ty === 'WEEKEND' ? 'STAFF' : 'WORKER', status: r.status, phone: r.phone, empId: r.empId, rate: rate, payMethod: '', bank: '', account: '', accountName: r.name, active: true, note: '' };
+        S.workers.push(w); S.workersDirty = true;
+      } else {
+        w = workerById(wid);
+        if (r.phone && !w.phone) { w.phone = r.phone; S.workersDirty = true; }
+        if (r.empId && !w.empId) { w.empId = r.empId; S.workersDirty = true; }
+      }
+      var id = m + '|' + ty + '|' + w.id;
+      if (keepPaid.some(function (l) { return l.id === id; })) return;
+      var prev = exist.find(function (l) { return l.id === id; }) || {};
+      newLines.push(calc({ id: id, month: m, type: ty, workerId: w.id, name: w.name, days: r.days, dayList: r.dayList.join(','), rate: rate, otHours: r.otHours, otRate: +S.settings.otRate,
+        bonus: prev.bonus || 0, advance: r.advance || prev.advance || 0, deduction: prev.deduction || 0, sheetAmount: r.sheetAmount, status: 'DRAFT', note: prev.note || r.feeNote || '', order: order++, updatedAt: new Date().toISOString(), updatedBy: S.me }));
+    });
+    S.lines = S.lines.filter(function (l) { return !(l.month === m && l.type === ty); }).concat(keepPaid, newLines);
+    md.remove();
+    if (S.workersDirty) await saveWorkers(true);
+    await saveMonth(m, [ty]);
+    fillMonthSel($('pMonth'), m); $('pType').value = ''; renderPay();
+  };
+}
+
+/* ======================= BANK (ACCOUNTANT) ======================= */
+var BSEL = {};
+function bankLines() {
+  var m = $('bMonth').value, ty = $('bType').value, st = $('bStatus').value, me = $('bMethod').value;
+  return S.lines.filter(function (l) { return l.month === m && l.status !== 'DRAFT' && (!ty || l.type === ty) && (!st || l.status === st) && (!me || (payInfo(l).payMethod || '') === me); })
+    .sort(function (a, b) { return (a.status === b.status ? 0 : a.status === 'APPROVED' ? -1 : 1) || a.type.localeCompare(b.type) || (a.order || 0) - (b.order || 0); });
+}
+function renderBank() {
+  fillMonthSel($('bMonth')); fillSel($('bType'), typeOpts(true));
+  fillSel($('bStatus'), [['', t('allStatus')], ['APPROVED', t('APPROVED')], ['PAID', t('PAID')]]);
+  fillSel($('bMethod'), [['', t('allMethods')]].concat(METHODS.map(function (x) { return [x, x]; })));
+  var L = bankLines(), pay = canPay();
+  var ap = L.filter(function (l) { return l.status === 'APPROVED'; }), pd = L.filter(function (l) { return l.status === 'PAID'; });
+  var mk = {}; ap.forEach(function (l) { var k = payInfo(l).payMethod || t('missingAcc'); mk[k] = (mk[k] || 0) + l.net; });
+  $('bKpis').innerHTML = '<div class="kpi warn"><div class="l">' + t('remainAmt') + '</div><div class="v">' + gds(sumBy(ap, function (l) { return l.net; })) + '</div><div class="s">' + ap.length + ' ' + t('people').toLowerCase() + '</div></div>' +
+    '<div class="kpi ok"><div class="l">' + t('paidAmt') + '</div><div class="v">' + gds(sumBy(pd, function (l) { return l.net; })) + '</div><div class="s">' + pd.length + ' ' + t('people').toLowerCase() + '</div></div>' +
+    Object.keys(mk).map(function (k) { return '<div class="kpi"><div class="l"><span class="dot" style="background:' + (MCOL[k] || '#999') + '"></span>' + esc(k) + ' · ' + t('APPROVED') + '</div><div class="v">' + gds(mk[k]) + '</div></div>'; }).join('');
+  var h = '<thead><tr>' + (pay ? '<th><input type="checkbox" class="chk" id="bAll"></th>' : '') + '<th>#</th><th>' + t('name') + '</th><th>' + t('type') + '</th><th class="n">' + t('net') + '</th><th>' + t('method') + '</th><th>' + t('bank') + '</th><th>' + t('account') + '</th><th>' + t('accName') + '</th><th>' + t('status') + '</th><th>' + t('txRef') + '</th><th>' + t('paidDate') + '</th><th>' + t('paidBy') + '</th><th></th></tr></thead><tbody>';
+  if (!L.length) h += '<tr><td colspan="14" class="muted" style="padding:18px">' + (S.lines.some(function (l) { return l.month === $('bMonth').value; }) ? t('draftWarn', { n: S.lines.filter(function (l) { return l.month === $('bMonth').value && l.status === 'DRAFT'; }).length }) : t('noData')) + '</td></tr>';
+  L.forEach(function (l, i) {
+    var p = payInfo(l), unpaid = l.status === 'APPROVED';
+    h += '<tr>' + (pay ? '<td><input type="checkbox" class="chk bsel" data-id="' + esc(l.id) + '"' + (BSEL[l.id] ? ' checked' : '') + '></td>' : '') + '<td>' + (i + 1) + '</td><td><b>' + esc(l.name) + '</b><div class="small muted">' + fm(l.days) + ' × ' + fm(l.rate) + (l.otHours ? ' + ' + l.otHours + 'h OT' : '') + (l.advance ? ' − ' + fm(l.advance) : '') + '</div></td><td><span class="tag tg-' + l.type + '">' + t(l.type) + '</span></td>' +
+      '<td class="n"><b style="font-size:15px">' + fm(l.net) + '</b></td>' +
+      '<td>' + (p.payMethod ? '<span class="dot" style="background:' + MCOL[p.payMethod] + '"></span>' + esc(p.payMethod) : '<span class="badic">' + t('noAccount') + '</span>') + '</td><td>' + esc(p.bank || '') + '</td>' +
+      '<td>' + (p.account ? '<b>' + esc(p.account) + '</b><button class="copy" data-cp="' + esc(p.account) + '">copy</button>' : '<span class="badic">' + t('noAccount') + '</span>') + '</td><td>' + esc(p.accountName || '') + '</td>' +
+      '<td><span class="tag st-' + l.status + '">' + t(l.status) + '</span></td>' +
+      '<td>' + (pay && unpaid ? '<input type="text" data-ref="' + esc(l.id) + '" value="' + esc(l.txRef || '') + '" style="width:120px">' : esc(l.txRef || '')) + '</td>' +
+      '<td>' + esc(l.paidDate || '') + '</td><td>' + esc(l.paidBy || '') + '</td>' +
+      '<td>' + (pay && unpaid ? '<button class="btn sm ok" data-pay1="' + esc(l.id) + '">✔</button>' : '') + (isAdmin() && unpaid ? ' <button class="btn sm" title="' + esc(t('useLatestAcc')) + '" data-ref1="' + esc(l.id) + '">↻</button>' : '') + '</td></tr>';
+  });
+  h += '</tbody><tfoot><tr>' + (pay ? '<td></td>' : '') + '<td></td><td>' + t('totalWords') + ' (' + L.length + ')</td><td></td><td class="n">' + fm(sumBy(L, function (l) { return l.net; })) + '</td><td colspan="9"></td></tr></tfoot>';
+  $('bTable').innerHTML = h;
+  $('bTable').querySelectorAll('[data-cp]').forEach(function (b) { b.onclick = function () { copyTxt(b.dataset.cp); }; });
+  $('bTable').querySelectorAll('.bsel').forEach(function (c) { c.onchange = function () { BSEL[c.dataset.id] = c.checked; }; });
+  var all = $('bAll'); if (all) all.onchange = function () { $('bTable').querySelectorAll('.bsel').forEach(function (c) { c.checked = all.checked; BSEL[c.dataset.id] = all.checked; }); };
+  $('bTable').querySelectorAll('[data-ref]').forEach(function (e) { e.oninput = function () { var l = S.lines.find(function (x) { return x.id === e.dataset.ref; }); if (l) l.txRef = e.value; }; });
+  $('bTable').querySelectorAll('[data-pay1]').forEach(function (b) { b.onclick = function () { markPaid([b.dataset.pay1], true); }; });
+  $('bTable').querySelectorAll('[data-ref1]').forEach(function (b) {
+    b.onclick = async function () {
+      var l = S.lines.find(function (x) { return x.id === b.dataset.ref1; }); var w = workerById(l.workerId) || {};
+      l.payMethod = w.payMethod || ''; l.bank = w.bank || ''; l.account = w.account || ''; l.accountName = w.accountName || '';
+      await saveMonth(l.month, [l.type]); renderBank();
+    };
+  });
+}
+async function markPaid(ids, on) {
+  if (!ids.length) return toast(t('selectFirst'), true);
+  var L = S.lines.filter(function (l) { return ids.indexOf(l.id) >= 0 && l.status === (on ? 'APPROVED' : 'PAID'); });
+  if (!L.length) return toast(t('selectFirst'), true);
+  var today = new Date().toISOString().slice(0, 10), ref = '';
+  if (on) {
+    var ok = await new Promise(function (res) {
+      var noA = L.filter(function (l) { return !hasAcc(l); });
+      var md = modal('<h2>' + t('paidTitle') + '</h2><p>' + esc(t('paidQ', { n: L.length, amt: gds(sumBy(L, function (l) { return l.net; })) })) + '</p>' + (noA.length ? '<div class="alert w">⚠ ' + esc(t('missingAccWarn', { n: noA.length })) + ': ' + noA.map(function (l) { return esc(l.name); }).join(', ') + '</div>' : '') + '<div class="frm"><label>' + t('paidDate') + '</label><input type="date" id="pdD" value="' + today + '"><label>' + t('txRef') + '</label><input type="text" id="pdR" placeholder="' + esc(t('refHint')) + '"></div><div class="mfoot"><button class="btn" data-c>' + t('cancel') + '</button><button class="btn ok" data-o>' + t('markPaid') + '</button></div>', 'sm');
+      md.querySelector('[data-c]').onclick = function () { md.remove(); res(false); };
+      md.querySelector('[data-o]').onclick = function () { today = md.querySelector('#pdD').value || today; ref = md.querySelector('#pdR').value.trim(); md.remove(); res(true); };
+    });
+    if (!ok) return;
+  } else if (!(await confirmBox(t('markUnpaid') + ' (' + L.length + ')?'))) return;
+  var items = L.map(function (l) { return { id: l.id, status: on ? 'PAID' : 'APPROVED', txRef: on ? (l.txRef || ref) : '', paidDate: on ? today : '' }; });
+  if (online()) {
+    try { await api('pay', { items: items }); } catch (e) { return toast(t('errSave') + e.message, true); }
+  }
+  items.forEach(function (it) { var l = S.lines.find(function (x) { return x.id === it.id; }); l.status = it.status; l.txRef = it.txRef; l.paidDate = it.paidDate; l.paidBy = on ? S.me : ''; });
+  saveLocal(); BSEL = {}; toast(online() ? t('saved') : t('savedLocal')); renderBank();
+}
+function exportBank() {
+  var L = bankLines(); var m = $('bMonth').value;
+  var rows = L.map(function (l, i) { var p = payInfo(l); return { 'No': i + 1, 'Full Name': l.name, 'Type': t(l.type), 'Days': l.days, 'Fee/Day': l.rate, 'OT Hrs': l.otHours, 'OT Amount': l.otHours * l.otRate, 'Bonus': l.bonus, 'Advance': l.advance, 'Deduction': l.deduction, 'Net Pay (Gds)': l.net, 'Method': p.payMethod, 'Bank': p.bank, 'Account / Wallet': p.account, 'Account Holder': p.accountName, 'Status': t(l.status), 'Transaction Ref': l.txRef || '', 'Paid Date': l.paidDate || '', 'Paid By': l.paidBy || '' }; });
+  rows.push({ 'Full Name': 'TOTAL', 'Days': sumBy(L, function (l) { return l.days; }), 'Net Pay (Gds)': sumBy(L, function (l) { return l.net; }) });
+  var ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{ wch: 4 }, { wch: 26 }, { wch: 16 }, { wch: 6 }, { wch: 8 }, { wch: 7 }, { wch: 10 }, { wch: 8 }, { wch: 9 }, { wch: 9 }, { wch: 13 }, { wch: 9 }, { wch: 12 }, { wch: 16 }, { wch: 22 }, { wch: 12 }, { wch: 16 }, { wch: 11 }, { wch: 10 }];
+  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Transfer ' + m);
+  XLSX.writeFile(wb, 'Chuyen_khoan_luong_Dumez_' + m + '.xlsx');
+}
+
+/* ======================= PRINT REQUEST ======================= */
+function printRequest(m, lines) {
+  var groups = {}; lines.forEach(function (l) { (groups[l.type] = groups[l.type] || []).push(l); });
+  var signers = String(S.settings.signers || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  var html = Object.keys(groups).map(function (ty, gi) {
+    var L = groups[ty].sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    var title = t(ty === 'WEEKEND' ? 'reqTitleW' : 'reqTitle', { m: LANG === 'en' ? monthUpper(m) : monthLabel(m).toUpperCase() });
+    return '<div style="' + (gi ? 'page-break-before:always' : '') + '"><div class="ph"><div><b>' + esc(S.settings.company) + '</b></div><div class="small">Port-au-Prince, ' + new Date().toLocaleDateString('fr-FR') + '</div></div>' +
+      '<h3 style="text-align:center;margin:8px 0 12px">' + esc(title) + '</h3><table><thead><tr><th>' + t('no') + '</th><th>' + t('name') + '</th><th>' + t('days') + '</th><th>' + t('rate') + '</th><th>' + t('gross') + '</th><th>' + t('ot') + '</th><th>' + t('otAmt') + '</th><th>' + t('bonus') + '</th><th>' + t('advance') + '</th><th>' + t('deduct') + '</th><th>' + t('net') + '</th><th>' + t('method') + ' / ' + t('account') + '</th><th>' + t('status') + '</th><th style="width:90px">' + t('sign') + '</th></tr></thead><tbody>' +
+      L.map(function (l, i) { var p = payInfo(l); return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + '</td><td style="text-align:center">' + fm(l.days) + '</td><td style="text-align:right">' + fm(l.rate) + '</td><td style="text-align:right">' + fm(l.days * l.rate) + '</td><td style="text-align:center">' + (l.otHours || '') + '</td><td style="text-align:right">' + (l.otHours ? fm(l.otHours * l.otRate) : '') + '</td><td style="text-align:right">' + (l.bonus ? fm(l.bonus) : '') + '</td><td style="text-align:right">' + (l.advance ? fm(l.advance) : '') + '</td><td style="text-align:right">' + (l.deduction ? fm(l.deduction) : '') + '</td><td style="text-align:right"><b>' + fm(l.net) + '</b></td><td>' + esc((p.payMethod || '') + ' ' + (p.account || '')) + '</td><td>' + t(l.status) + (l.txRef ? ' ' + esc(l.txRef) : '') + '</td><td></td></tr>'; }).join('') +
+      '<tr><td colspan="2"><b>' + t('totalWords') + '</b></td><td style="text-align:center"><b>' + fm(sumBy(L, function (l) { return l.days; })) + '</b></td><td></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.days * l.rate; })) + '</b></td><td></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.otHours * l.otRate; })) + '</b></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.bonus; })) + '</b></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.advance; })) + '</b></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.deduction; })) + '</b></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.net; })) + ' Gds</b></td><td colspan="3"></td></tr></tbody></table>' +
+      '<div class="sig">' + signers.map(function (s) { return '<div>' + esc(s) + '<small>(' + t('sign') + ')</small></div>'; }).join('') + '</div></div>';
+  }).join('');
+  $('printArea').innerHTML = html || '<p>' + t('noData') + '</p>';
+  setTimeout(function () { window.print(); }, 50);
+}
+
+/* ======================= WORKERS ======================= */
+async function saveWorkers(silent) {
+  saveLocal(); S.workersDirty = false;
+  if (!online()) { if (!silent) toast(t('savedLocal')); return; }
+  try { await api('saveWorkers', { workers: S.workers }); if (!silent) toast(t('saved')); } catch (e) { toast(t('errSave') + e.message, true); }
+}
+function renderWorkers() {
+  fillSel($('wFilter'), [['', t('allWorkers')], ['WORKER', t('wkGroupWorker')], ['STAFF', t('wkGroupStaff')], ['noacc', t('missingAcc')], ['inactive', t('inactive')]]);
+  var q = TS.nameKey($('wSearch').value), f = $('wFilter').value;
+  var W = S.workers.filter(function (w) {
+    if (q && TS.nameKey(w.name + ' ' + (w.aliases || '')).indexOf(q) < 0) return false;
+    if (f === 'WORKER' || f === 'STAFF') return w.group === f && w.active;
+    if (f === 'noacc') return w.active && w.payMethod !== 'Cash' && !String(w.account || '').trim();
+    if (f === 'inactive') return !w.active;
+    return true;
+  }).sort(function (a, b) { return (b.active - a.active) || a.name.localeCompare(b.name); });
+  var lastM = {}; S.lines.forEach(function (l) { if (!lastM[l.workerId] || lastM[l.workerId] < l.month) lastM[l.workerId] = l.month; });
+  var h = '<thead><tr><th>#</th><th>' + t('name') + '</th><th>' + t('group') + '</th><th>' + t('phone') + '</th><th>' + t('empId') + '</th><th class="n">' + t('rate') + '</th><th>' + t('method') + '</th><th>' + t('bank') + '</th><th>' + t('account') + '</th><th>' + t('accName') + '</th><th>' + t('month') + '</th><th>' + t('note') + '</th><th></th></tr></thead><tbody>';
+  W.forEach(function (w, i) {
+    var noacc = w.payMethod !== 'Cash' && !String(w.account || '').trim();
+    h += '<tr style="' + (w.active ? '' : 'opacity:.5') + '"><td>' + (i + 1) + '</td><td><b>' + esc(w.name) + '</b>' + (w.aliases ? '<div class="small muted">' + esc(w.aliases) + '</div>' : '') + '</td><td>' + (w.group === 'STAFF' ? t('wkGroupStaff') : t('wkGroupWorker')) + '<div class="small muted">' + esc(w.status || '') + '</div></td><td>' + esc(w.phone || '') + '</td><td>' + esc(w.empId || '') + '</td><td class="n">' + fm(w.rate) + '</td>' +
+      '<td>' + (w.payMethod ? '<span class="dot" style="background:' + MCOL[w.payMethod] + '"></span>' + esc(w.payMethod) : '') + '</td><td>' + esc(w.bank || '') + '</td><td>' + (noacc ? '<span class="badic">● ' + t('missingAcc') + '</span>' : '<b>' + esc(w.account || '') + '</b>') + '</td><td>' + esc(w.accountName || '') + '</td><td class="small">' + (lastM[w.id] ? monthLabel(lastM[w.id]) : '') + '</td><td class="small">' + esc(w.note || '') + '</td>' +
+      '<td>' + (isAdmin() ? '<button class="btn sm" data-ew="' + esc(w.id) + '">' + t('edit') + '</button>' : '') + '</td></tr>';
+  });
+  h += '</tbody>';
+  $('wTable').innerHTML = h;
+  $('wTable').querySelectorAll('[data-ew]').forEach(function (b) { b.onclick = function () { editWorker(workerById(b.dataset.ew)); }; });
+}
+function editWorker(w) {
+  var isNew = !w; w = w || { id: uid(), name: '', aliases: '', group: 'WORKER', status: '', phone: '', empId: '', rate: S.settings.rateDUMEZ, payMethod: 'NatCash', bank: '', account: '', accountName: '', active: true, note: '' };
+  var f = [['name', 'text'], ['aliases', 'text'], ['group', 'sel', [['WORKER', t('wkGroupWorker')], ['STAFF', t('wkGroupStaff')]]], ['status', 'text', null, 'Statut'], ['phone', 'text'], ['empId', 'text'], ['rate', 'number'], ['payMethod', 'sel', [['', '—']].concat(METHODS.map(function (x) { return [x, x]; }))], ['bank', 'text'], ['account', 'text'], ['accountName', 'text'], ['active', 'chk'], ['note', 'text']];
+  var lab = { name: 'name', aliases: 'aliases', group: 'group', status: 'status', phone: 'phone', empId: 'empId', rate: 'rate', payMethod: 'method', bank: 'bank', account: 'account', accountName: 'accName', active: 'active', note: 'note' };
+  var html = '<h2>' + (isNew ? t('addWorker') : t('edit') + ': ' + esc(w.name)) + '</h2><div class="frm">' + f.map(function (x) {
+    var k = x[0], v = w[k];
+    var lb = '<label>' + (x[3] || t(lab[k])) + '</label>';
+    if (x[1] === 'sel') return lb + '<select data-k="' + k + '">' + x[2].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    if (x[1] === 'chk') return lb + '<input type="checkbox" data-k="' + k + '"' + (v ? ' checked' : '') + ' style="justify-self:start">';
+    return lb + '<input type="' + x[1] + '" data-k="' + k + '" value="' + esc(v == null ? '' : v) + '">';
+  }).join('') + '</div><p class="small muted">NatCash / MonCash: ' + t('account') + ' = số điện thoại ví (vd 4141-8888). <button class="btn sm" id="ewPh">' + t('phone') + ' → ' + t('account') + '</button></p><div class="mfoot"><button class="btn" data-c>' + t('cancel') + '</button><button class="btn pri" data-o>' + t('save') + '</button></div>';
+  var md = modal(html, 'sm');
+  md.querySelector('#ewPh').onclick = function () { md.querySelector('[data-k=account]').value = md.querySelector('[data-k=phone]').value; };
+  md.querySelector('[data-c]').onclick = function () { md.remove(); };
+  md.querySelector('[data-o]').onclick = async function () {
+    md.querySelectorAll('[data-k]').forEach(function (e) { var k = e.dataset.k; w[k] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? (+e.value || 0) : e.value.trim(); });
+    if (!w.name) return toast(t('name') + '?', true);
+    if (isNew) S.workers.push(w);
+    S.lines.forEach(function (l) { if (l.workerId === w.id && l.status === 'DRAFT') l.name = w.name; });
+    md.remove(); await saveWorkers(); renderWorkers();
+  };
+}
+function exportWorkers() {
+  var rows = S.workers.map(function (w, i) { return { No: i + 1, Name: w.name, 'Other names': w.aliases, Group: w.group, Statut: w.status, Phone: w.phone, 'Emp ID': w.empId, 'Fee/Day': w.rate, Method: w.payMethod, Bank: w.bank, Account: w.account, 'Account holder': w.accountName, Active: w.active ? 'Y' : 'N', Note: w.note }; });
+  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Workers'); XLSX.writeFile(wb, 'Nhan_cong_Dumez.xlsx');
+}
+
+/* ======================= HISTORY ======================= */
+function renderHist() {
+  var years = Array.from(new Set(S.lines.map(function (l) { return l.month.slice(0, 4); }).concat([String(new Date().getFullYear())]))).sort().reverse();
+  fillSel($('hYear'), years.map(function (y) { return [y, y]; })); fillSel($('hType'), typeOpts(true));
+  var y = $('hYear').value, ty = $('hType').value, q = TS.nameKey($('hSearch').value);
+  var L = S.lines.filter(function (l) { return l.month.slice(0, 4) === y && (!ty || l.type === ty); });
+  var ms = []; for (var i = 1; i <= 12; i++) ms.push(y + '-' + ('0' + i).slice(-2));
+  var byW = {}; L.forEach(function (l) { var k = l.workerId; byW[k] = byW[k] || { name: l.name, m: {} }; byW[k].m[l.month] = byW[k].m[l.month] || []; byW[k].m[l.month].push(l); });
+  var ids = Object.keys(byW).filter(function (k) { return !q || TS.nameKey(byW[k].name).indexOf(q) >= 0; }).sort(function (a, b) { return byW[a].name.localeCompare(byW[b].name); });
+  var h = '<thead><tr><th>' + t('name') + '</th>' + ms.map(function (m) { return '<th class="n">' + (+m.slice(5)) + '</th>'; }).join('') + '<th class="n">' + t('totalWords') + '</th></tr></thead><tbody>';
+  ids.forEach(function (k) {
+    var r = byW[k], tot = 0;
+    h += '<tr><td><b>' + esc(r.name) + '</b></td>' + ms.map(function (m) {
+      var x = r.m[m]; if (!x) return '<td class="n muted">·</td>';
+      var v = sumBy(x, function (l) { return l.net; }); tot += v;
+      var st = x.every(function (l) { return l.status === 'PAID'; }) ? 'PAID' : x.some(function (l) { return l.status === 'DRAFT'; }) ? 'DRAFT' : 'APPROVED';
+      return '<td class="n"><a href="#" data-h="' + esc(k + '|' + m) + '" style="color:' + SCOL[st] + ';font-weight:700;text-decoration:none">' + fm(v) + '</a></td>';
+    }).join('') + '<td class="n"><b>' + fm(tot) + '</b></td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td>' + t('totalWords') + '</td>' + ms.map(function (m) { return '<td class="n">' + fm(sumBy(L.filter(function (l) { return l.month === m && ids.indexOf(l.workerId) >= 0; }), function (l) { return l.net; })) + '</td>'; }).join('') + '<td class="n">' + fm(sumBy(L.filter(function (l) { return ids.indexOf(l.workerId) >= 0; }), function (l) { return l.net; })) + '</td></tr></tfoot>';
+  $('hTable').innerHTML = h;
+  $('hTable').querySelectorAll('[data-h]').forEach(function (a) {
+    a.onclick = function (e) {
+      e.preventDefault(); var p = a.dataset.h.split('|'); var x = byW[p[0]].m[p[1]];
+      modal('<h2>' + esc(byW[p[0]].name) + ' — ' + monthLabel(p[1]) + '</h2>' + x.map(function (l) { var pi = payInfo(l); return '<div class="frm" style="margin-bottom:12px"><label>' + t('type') + '</label><span>' + t(l.type) + '</span><label>' + t('days') + '</label><span>' + l.days + (l.dayList ? ' <span class="small muted">(' + esc(l.dayList) + ')</span>' : '') + '</span><label>' + t('rate') + '</label><span>' + gds(l.rate) + '</span><label>' + t('ot') + '</label><span>' + l.otHours + ' h = ' + gds(l.otHours * l.otRate) + '</span><label>' + t('bonus') + '</label><span>' + gds(l.bonus) + '</span><label>' + t('advance') + '</label><span>' + gds(l.advance) + '</span><label>' + t('deduct') + '</label><span>' + gds(l.deduction) + '</span><label>' + t('net') + '</label><b>' + gds(l.net) + '</b><label>' + t('method') + '</label><span>' + esc(pi.payMethod + ' ' + (pi.bank || '') + ' ' + (pi.account || '')) + '</span><label>' + t('status') + '</label><span><span class="tag st-' + l.status + '">' + t(l.status) + '</span> ' + esc(l.paidDate || '') + ' ' + esc(l.txRef || '') + ' ' + esc(l.paidBy || '') + '</span><label>' + t('note') + '</label><span>' + esc(l.note || '') + '</span></div>'; }).join('') + '<div class="mfoot"><button class="btn" onclick="this.closest(\'.modal\').remove()">' + t('close') + '</button></div>', 'sm');
+    };
+  });
+  S._hist = { ids: ids, byW: byW, ms: ms };
+}
+function exportHist() {
+  var H = S._hist; if (!H) return;
+  var rows = H.ids.map(function (k) { var o = { Name: H.byW[k].name }, tot = 0; H.ms.forEach(function (m) { var v = sumBy(H.byW[k].m[m] || [], function (l) { return l.net; }); o[m] = v || ''; tot += v; }); o.Total = tot; return o; });
+  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'History'); XLSX.writeFile(wb, 'Lich_su_luong_Dumez_' + $('hYear').value + '.xlsx');
+}
+
+/* ======================= SETTINGS ======================= */
+function renderSet() {
+  $('sUrl').value = S.url;
+  $('sRateD').value = S.settings.rateDUMEZ; $('sRateW').value = S.settings.rateWEEKEND; $('sOt').value = S.settings.otRate;
+  $('sCompany').value = S.settings.company; $('sSigners').value = S.settings.signers;
+  if (!isAdmin()) return;
+  var U = online() ? S.users : (S.localUsers || []);
+  $('uTable').innerHTML = '<thead><tr><th>' + t('username') + '</th><th>' + t('fullName') + '</th><th>' + t('role') + '</th><th>' + t('active') + '</th><th></th></tr></thead><tbody>' + U.map(function (u) { return '<tr><td><b>' + esc(u.username) + '</b></td><td>' + esc(u.fullName || '') + '</td><td>' + esc(u.role) + '</td><td>' + (String(u.active) === 'false' ? '✕' : '✓') + '</td><td><button class="btn sm" data-eu="' + esc(u.username) + '">' + t('edit') + '</button></td></tr>'; }).join('') + '</tbody>';
+  $('uTable').querySelectorAll('[data-eu]').forEach(function (b) { b.onclick = function () { editUser(U.find(function (u) { return u.username === b.dataset.eu; })); }; });
+}
+function editUser(u) {
+  var isNew = !u; u = u || { username: '', fullName: '', role: 'ketoan', active: true };
+  var md = modal('<h2>' + (isNew ? t('addUser') : t('edit') + ': ' + esc(u.username)) + '</h2><div class="frm"><label>' + t('username') + '</label><input type="text" id="euU" value="' + esc(u.username) + '"' + (isNew ? '' : ' disabled') + '><label>' + t('fullName') + '</label><input type="text" id="euN" value="' + esc(u.fullName || '') + '"><label>' + t('role') + '</label><select id="euR">' + ['admin', 'ketoan', 'xem'].map(function (r) { return '<option' + (r === u.role ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select><label>' + t('password') + '</label><input type="password" id="euP" placeholder="' + (isNew ? '' : '(giữ nguyên / keep)') + '"><label>' + t('active') + '</label><input type="checkbox" id="euA"' + (String(u.active) !== 'false' ? ' checked' : '') + ' style="justify-self:start"></div><div class="mfoot"><button class="btn" data-c>' + t('cancel') + '</button><button class="btn pri" data-o>' + t('save') + '</button></div>', 'sm');
+  md.querySelector('[data-c]').onclick = function () { md.remove(); };
+  md.querySelector('[data-o]').onclick = async function () {
+    var nu = { username: md.querySelector('#euU').value.trim(), fullName: md.querySelector('#euN').value.trim(), role: md.querySelector('#euR').value, active: md.querySelector('#euA').checked };
+    var p = md.querySelector('#euP').value; if (p) nu.passHash = await sha(p);
+    if (!nu.username || (isNew && !p)) return toast(t('username') + ' / ' + t('password') + '?', true);
+    if (online()) {
+      try { await api('saveUser', { user: nu }); await reloadAll(); } catch (e) { return toast(t('errSave') + e.message, true); }
+    } else {
+      var L = S.localUsers; var ex = L.find(function (x) { return x.username === nu.username; });
+      if (ex) Object.assign(ex, nu); else L.push(nu); saveLocal();
+    }
+    md.remove(); toast(t('saved')); renderSet();
+  };
+}
+function changePass() {
+  var md = modal('<h2>' + t('changePass') + '</h2><div class="frm"><label>' + t('newPass') + '</label><input type="password" id="cpN"></div><div class="mfoot"><button class="btn" data-c>' + t('cancel') + '</button><button class="btn pri" data-o>' + t('save') + '</button></div>', 'sm');
+  md.querySelector('[data-c]').onclick = function () { md.remove(); };
+  md.querySelector('[data-o]').onclick = async function () {
+    var p = md.querySelector('#cpN').value; if (p.length < 4) return toast('≥ 4', true);
+    var h = await sha(p);
+    if (online()) { try { await api('changePass', { newHash: h }); } catch (e) { return toast(t('errSave') + e.message, true); } }
+    else { var u = S.localUsers.find(function (x) { return x.username === S.me; }); if (u) u.passHash = h; saveLocal(); }
+    S.pass = h; sessionStorage.setItem('ld_sess', JSON.stringify({ me: S.me, pass: S.pass, role: S.role, fullName: S.fullName }));
+    md.remove(); toast(t('passChanged'));
+  };
+}
+async function testConn(url) {
+  try { var r = await fetch(url); var j = await r.json(); return j.ok; } catch (e) { return false; }
+}
+
+/* ======================= WIRING ======================= */
+document.querySelectorAll('.langs button').forEach(function (b) { b.onclick = function () { LANG = b.dataset.l; localStorage.setItem('ld_lang', LANG); applyI18n(); if (S.role) render(); }; });
+document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { if (S.dirty && CUR === 'pay' && !confirm('Chưa lưu / Unsaved — tiếp tục?')) return; S.dirty = false; showTab(b.dataset.t); }; });
+$('lgBtn').onclick = doLogin; $('lgPass').onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
+$('btnLogout').onclick = logout; $('btnPass').onclick = changePass;
+['dMonth'].forEach(function (id) { $(id).onchange = renderDash; });
+document.querySelector('[data-act=reload]').onclick = async function () { try { await reloadAll(); setConn(online() ? 'ok' : 'local'); toast('OK'); } catch (e) { setConn('err'); toast(e.message, true); } render(); };
+['pMonth', 'pType'].forEach(function (id) { $(id).onchange = function () { PSEL = {}; renderPay(); }; }); $('pSearch').oninput = renderPay;
+$('pImport').onclick = importDialog; $('pAdd').onclick = addLine;
+$('pSave').onclick = async function () { var m = $('pMonth').value; await saveMonth(m, ['DUMEZ', 'WEEKEND']); renderPay(); };
+$('pApprove').onclick = function () { approve(true); }; $('pUnapprove').onclick = function () { approve(false); };
+$('pPrint').onclick = function () { var m = $('pMonth').value, ty = $('pType').value; printRequest(m, S.lines.filter(function (l) { return l.month === m && (!ty || l.type === ty); })); };
+['bMonth', 'bType', 'bStatus', 'bMethod'].forEach(function (id) { $(id).onchange = function () { BSEL = {}; renderBank(); }; });
+$('bPaid').onclick = function () { markPaid(Object.keys(BSEL).filter(function (k) { return BSEL[k]; }), true); };
+$('bUnpaid').onclick = function () { markPaid(Object.keys(BSEL).filter(function (k) { return BSEL[k]; }), false); };
+$('bExport').onclick = exportBank;
+$('bPrint').onclick = function () { printRequest($('bMonth').value, bankLines()); };
+$('wSearch').oninput = renderWorkers; $('wFilter').onchange = renderWorkers; $('wAdd').onclick = function () { editWorker(null); }; $('wExport').onclick = exportWorkers;
+['hYear', 'hType'].forEach(function (id) { $(id).onchange = renderHist; }); $('hSearch').oninput = renderHist; $('hExport').onclick = exportHist;
+$('sUrlSave').onclick = async function () {
+  var u = $('sUrl').value.trim();
+  if (!S.url && u) { try { localStorage.setItem(LS + '_offline', localStorage.getItem(LS) || '{}'); } catch (e) {} }
+  S.url = u; localStorage.setItem('ld_url', u);
+  if (!u) { setConn('local'); $('sConnMsg').textContent = t('connLocal'); return; }
+  var ok = await testConn(u); $('sConnMsg').textContent = ok ? t('connOk') + ' — ' + t('login') + '…' : t('connErr');
+  if (ok) { setTimeout(logout, 900); }
+};
+$('sTest').onclick = async function () { var ok = await testConn($('sUrl').value.trim()); $('sConnMsg').textContent = ok ? '✔ ' + t('connOk') : '✕ ' + t('connErr'); };
+$('sPush').onclick = async function () {
+  if (!online()) return toast(t('connErr'), true);
+  var local = JSON.parse(localStorage.getItem(LS + '_offline') || 'null') || JSON.parse(localStorage.getItem(LS) || '{}');
+  if (!(await confirmBox(t('pushLocal') + '?'))) return;
+  try {
+    await api('saveWorkers', { workers: local.workers || [] });
+    var keys = {}; (local.lines || []).forEach(function (l) { keys[l.month + '|' + l.type] = 1; });
+    for (var k in keys) { var p = k.split('|'); await api('saveLines', { month: p[0], type: p[1], lines: local.lines.filter(function (l) { return l.month === p[0] && l.type === p[1]; }) }); }
+    await api('saveSettings', { settings: local.settings || S.settings });
+    await reloadAll(); toast(t('saved'));
+  } catch (e) { toast(t('errSave') + e.message, true); }
+};
+$('sRuleSave').onclick = async function () {
+  S.settings.rateDUMEZ = +$('sRateD').value || 0; S.settings.rateWEEKEND = +$('sRateW').value || 0; S.settings.otRate = +$('sOt').value || 0;
+  S.settings.company = $('sCompany').value; S.settings.signers = $('sSigners').value;
+  saveLocal();
+  if (online()) { try { await api('saveSettings', { settings: S.settings }); toast(t('saved')); } catch (e) { toast(t('errSave') + e.message, true); } } else toast(t('savedLocal'));
+};
+$('uAdd').onclick = function () { editUser(null); };
+window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ======================= BOOT ======================= */
+applyI18n();
+$('lgUrl').value = S.url;
+setConn(S.url ? 'ok' : 'local');
+(async function () {
+  var ss = JSON.parse(sessionStorage.getItem('ld_sess') || 'null');
+  if (!ss) return;
+  Object.assign(S, ss);
+  try { await reloadAll(); setConn(online() ? 'ok' : 'local'); }
+  catch (e) { loadLocal(); fixTypes(); setConn('err'); }
+  if (!online()) { S.users = S.localUsers; }
+  enterApp();
+})();
+</script>
+</body>
+</html>
