@@ -7,7 +7,7 @@
  *       Thực thi dưới dạng: Tôi | Người có quyền truy cập: Bất kỳ ai
  *  4. Copy URL /exec → dán vào tab "Cài đặt" của web app
  * Tài khoản mặc định: admin / admin123  và  account / account123 (kế toán)  — đổi ngay sau khi đăng nhập
- * Quyền: admin | account (kế toán) | chamcong (chỉ điểm danh) | xem
+ * Quyền: admin | account (kế toán) | chamcong (chỉ điểm danh) | chamcong_t7 (chỉ điểm danh thứ 7–CN, vd pedro/pedro123) | xem
  */
 
 var SH = {
@@ -45,6 +45,7 @@ function setup() {
   if (us.getLastRow() < 2) {
     us.appendRow(['admin', sha256_('admin123'), 'admin', 'Quản trị (Phòng QLTS)', true]);
     us.appendRow(['account', sha256_('account123'), 'account', 'Accounting', true]);
+    us.appendRow(['pedro', sha256_('pedro123'), 'chamcong_t7', 'Pedro', true]);
   }
   var d = ss.getSheetByName('Sheet1') || ss.getSheetByName('Trang tính1');
   if (d && ss.getSheets().length > 1 && d.getLastRow() === 0) ss.deleteSheet(d);
@@ -68,6 +69,10 @@ function ensure_() {
       updateWhere_(SH.USERS, 'username', 'ketoan', { username: 'account', passHash: sha256_('account123'), role: 'account', fullName: 'Accounting' });
     props.setProperty('mig_account', '1');
   }
+  if (!props.getProperty('mig_pedro')) {
+    if (!findRow_(SH.USERS, 'username', 'pedro')) append_(SH.USERS, { username: 'pedro', passHash: sha256_('pedro123'), role: 'chamcong_t7', fullName: 'Pedro', active: true });
+    props.setProperty('mig_pedro', '1');
+  }
 }
 
 function sha256_(s) {
@@ -89,6 +94,11 @@ function doPost(e) {
     if (!me) return json_({ ok: false, error: 'AUTH' });
     var a = req.action, d = req.data || {};
     if (a === 'login') return json_({ ok: true, role: me.role, fullName: me.fullName });
+    if (a === 'load' && (me.role === 'chamcong' || me.role === 'chamcong_t7')) { // chỉ thấy tên nhân công + điểm danh
+      var ws = read_(SH.WORKERS).map(function (w) { return { id: w.id, name: w.name, group: w.group, status: w.status, active: w.active, rate: '', weekendRate: '' }; });
+      var at = me.role === 'chamcong_t7' ? read_(SH.ATT_WE) : read_(SH.ATT).concat(read_(SH.ATT_WE));
+      return json_({ ok: true, role: me.role, workers: ws, lines: [], attendance: at, settings: {} });
+    }
     if (a === 'load') {
       var out = { ok: true, role: me.role, workers: read_(SH.WORKERS), lines: read_(SH.LINES), attendance: read_(SH.ATT).concat(read_(SH.ATT_WE)), settings: settings_() };
       if (me.role === 'admin') out.users = read_(SH.USERS).map(function (u) { return { username: u.username, role: u.role, fullName: u.fullName, active: u.active }; });
@@ -116,7 +126,7 @@ function doPost(e) {
       return json_({ ok: true, updated: n });
     }
     if (a === 'saveAttendance') { // admin + chấm công: thay toàn bộ điểm danh 1 tháng + loại
-      if (me.role !== 'admin' && me.role !== 'chamcong') return json_({ ok: false, error: 'ROLE' });
+      if (me.role !== 'admin' && me.role !== 'chamcong' && !(me.role === 'chamcong_t7' && d.type === 'WEEKEND')) return json_({ ok: false, error: 'ROLE' });
       var shA = d.type === 'WEEKEND' ? SH.ATT_WE : SH.ATT;
       var allA = read_(shA).filter(function (r) { return !(r.month === d.month && r.type === d.type); });
       writeAll_(shA, allA.concat(d.rows || []));
