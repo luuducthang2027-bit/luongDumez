@@ -5,7 +5,8 @@
  *  2. Dán toàn bộ file này vào Code.gs → Lưu → chạy hàm setup() 1 lần (cấp quyền)
  *  3. Triển khai → Tùy chọn triển khai mới → Ứng dụng web
  *       Thực thi dưới dạng: Tôi | Người có quyền truy cập: Bất kỳ ai
- *  4. Copy URL /exec → dán vào tab "Cài đặt" của web app
+ *  4. Tạo thêm file HTML tên "index" (Tệp → + → HTML) → dán toàn bộ nội dung index.html vào
+ *  5. Triển khai lại → mở URL /exec là dùng được tool (chạy trên script.google.com, không bị cảnh báo)
  * Tài khoản mặc định: admin / admin123  và  account / account123 (kế toán)  — đổi ngay sau khi đăng nhập
  * Quyền: admin | account (kế toán) | chamcong (chỉ điểm danh) | chamcong_t7 (chỉ điểm danh thứ 7–CN, vd pedro/pedro123) | xem
  */
@@ -80,37 +81,59 @@ function sha256_(s) {
   return b.map(function (x) { return ('0' + (x & 0xff).toString(16)).slice(-2); }).join('');
 }
 
-function doGet() {
-  return json_({ ok: true, app: 'luong-dumez', time: new Date().toISOString() });
+function doGet(e) {
+  if (e && e.parameter && e.parameter.ping) return json_({ ok: true, app: 'luong-dumez', time: new Date().toISOString() });
+  // Phát giao diện web app (file HTML tên "index" trong dự án Apps Script)
+  return HtmlService.createHtmlOutputFromFile('index')
+    .setTitle('Dumez Workers Payroll')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function doPost(e) {
+  return json_(run_(JSON.parse((e.postData && e.postData.contents) || '{}')));
+}
+
+/* gọi từ giao diện chạy trong Apps Script (google.script.run) */
+function apiCall(body) {
+  return JSON.stringify(run_(JSON.parse(body || '{}')));
+}
+
+function run_(req) {
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
-    var req = JSON.parse(e.postData.contents || '{}');
     ensure_();
+    return handle_(req);
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
+
+function handle_(req) {
     var me = auth_(req.user, req.pass);
-    if (!me) return json_({ ok: false, error: 'AUTH' });
+    if (!me) return ({ ok: false, error: 'AUTH' });
     var a = req.action, d = req.data || {};
-    if (a === 'login') return json_({ ok: true, role: me.role, fullName: me.fullName });
+    if (a === 'login') return ({ ok: true, role: me.role, fullName: me.fullName });
     if (a === 'load' && (me.role === 'chamcong' || me.role === 'chamcong_t7')) { // chỉ thấy tên nhân công + điểm danh
       var ws = read_(SH.WORKERS).map(function (w) { return { id: w.id, name: w.name, group: w.group, status: w.status, active: w.active, rate: '', weekendRate: '' }; });
       var at = me.role === 'chamcong_t7' ? read_(SH.ATT_WE) : read_(SH.ATT).concat(read_(SH.ATT_WE));
-      return json_({ ok: true, role: me.role, workers: ws, lines: [], attendance: at, settings: {} });
+      return ({ ok: true, role: me.role, workers: ws, lines: [], attendance: at, settings: {} });
     }
     if (a === 'load') {
       var out = { ok: true, role: me.role, workers: read_(SH.WORKERS), lines: read_(SH.LINES), attendance: read_(SH.ATT).concat(read_(SH.ATT_WE)), settings: settings_() };
       if (me.role === 'admin') out.users = read_(SH.USERS).map(function (u) { return { username: u.username, role: u.role, fullName: u.fullName, active: u.active }; });
-      return json_(out);
+      return (out);
     }
     if (a === 'changePass') {
       updateWhere_(SH.USERS, 'username', me.username, { passHash: d.newHash });
       log_(me.username, 'changePass', '');
-      return json_({ ok: true });
+      return ({ ok: true });
     }
     if (a === 'pay') { // kế toán + admin: đánh dấu đã chuyển / huỷ
-      if (me.role !== 'admin' && me.role !== 'account' && me.role !== 'ketoan') return json_({ ok: false, error: 'ROLE' });
+      if (me.role !== 'admin' && me.role !== 'account' && me.role !== 'ketoan') return ({ ok: false, error: 'ROLE' });
       var n = 0;
       (d.items || []).forEach(function (it) {
         var cur = findRow_(SH.LINES, 'id', it.id);
@@ -123,18 +146,18 @@ function doPost(e) {
         n++;
       });
       log_(me.username, 'pay', n + ' dòng');
-      return json_({ ok: true, updated: n });
+      return ({ ok: true, updated: n });
     }
     if (a === 'saveAttendance') { // admin + chấm công: thay toàn bộ điểm danh 1 tháng + loại
-      if (me.role !== 'admin' && me.role !== 'chamcong' && !(me.role === 'chamcong_t7' && d.type === 'WEEKEND')) return json_({ ok: false, error: 'ROLE' });
+      if (me.role !== 'admin' && me.role !== 'chamcong' && !(me.role === 'chamcong_t7' && d.type === 'WEEKEND')) return ({ ok: false, error: 'ROLE' });
       var shA = d.type === 'WEEKEND' ? SH.ATT_WE : SH.ATT;
       var allA = read_(shA).filter(function (r) { return !(r.month === d.month && r.type === d.type); });
       writeAll_(shA, allA.concat(d.rows || []));
       log_(me.username, 'saveAttendance', d.month + ' ' + d.type + ' ' + (d.rows || []).length);
-      return json_({ ok: true });
+      return ({ ok: true });
     }
-    if (me.role !== 'admin') return json_({ ok: false, error: 'ROLE' });
-    if (a === 'saveWorkers') { writeAll_(SH.WORKERS, d.workers || []); log_(me.username, 'saveWorkers', (d.workers || []).length); return json_({ ok: true }); }
+    if (me.role !== 'admin') return ({ ok: false, error: 'ROLE' });
+    if (a === 'saveWorkers') { writeAll_(SH.WORKERS, d.workers || []); log_(me.username, 'saveWorkers', (d.workers || []).length); return ({ ok: true }); }
     if (a === 'saveLines') { // thay toàn bộ dòng của 1 tháng + loại, giữ nguyên dòng đã trả
       var all = read_(SH.LINES);
       var paid = {};
@@ -144,12 +167,12 @@ function doPost(e) {
       Object.keys(paid).forEach(function (id) { if (!incoming.some(function (l) { return l.id === id; })) incoming.push(paid[id]); });
       writeAll_(SH.LINES, keep.concat(incoming));
       log_(me.username, 'saveLines', d.month + ' ' + d.type + ' ' + incoming.length);
-      return json_({ ok: true });
+      return ({ ok: true });
     }
     if (a === 'saveSettings') {
       var rows = Object.keys(d.settings || {}).map(function (k) { return { key: k, value: JSON.stringify(d.settings[k]) }; });
       writeAll_(SH.SETTINGS, rows);
-      return json_({ ok: true });
+      return ({ ok: true });
     }
     if (a === 'saveUser') {
       var u = d.user || {};
@@ -157,16 +180,11 @@ function doPost(e) {
       var patch = { username: u.username, role: u.role, fullName: u.fullName || '', active: u.active !== false };
       if (u.passHash) patch.passHash = u.passHash;
       if (ex) updateWhere_(SH.USERS, 'username', u.username, patch);
-      else { if (!u.passHash) return json_({ ok: false, error: 'PASS' }); append_(SH.USERS, patch); }
+      else { if (!u.passHash) return ({ ok: false, error: 'PASS' }); append_(SH.USERS, patch); }
       log_(me.username, 'saveUser', u.username);
-      return json_({ ok: true });
+      return ({ ok: true });
     }
-    return json_({ ok: false, error: 'ACTION' });
-  } catch (err) {
-    return json_({ ok: false, error: String(err) });
-  } finally {
-    try { lock.releaseLock(); } catch (e) {}
-  }
+    return ({ ok: false, error: 'ACTION' });
 }
 
 /* ---------- helpers ---------- */

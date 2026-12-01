@@ -494,6 +494,7 @@ loginFail:'Non oswa modpas pa bon',connOk:'Google Sheet konekte',connLocal:'Sere
 reqTitle:'DEMANN PEMAN POU TRAVAYÈ KI TRAVAY NAN DUMEZ — MWA {m}',reqTitleW:'DEMANN PEMAN TRAVAY WIKENN NAN DUMEZ — MWA {m}',sign:'Siyati',totalWords:'Total',
 defaultPassWarn:'Ou ap itilize modpas default la — chanje l kounye a.',noAccount:'okenn',copied:'Kopye',useLatestAcc:'Mete kont yo ajou'}
 };
+var GAS = typeof google !== 'undefined' && google.script && google.script.run;
 var LANG = localStorage.getItem('ld_lang') || 'en';
 function t(k, o) { var s = (I18N[LANG] && I18N[LANG][k]) || I18N.vi[k] || k; if (o) Object.keys(o).forEach(function (x) { s = s.replace('{' + x + '}', o[x]); }); return s; }
 function applyI18n() {
@@ -533,12 +534,18 @@ async function sha(s) {
   return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
 }
 async function api(action, data) {
+  if (GAS) {
+    var body = JSON.stringify({ action: action, user: S.me, pass: S.pass, data: data || {} });
+    var j0 = await new Promise(function (res, rej) { google.script.run.withSuccessHandler(function (x) { res(JSON.parse(x)); }).withFailureHandler(rej).apiCall(body); });
+    if (!j0.ok) throw new Error(j0.error || 'ERR');
+    return j0;
+  }
   var r = await fetch(S.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, user: S.me, pass: S.pass, data: data || {} }), redirect: 'follow' });
   var j = await r.json();
   if (!j.ok) throw new Error(j.error || 'ERR');
   return j;
 }
-function online() { return !!S.url; }
+function online() { return !!(GAS || S.url); }
 function setConn(state) {
   var el = document.getElementById('connState');
   el.textContent = state === 'ok' ? '● ' + t('connOk') : state === 'err' ? '● ' + t('connErr') : '● ' + t('connLocal');
@@ -1254,6 +1261,8 @@ function changePass() {
   };
 }
 async function testConn(url) {
+  if (GAS) return true;
+  if (url && url.indexOf('?') < 0) url += '?ping=1';
   try { var r = await fetch(url); var j = await r.json(); return j.ok; } catch (e) { return false; }
 }
 
@@ -1321,6 +1330,7 @@ window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventD
 /* ======================= BOOT ======================= */
 applyI18n();
 $('lgUrl').value = S.url;
+if (GAS) { document.querySelector('#loginView details').classList.add('hide'); }
 setConn(S.url ? 'ok' : 'local');
 (async function () {
   var ss = JSON.parse(sessionStorage.getItem('ld_sess') || 'null');
