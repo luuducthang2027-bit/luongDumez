@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -84,6 +84,19 @@ td input[type=text]{width:120px;padding:4px 6px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .copy{cursor:pointer;border:none;background:#eef3f6;border-radius:5px;padding:1px 6px;font-size:11px;margin-left:4px}
 .conn{font-size:11.5px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.18)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:none;background:#fff;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--pri);color:#fff}
+.ac{width:30px;height:28px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:800;padding:0}
+.ac.v1{background:var(--ok);color:#fff;border-color:var(--ok)}.ac.vh{background:#f0b45c;color:#fff;border-color:#e09a30}.ac.vx{background:var(--badbg);color:var(--bad);border-color:#f3c3bf}
+.ac:disabled{cursor:default}
+th.we,td.we{background:#fbf6ee}
+th.today{background:#e2f1f7!important;color:var(--pri)}
+.drow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:#fff}
+.drow .tg3{display:inline-flex;gap:4px}
+.drow .tg3 button{min-width:64px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
+.drow .tg3 button.on1{background:var(--ok);color:#fff;border-color:var(--ok)}.drow .tg3 button.onh{background:#f0b45c;color:#fff;border-color:#e09a30}.drow .tg3 button.on0{background:var(--bad);color:#fff;border-color:var(--bad)}
+.drow input{width:64px;text-align:right}
 #printArea{display:none}
 @media print{
   body{background:#fff}
@@ -127,6 +140,7 @@ td input[type=text]{width:120px;padding:4px 6px}
 <div id="appView" class="hide">
 <nav id="tabs">
   <button data-t="dash" data-i="tDash"></button>
+  <button data-t="att" data-i="tAtt"></button>
   <button data-t="pay" data-i="tPayroll"></button>
   <button data-t="bank" data-i="tBank"></button>
   <button data-t="work" data-i="tWorkers"></button>
@@ -143,6 +157,23 @@ td input[type=text]{width:120px;padding:4px 6px}
       <div class="card"><h3 data-i="needAttention"></h3><div id="dAlerts"></div></div>
     </div>
     <div class="card"><h3 data-i="trend"></h3><div class="hbars" id="dTrend"></div></div>
+  </section>
+
+  <!-- ATTENDANCE -->
+  <section id="v-att" class="hide">
+    <div class="bar">
+      <b data-i="month"></b><select id="aMonth"></select>
+      <div class="seg" id="aTypeSeg"><button data-ty="DUMEZ" data-i="DUMEZ"></button><button data-ty="WEEKEND" data-i="WEEKEND"></button></div><input type="hidden" id="aType" value="DUMEZ">
+      <div class="seg" id="aMode"><button data-m="day" data-i="aDay"></button><button data-m="week" data-i="aWeek"></button><button data-m="month" data-i="aMonthV"></button></div>
+      <span id="aNav"></span>
+      <span class="sp"></span>
+      <button class="btn att" id="aAllIn" data-i="allPresent"></button>
+      <button class="btn pri att" id="aSave" data-i="save"></button>
+      <button class="btn ok adm" id="aToPay" data-i="toPayroll"></button>
+    </div>
+    <div id="aInfo"></div>
+    <div id="aBody"></div>
+    <p class="small muted" data-i="attHint"></p>
   </section>
 
   <!-- PAYROLL -->
@@ -217,6 +248,7 @@ td input[type=text]{width:120px;padding:4px 6px}
         <div class="frm">
           <label data-i="rateDumez"></label><input type="number" id="sRateD">
           <label data-i="rateWeekend"></label><input type="number" id="sRateW">
+          <label data-i="wkMult"></label><input type="number" step="0.1" id="sMult">
           <label data-i="otRate"></label><input type="number" id="sOt">
           <label data-i="company"></label><input type="text" id="sCompany">
           <label data-i="signers"></label><input type="text" id="sSigners">
@@ -384,15 +416,15 @@ vi:{appTitle:'Trả lương nhân công Dumez',appSub:'Chấm công → Bảng l
 tDash:'Tổng quan',tPayroll:'Bảng lương',tBank:'Chuyển khoản (Kế toán)',tWorkers:'Nhân công & TK nhận',tHist:'Lịch sử',tSet:'Cài đặt',
 month:'Tháng',year:'Năm',reload:'Tải lại',byStatus:'Theo trạng thái',byMethod:'Theo hình thức nhận',needAttention:'Cần xử lý',trend:'Tổng chi theo tháng',
 importTs:'⬆ Nhập file chấm công',addLine:'+ Thêm dòng',save:'Lưu',approve:'✔ Duyệt & gửi kế toán',unapprove:'Huỷ duyệt',printReq:'🖨 In đề nghị thanh toán',
-search:'Tìm tên…',allTypes:'Tất cả loại',DUMEZ:'Ngày công Dumez',WEEKEND:'Làm cuối tuần',allStatus:'Tất cả trạng thái',allMethods:'Tất cả hình thức',
+search:'Tìm tên…',allTypes:'Tất cả loại',DUMEZ:'Ngày thường Dumez',WEEKEND:'Làm thứ 7 – CN',allStatus:'Tất cả trạng thái',allMethods:'Tất cả hình thức',
 DRAFT:'Nháp',APPROVED:'Chờ chuyển',PAID:'Đã chuyển',
 no:'STT',name:'Họ tên',type:'Loại',days:'Công',rate:'Đơn giá',ot:'Giờ OT',otAmt:'Tiền OT',bonus:'Thưởng/PC',advance:'Đã ứng',deduct:'Khấu trừ',gross:'Tổng',net:'Thực nhận',method:'Nhận qua',account:'Số TK / ví',bank:'Ngân hàng',accName:'Chủ TK',status:'Trạng thái',txRef:'Mã giao dịch',paidDate:'Ngày chuyển',paidBy:'Người chuyển',note:'Ghi chú',phone:'Điện thoại',group:'Nhóm',empId:'Mã NV',aliases:'Tên khác (phẩy)',active:'Đang làm',actions:'',
 payFormula:'Thực nhận = Công × Đơn giá + Giờ OT × giá OT + Thưởng/PC − Đã ứng − Khấu trừ. Dòng đã duyệt bị khoá; dòng đã chuyển không bị ghi đè khi nhập lại file.',
 markPaid:'✔ Đánh dấu đã chuyển',markUnpaid:'Huỷ đã chuyển',exportXlsx:'⬇ Xuất Excel',
 addWorker:'+ Thêm nhân công',allWorkers:'Tất cả',missingAcc:'Thiếu TK nhận',inactive:'Nghỉ',
 histHint:'Bấm vào ô số tiền để xem chi tiết dòng lương.',
-saveConnect:'Lưu & kết nối',testConn:'Kiểm tra',pushLocal:'Đẩy dữ liệu máy này lên Sheet',payRules:'Quy định tính lương',rateDumez:'Đơn giá ngày Dumez',rateWeekend:'Đơn giá ngày cuối tuần',otRate:'Giá 1 giờ OT (sau 16h)',company:'Tên đơn vị (in)',signers:'Người ký (phẩy)',
-users:'Tài khoản',addUser:'+ Thêm tài khoản',rolesHint:'admin: toàn quyền · ketoan: xem, đánh dấu đã chuyển, xuất file · xem: chỉ xem.',
+saveConnect:'Lưu & kết nối',testConn:'Kiểm tra',pushLocal:'Đẩy dữ liệu máy này lên Sheet',payRules:'Quy định tính lương',rateDumez:'Đơn giá ngày Dumez',rateWeekend:'Đơn giá T7–CN mặc định',wkMult:'Hệ số T7–CN (× đơn giá ngày)',wkRate:'Đơn giá T7–CN riêng',otRate:'Giá 1 giờ OT (sau 16h)',company:'Tên đơn vị (in)',signers:'Người ký (phẩy)',
+tAtt:'Điểm danh',aDay:'Ngày',aWeek:'Tuần',aMonthV:'Cả tháng',allPresent:'✓ Tất cả có mặt',toPayroll:'→ Tạo bảng lương từ điểm danh',attHint:'Bấm ô để đổi: ✓ có mặt (1 công) → ½ nửa ngày → ✕ vắng → trống. Giờ OT (sau 16h) nhập ở chế độ Ngày. Nhập file chấm công cũng tự điền điểm danh.',present:'Có mặt',half:'½ ngày',absent:'Vắng',otH:'OT (giờ)',attSaved:'Đã lưu điểm danh',toPayQ:'Tạo/cập nhật bảng lương {m} từ điểm danh: {n} người, {d} công? (dòng đã duyệt/đã chuyển giữ nguyên)',toPayDone:'Đã cập nhật bảng lương',noWorkersAtt:'Chưa có nhân công. Thêm ở tab Nhân công & TK nhận hoặc nhập file chấm công.',weekOf:'Tuần',unsavedAtt:'Có thay đổi chưa lưu',presentToday:'Có mặt hôm nay',lockedNote:'Dòng lương tháng này đã duyệt — điểm danh vẫn sửa được nhưng không tự đổi bảng lương.',users:'Tài khoản',addUser:'+ Thêm tài khoản',rolesHint:'admin: toàn quyền · account: xem, đánh dấu đã chuyển, xuất file · xem: chỉ xem. · chamcong: chỉ điểm danh.',
 people:'Người',totalDays:'Tổng công',totalNet:'Tổng thực nhận',paidAmt:'Đã chuyển',remainAmt:'Còn phải chuyển',draftAmt:'Chưa duyệt',
 saved:'Đã lưu',savedLocal:'Đã lưu trên máy (chưa có Google Sheet)',errSave:'Lỗi lưu: ',noData:'Chưa có dữ liệu tháng này. Bấm "Nhập file chấm công".',
 importTitle:'Nhập file chấm công',chooseFile:'Chọn file Excel chấm công (TIME SHEET…)',pickSheet:'Chọn bảng chấm công',rows:'dòng',withFee:'có sheet FEE (lấy giờ OT + tiền đã ứng)',
@@ -411,15 +443,15 @@ en:{appTitle:'Dumez Workers Payroll',appSub:'Timesheet → Payroll → Accountin
 tDash:'Overview',tPayroll:'Payroll',tBank:'Transfers (Accounting)',tWorkers:'Workers & accounts',tHist:'History',tSet:'Settings',
 month:'Month',year:'Year',reload:'Reload',byStatus:'By status',byMethod:'By payment method',needAttention:'Needs attention',trend:'Total paid per month',
 importTs:'⬆ Import timesheet',addLine:'+ Add line',save:'Save',approve:'✔ Approve & send to accounting',unapprove:'Unapprove',printReq:'🖨 Print payment request',
-search:'Search name…',allTypes:'All types',DUMEZ:'Dumez daily work',WEEKEND:'Weekend work',allStatus:'All statuses',allMethods:'All methods',
+search:'Search name…',allTypes:'All types',DUMEZ:'Dumez weekdays',WEEKEND:'Saturday – Sunday work',allStatus:'All statuses',allMethods:'All methods',
 DRAFT:'Draft',APPROVED:'To transfer',PAID:'Transferred',
 no:'No',name:'Full name',type:'Type',days:'Days',rate:'Fee/day',ot:'OT hrs',otAmt:'OT amount',bonus:'Bonus',advance:'Advance',deduct:'Deduction',gross:'Gross',net:'Net pay',method:'Paid via',account:'Account / wallet',bank:'Bank',accName:'Account holder',status:'Status',txRef:'Transaction ref',paidDate:'Paid on',paidBy:'Paid by',note:'Note',phone:'Phone',group:'Group',empId:'Emp. ID',aliases:'Other names (comma)',active:'Active',actions:'',
 payFormula:'Net = Days × Fee/day + OT hrs × OT rate + Bonus − Advance − Deduction. Approved lines are locked; transferred lines are never overwritten by a re-import.',
 markPaid:'✔ Mark as transferred',markUnpaid:'Undo transferred',exportXlsx:'⬇ Export Excel',
 addWorker:'+ Add worker',allWorkers:'All',missingAcc:'Missing account',inactive:'Inactive',
 histHint:'Click an amount to see the payroll line.',
-saveConnect:'Save & connect',testConn:'Test',pushLocal:'Push this device\'s data to Sheet',payRules:'Pay rules',rateDumez:'Dumez daily fee',rateWeekend:'Weekend daily fee',otRate:'OT hourly rate (after 4 PM)',company:'Company name (print)',signers:'Signers (comma)',
-users:'Users',addUser:'+ Add user',rolesHint:'admin: full access · ketoan: view, mark transferred, export · xem: view only.',
+saveConnect:'Save & connect',testConn:'Test',pushLocal:'Push this device\'s data to Sheet',payRules:'Pay rules',rateDumez:'Dumez daily fee',rateWeekend:'Default Sat–Sun fee',wkMult:'Sat–Sun multiplier (× daily fee)',wkRate:'Own Sat–Sun fee',otRate:'OT hourly rate (after 4 PM)',company:'Company name (print)',signers:'Signers (comma)',
+tAtt:'Attendance',aDay:'Day',aWeek:'Week',aMonthV:'Month',allPresent:'✓ All present',toPayroll:'→ Build payroll from attendance',attHint:'Click a cell to cycle: ✓ present (1 day) → ½ half day → ✕ absent → blank. OT hours (after 4 PM) are entered in Day view. Importing a timesheet also fills attendance.',present:'Present',half:'½ day',absent:'Absent',otH:'OT (hrs)',attSaved:'Attendance saved',toPayQ:'Create/update the {m} payroll from attendance: {n} people, {d} days? (approved/transferred lines are kept)',toPayDone:'Payroll updated',noWorkersAtt:'No workers yet. Add them in Workers & accounts or import a timesheet.',weekOf:'Week',unsavedAtt:'Unsaved changes',presentToday:'Present today',lockedNote:'This month\'s payroll lines are approved — attendance can still be edited but will not change them.',users:'Users',addUser:'+ Add user',rolesHint:'admin: full access · account: view, mark transferred, export · xem: view only. · chamcong: attendance only.',
 people:'People',totalDays:'Total days',totalNet:'Total net pay',paidAmt:'Transferred',remainAmt:'Left to transfer',draftAmt:'Not approved',
 saved:'Saved',savedLocal:'Saved on this device (no Google Sheet yet)',errSave:'Save error: ',noData:'No data for this month. Click "Import timesheet".',
 importTitle:'Import timesheet',chooseFile:'Choose the timesheet Excel file (TIME SHEET…)',pickSheet:'Choose a timesheet',rows:'rows',withFee:'has FEE sheet (OT hours + advances)',
@@ -438,15 +470,15 @@ ht:{appTitle:'Peman travayè Dumez',appSub:'Fèy prezans → Pewòl → Kontabli
 tDash:'Apèsi',tPayroll:'Pewòl',tBank:'Transfè (Kontablite)',tWorkers:'Travayè & kont',tHist:'Istwa',tSet:'Paramèt',
 month:'Mwa',year:'Ane',reload:'Rechaje',byStatus:'Pa estati',byMethod:'Pa mwayen peman',needAttention:'Pou regle',trend:'Total pa mwa',
 importTs:'⬆ Enpòte fèy prezans',addLine:'+ Ajoute liy',save:'Sere',approve:'✔ Apwouve & voye bay kontablite',unapprove:'Anile apwobasyon',printReq:'🖨 Enprime demann peman',
-search:'Chèche non…',allTypes:'Tout kalite',DUMEZ:'Jou travay Dumez',WEEKEND:'Travay wikenn',allStatus:'Tout estati',allMethods:'Tout mwayen',
+search:'Chèche non…',allTypes:'Tout kalite',DUMEZ:'Jou semèn Dumez',WEEKEND:'Travay samdi – dimanch',allStatus:'Tout estati',allMethods:'Tout mwayen',
 DRAFT:'Bouyon',APPROVED:'Pou voye',PAID:'Voye deja',
 no:'No',name:'Non konplè',type:'Kalite',days:'Jou',rate:'Pri/jou',ot:'È siplemantè',otAmt:'Lajan siplemantè',bonus:'Bonis',advance:'Avans',deduct:'Retni',gross:'Total',net:'Pou resevwa',method:'Resevwa pa',account:'Kont / bous',bank:'Bank',accName:'Mèt kont',status:'Estati',txRef:'Ref tranzaksyon',paidDate:'Dat voye',paidBy:'Voye pa',note:'Nòt',phone:'Telefòn',group:'Gwoup',empId:'ID',aliases:'Lòt non (vigil)',active:'Aktif',actions:'',
 payFormula:'Pou resevwa = Jou × Pri + È siplemantè × pri + Bonis − Avans − Retni. Liy apwouve yo bloke; liy ki voye deja pa janm chanje lè ou re-enpòte.',
 markPaid:'✔ Make voye',markUnpaid:'Anile voye',exportXlsx:'⬇ Ekspòte Excel',
 addWorker:'+ Ajoute travayè',allWorkers:'Tout',missingAcc:'Pa gen kont',inactive:'Pa aktif',
 histHint:'Klike sou yon montan pou wè detay liy lan.',
-saveConnect:'Sere & konekte',testConn:'Teste',pushLocal:'Voye done aparèy sa a nan Sheet',payRules:'Règ peman',rateDumez:'Pri jou Dumez',rateWeekend:'Pri jou wikenn',otRate:'Pri è siplemantè (apre 4è)',company:'Non antrepriz (enprime)',signers:'Siyatè (vigil)',
-users:'Itilizatè',addUser:'+ Ajoute itilizatè',rolesHint:'admin: tout dwa · ketoan: gade, make voye, ekspòte · xem: gade sèlman.',
+saveConnect:'Sere & konekte',testConn:'Teste',pushLocal:'Voye done aparèy sa a nan Sheet',payRules:'Règ peman',rateDumez:'Pri jou Dumez',rateWeekend:'Pri samdi–dimanch default',wkMult:'Koefisyan samdi–dimanch (× pri jou)',wkRate:'Pri samdi–dimanch pa li',otRate:'Pri è siplemantè (apre 4è)',company:'Non antrepriz (enprime)',signers:'Siyatè (vigil)',
+tAtt:'Prezans',aDay:'Jou',aWeek:'Semèn',aMonthV:'Mwa',allPresent:'✓ Tout moun prezan',toPayroll:'→ Fè pewòl ak prezans',attHint:'Klike sou yon kaz: ✓ prezan (1 jou) → ½ demi jou → ✕ absan → vid. È siplemantè (apre 4è) antre nan mòd Jou. Enpòte fèy prezans ranpli prezans yo tou.',present:'Prezan',half:'½ jou',absent:'Absan',otH:'È sip.',attSaved:'Prezans sere',toPayQ:'Kreye/mete ajou pewòl {m} ak prezans: {n} moun, {d} jou? (liy apwouve/voye yo rete)',toPayDone:'Pewòl mete ajou',noWorkersAtt:'Pa gen travayè. Ajoute yo nan Travayè & kont oswa enpòte fèy prezans.',weekOf:'Semèn',unsavedAtt:'Chanjman pa sere',presentToday:'Prezan jodi a',lockedNote:'Liy pewòl mwa sa a apwouve — ou ka modifye prezans men li pap chanje pewòl la.',users:'Itilizatè',addUser:'+ Ajoute itilizatè',rolesHint:'admin: tout dwa · account: gade, make voye, ekspòte · xem: gade sèlman. · chamcong: prezans sèlman.',
 people:'Moun',totalDays:'Total jou',totalNet:'Total pou peye',paidAmt:'Voye deja',remainAmt:'Rete pou voye',draftAmt:'Pa apwouve',
 saved:'Sere',savedLocal:'Sere sou aparèy la (pa gen Google Sheet)',errSave:'Erè: ',noData:'Pa gen done pou mwa sa a. Klike "Enpòte fèy prezans".',
 importTitle:'Enpòte fèy prezans',chooseFile:'Chwazi fichye Excel fèy prezans (TIME SHEET…)',pickSheet:'Chwazi fèy prezans',rows:'liy',withFee:'gen fèy FEE (è siplemantè + avans)',
@@ -462,7 +494,7 @@ loginFail:'Non oswa modpas pa bon',connOk:'Google Sheet konekte',connLocal:'Sere
 reqTitle:'DEMANN PEMAN POU TRAVAYÈ KI TRAVAY NAN DUMEZ — MWA {m}',reqTitleW:'DEMANN PEMAN TRAVAY WIKENN NAN DUMEZ — MWA {m}',sign:'Siyati',totalWords:'Total',
 defaultPassWarn:'Ou ap itilize modpas default la — chanje l kounye a.',noAccount:'okenn',copied:'Kopye',useLatestAcc:'Mete kont yo ajou'}
 };
-var LANG = localStorage.getItem('ld_lang') || 'vi';
+var LANG = localStorage.getItem('ld_lang') || 'en';
 function t(k, o) { var s = (I18N[LANG] && I18N[LANG][k]) || I18N.vi[k] || k; if (o) Object.keys(o).forEach(function (x) { s = s.replace('{' + x + '}', o[x]); }); return s; }
 function applyI18n() {
   document.querySelectorAll('[data-i]').forEach(function (e) { e.textContent = t(e.dataset.i); });
@@ -474,8 +506,8 @@ function applyI18n() {
 
 /* ======================= STATE / STORAGE ======================= */
 var LS = 'luongDumez_v1';
-var DEF_SETTINGS = { rateDUMEZ: 830, rateWEEKEND: 1650, otRate: 150, company: 'NATCOM S.A. — PHÒNG QUẢN LÝ TÀI SẢN', signers: 'ASSET DEPT, HR DEPT, ACCOUNTING, CTO' };
-var S = { workers: [], lines: [], users: [], settings: Object.assign({}, DEF_SETTINGS), me: null, role: null, url: localStorage.getItem('ld_url') || 'https://script.google.com/macros/s/AKfycby52Ux7yjOn5fLYlFN36CgI5KRNAzPlL9QIWaLBkyO_gAEnvsr1Yqrp6i0iUpgv18wV/exec' };
+var DEF_SETTINGS = { rateDUMEZ: 830, rateWEEKEND: 1650, weekendMult: 1.5, otRate: 150, company: 'NATCOM S.A. — PHÒNG QUẢN LÝ TÀI SẢN', signers: 'ASSET DEPT, HR DEPT, ACCOUNTING, CTO' };
+var S = { workers: [], lines: [], att: [], users: [], settings: Object.assign({}, DEF_SETTINGS), me: null, role: null, url: localStorage.getItem('ld_url') || 'https://script.google.com/macros/s/AKfycby52Ux7yjOn5fLYlFN36CgI5KRNAzPlL9QIWaLBkyO_gAEnvsr1Yqrp6i0iUpgv18wV/exec' };
 var METHODS = ['NatCash', 'MonCash', 'Bank', 'Cash'];
 var MCOL = { NatCash: '#e0912f', MonCash: '#c23b32', Bank: '#2a64b5', Cash: '#6b7b86', '': '#b9c3ca' };
 var SCOL = { DRAFT: '#9aa7b1', APPROVED: '#2a64b5', PAID: '#1d8a55' };
@@ -483,15 +515,16 @@ var SCOL = { DRAFT: '#9aa7b1', APPROVED: '#2a64b5', PAID: '#1d8a55' };
 function loadLocal() {
   try {
     var d = JSON.parse(localStorage.getItem(LS) || 'null');
-    if (d) { S.workers = d.workers || []; S.lines = d.lines || []; S.settings = Object.assign({}, DEF_SETTINGS, d.settings || {}); S.localUsers = d.users; }
+    if (d) { S.workers = d.workers || []; S.lines = d.lines || []; S.att = d.att || []; S.settings = Object.assign({}, DEF_SETTINGS, d.settings || {}); S.localUsers = d.users; }
   } catch (e) {}
 }
 function saveLocal() {
-  try { localStorage.setItem(LS, JSON.stringify({ workers: S.workers, lines: S.lines, settings: S.settings, users: S.localUsers })); } catch (e) {}
+  try { localStorage.setItem(LS, JSON.stringify({ workers: S.workers, lines: S.lines, att: S.att, settings: S.settings, users: S.localUsers })); } catch (e) {}
 }
 function fixTypes() {
   var N = ['days', 'rate', 'otHours', 'otRate', 'bonus', 'advance', 'deduction', 'gross', 'net', 'sheetAmount'];
   S.lines.forEach(function (l) { N.forEach(function (k) { l[k] = +l[k] || 0; }); l.month = String(l.month); });
+  S.att = (S.att || []).map(function (a) { a.month = String(a.month); if (typeof a.marks === 'string') { try { a.marks = JSON.parse(a.marks || '{}'); } catch (e) { a.marks = {}; } } if (typeof a.otMarks === 'string') { try { a.otMarks = JSON.parse(a.otMarks || '{}'); } catch (e) { a.otMarks = {}; } } a.marks = a.marks || {}; a.otMarks = a.otMarks || {}; return a; });
   S.workers.forEach(function (w) { w.rate = +w.rate || 0; w.active = !(w.active === false || w.active === 'false' || w.active === 'FALSE'); });
 }
 
@@ -522,12 +555,18 @@ function toast(msg, err) { var d = document.createElement('div'); d.className = 
 function monthLabel(m) { if (!m) return ''; var p = m.split('-'); var names = { vi: 'Tháng ' + (+p[1]) + '/' + p[0], en: new Date(+p[0], +p[1] - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }), ht: 'Mwa ' + (+p[1]) + '/' + p[0] }; return names[LANG]; }
 function monthUpper(m) { var p = m.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }).toUpperCase(); }
 function isAdmin() { return S.role === 'admin'; }
-function canPay() { return S.role === 'admin' || S.role === 'ketoan'; }
+function canAtt() { return S.role === 'admin' || S.role === 'chamcong'; }
+function canPay() { return S.role === 'admin' || S.role === 'account' || S.role === 'ketoan'; }
 function workerById(id) { return S.workers.find(function (w) { return w.id === id; }); }
 function calc(l) {
   l.gross = Math.round((+l.days || 0) * (+l.rate || 0) + (+l.otHours || 0) * (+l.otRate || 0) + (+l.bonus || 0));
   l.net = Math.round(l.gross - (+l.advance || 0) - (+l.deduction || 0));
   return l;
+}
+function rateFor(w, ty) {
+  w = w || {};
+  if (ty === 'WEEKEND') return +w.weekendRate || (+w.rate ? Math.round(+w.rate * (+S.settings.weekendMult || 1.5)) : +S.settings.rateWEEKEND || 0);
+  return +w.rate || +S.settings.rateDUMEZ || 0;
 }
 function payInfo(l) { // account to use: snapshot on line if approved, else current worker info
   var w = workerById(l.workerId) || {};
@@ -584,20 +623,20 @@ async function doLogin() {
   } else {
     loadLocal();
     var users = S.localUsers || [];
-    if (!users.length) { users = [{ username: 'admin', passHash: await sha('admin123'), role: 'admin', fullName: 'Admin' }, { username: 'ketoan', passHash: await sha('ketoan123'), role: 'ketoan', fullName: 'Kế toán' }]; S.localUsers = users; saveLocal(); }
+    if (!users.length) { users = [{ username: 'admin', passHash: await sha('admin123'), role: 'admin', fullName: 'Admin' }, { username: 'account', passHash: await sha('account123'), role: 'account', fullName: 'Accounting' }]; S.localUsers = users; saveLocal(); }
     var me = users.find(function (x) { return x.username.toLowerCase() === u.toLowerCase() && x.passHash === h && x.active !== false; });
     if (!me) { $('lgMsg').textContent = t('loginFail'); return; }
     S.role = me.role; S.fullName = me.fullName; S.users = users;
     fixTypes(); setConn('local');
   }
   sessionStorage.setItem('ld_sess', JSON.stringify({ me: S.me, pass: S.pass, role: S.role, fullName: S.fullName }));
-  S.defaultPass = (p === 'admin123' || p === 'ketoan123');
+  S.defaultPass = (p === 'admin123' || p === 'account123');
   enterApp();
 }
 async function reloadAll() {
   if (!online()) { loadLocal(); fixTypes(); return; }
   var j = await api('load');
-  S.workers = j.workers || []; S.lines = j.lines || []; S.settings = Object.assign({}, DEF_SETTINGS, j.settings || {}); S.users = j.users || [];
+  S.workers = j.workers || []; S.lines = j.lines || []; S.att = j.attendance || []; S.settings = Object.assign({}, DEF_SETTINGS, j.settings || {}); S.users = j.users || [];
   S.role = j.role;
   fixTypes(); saveLocal();
 }
@@ -605,8 +644,10 @@ function enterApp() {
   $('loginView').classList.add('hide'); $('appView').classList.remove('hide'); $('whoBox').classList.remove('hide');
   $('whoName').textContent = S.fullName || S.me; $('whoRole').textContent = S.role;
   document.querySelectorAll('.adm').forEach(function (e) { e.classList.toggle('hide', !isAdmin()); });
+  document.querySelectorAll('.att').forEach(function (e) { e.classList.toggle('hide', !canAtt()); });
   $('bPaid').classList.toggle('hide', !canPay()); $('bUnpaid').classList.toggle('hide', !canPay());
-  var tab = sessionStorage.getItem('ld_tab') || (S.role === 'ketoan' ? 'bank' : 'dash');
+  var tab = sessionStorage.getItem('ld_tab') || (S.role === 'account' || S.role === 'ketoan' ? 'bank' : S.role === 'chamcong' ? 'att' : 'dash');
+  if (S.role === 'chamcong') { document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('hide', ['att', 'work'].indexOf(b.dataset.t) < 0); }); if (['att', 'work'].indexOf(tab) < 0) tab = 'att'; }
   showTab(tab);
   if (S.defaultPass) toast(t('defaultPassWarn'), true);
 }
@@ -617,11 +658,11 @@ var CUR = 'dash';
 function showTab(k) {
   CUR = k; sessionStorage.setItem('ld_tab', k);
   document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === k); });
-  ['dash', 'pay', 'bank', 'work', 'hist', 'set'].forEach(function (x) { $('v-' + x).classList.toggle('hide', x !== k); });
+  ['dash', 'att', 'pay', 'bank', 'work', 'hist', 'set'].forEach(function (x) { $('v-' + x).classList.toggle('hide', x !== k); });
   render();
 }
 function render() {
-  ({ dash: renderDash, pay: renderPay, bank: renderBank, work: renderWorkers, hist: renderHist, set: renderSet })[CUR]();
+  ({ dash: renderDash, att: renderAtt, pay: renderPay, bank: renderBank, work: renderWorkers, hist: renderHist, set: renderSet })[CUR]();
 }
 function typeOpts(all) { var o = [['DUMEZ', t('DUMEZ')], ['WEEKEND', t('WEEKEND')]]; return all ? [['', t('allTypes')]].concat(o) : o; }
 
@@ -748,7 +789,7 @@ function addLine() {
     var ty = md.querySelector('#alT').value;
     var id = m + '|' + ty + '|' + w.id;
     if (S.lines.some(function (l) { return l.id === id; })) { md.remove(); return toast('Đã có / exists', true); }
-    S.lines.push(calc({ id: id, month: m, type: ty, workerId: w.id, name: w.name, days: +md.querySelector('#alD').value || 0, dayList: '', rate: w.rate || S.settings['rate' + ty], otHours: 0, otRate: +S.settings.otRate, bonus: 0, advance: 0, deduction: 0, sheetAmount: 0, status: 'DRAFT', note: '', order: 999 }));
+    S.lines.push(calc({ id: id, month: m, type: ty, workerId: w.id, name: w.name, days: +md.querySelector('#alD').value || 0, dayList: '', rate: rateFor(w, ty), otHours: 0, otRate: +S.settings.otRate, bonus: 0, advance: 0, deduction: 0, sheetAmount: 0, status: 'DRAFT', note: '', order: 999 }));
     S.dirty = true; md.remove(); renderPay();
   };
 }
@@ -818,11 +859,12 @@ function importDialog() {
       var rate = +md.querySelector('[data-rate="' + j + '"]').value || 0;
       var w;
       if (wid === '__new') {
-        w = { id: uid(), name: r.name, aliases: '', group: ty === 'WEEKEND' ? 'STAFF' : 'WORKER', status: r.status, phone: r.phone, empId: r.empId, rate: rate, payMethod: '', bank: '', account: '', accountName: r.name, active: true, note: '' };
+        w = { id: uid(), name: r.name, aliases: '', group: ty === 'WEEKEND' ? 'STAFF' : 'WORKER', status: r.status, phone: r.phone, empId: r.empId, rate: ty === 'WEEKEND' ? Math.round(rate / (+S.settings.weekendMult || 1.5)) : rate, weekendRate: ty === 'WEEKEND' ? rate : '', payMethod: '', bank: '', account: '', accountName: r.name, active: true, note: '' };
         S.workers.push(w); S.workersDirty = true;
       } else {
         w = workerById(wid);
         if (r.phone && !w.phone) { w.phone = r.phone; S.workersDirty = true; }
+        if (ty === 'WEEKEND' && rate && +w.weekendRate !== rate && rate !== rateFor(w, ty)) { w.weekendRate = rate; S.workersDirty = true; }
         if (r.empId && !w.empId) { w.empId = r.empId; S.workersDirty = true; }
       }
       var id = m + '|' + ty + '|' + w.id;
@@ -832,11 +874,158 @@ function importDialog() {
         bonus: prev.bonus || 0, advance: r.advance || prev.advance || 0, deduction: prev.deduction || 0, sheetAmount: r.sheetAmount, status: 'DRAFT', note: prev.note || r.feeNote || '', order: order++, updatedAt: new Date().toISOString(), updatedBy: S.me }));
     });
     S.lines = S.lines.filter(function (l) { return !(l.month === m && l.type === ty); }).concat(keepPaid, newLines);
+    newLines.forEach(function (l) {
+      var a = attRow(m, ty, l.workerId, l.name, true);
+      a.marks = {}; String(l.dayList || '').split(',').filter(Boolean).forEach(function (d) { a.marks[d] = 1; });
+      if (l.otHours && !Object.keys(a.otMarks).length) a.otNote = l.otHours;
+    });
+    await saveAtt(m, ty, true);
     md.remove();
     if (S.workersDirty) await saveWorkers(true);
     await saveMonth(m, [ty]);
     fillMonthSel($('pMonth'), m); $('pType').value = ''; renderPay();
   };
+}
+
+/* ======================= ATTENDANCE ======================= */
+var AST = { mode: localStorage.getItem('ld_amode') || 'week', day: null, dirty: false };
+function pad(n) { return ('0' + n).slice(-2); }
+function dim(m) { var p = m.split('-'); return new Date(+p[0], +p[1], 0).getDate(); }
+function dow(m, d) { var p = m.split('-'); return new Date(+p[0], +p[1] - 1, d).getDay(); }
+var DOWN = { vi: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], en: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], ht: ['Di', 'Le', 'Ma', 'Me', 'Je', 'Va', 'Sa'] };
+function attRow(m, ty, wid, name, create) {
+  var id = m + '|' + ty + '|' + wid;
+  var a = S.att.find(function (x) { return x.id === id; });
+  if (!a && create) { a = { id: id, month: m, type: ty, workerId: wid, name: name, marks: {}, otMarks: {} }; S.att.push(a); }
+  return a;
+}
+function attTotal(a) { return Object.keys(a.marks || {}).reduce(function (s, k) { var v = +a.marks[k]; return s + (v > 0 ? v : 0); }, 0); }
+function attOt(a) { return Object.keys(a.otMarks || {}).reduce(function (s, k) { return s + (+a.otMarks[k] || 0); }, 0); }
+function attWorkers(m, ty) {
+  var grp = ty === 'WEEKEND' ? 'STAFF' : 'WORKER';
+  var ids = {};
+  S.att.forEach(function (a) { if (a.month === m && a.type === ty) ids[a.workerId] = 1; });
+  S.lines.forEach(function (l) { if (l.month === m && l.type === ty) ids[l.workerId] = 1; });
+  var list = S.workers.filter(function (w) { return ids[w.id] || (w.active && (ty === 'WEEKEND' || (w.group || 'WORKER') === grp)); });
+  var ord = {}; S.lines.forEach(function (l) { if (l.month === m && l.type === ty) ord[l.workerId] = l.order || 0; });
+  return list.sort(function (a, b) { return (ty === 'WEEKEND' ? ((a.group === 'STAFF' ? 0 : 1) - (b.group === 'STAFF' ? 0 : 1)) : 0) || ((ord[a.id] != null ? ord[a.id] : 500) - (ord[b.id] != null ? ord[b.id] : 500)) || a.name.localeCompare(b.name); });
+}
+function attDays(m, ty) {
+  var n = dim(m), out = [];
+  for (var d = 1; d <= n; d++) { var w = dow(m, d); if (ty === 'WEEKEND' && w !== 0 && w !== 6) continue; out.push(d); }
+  return out;
+}
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+function renderAtt() {
+  fillMonthSel($('aMonth'));
+  document.querySelectorAll('#aTypeSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.ty === $('aType').value); });
+  var m = $('aMonth').value, ty = $('aType').value;
+  document.querySelectorAll('#aMode button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === AST.mode); });
+  var days = attDays(m, ty);
+  var isCur = m === todayStr(), td = new Date().getDate();
+  if (!AST.day || AST.dayMonth !== m || days.indexOf(AST.day) < 0) { AST.dayMonth = m; AST.day = isCur && days.indexOf(td) >= 0 ? td : (isCur ? (days.filter(function (d) { return d <= td; }).pop() || days[0]) : days[0]); }
+  var W = attWorkers(m, ty), ed = canAtt();
+  var locked = S.lines.some(function (l) { return l.month === m && l.type === ty && l.status !== 'DRAFT'; });
+  $('aInfo').innerHTML = (W.length ? '' : '<div class="alert i">' + t('noWorkersAtt') + '</div>') + (locked ? '<div class="alert w">' + t('lockedNote') + '</div>' : '') + (AST.dirty ? '<div class="alert w">● ' + t('unsavedAtt') + '</div>' : '');
+  var dn = DOWN[LANG];
+  // which days to show
+  var show = days;
+  if (AST.mode === 'week') {
+    var weeks = []; var cur = [];
+    days.forEach(function (d) { if (cur.length && dow(m, d) === 1) { weeks.push(cur); cur = []; } cur.push(d); }); if (cur.length) weeks.push(cur);
+    if (ty === 'WEEKEND') { weeks = []; cur = []; days.forEach(function (d) { cur.push(d); if (dow(m, d) === 0) { weeks.push(cur); cur = []; } }); if (cur.length) weeks.push(cur); }
+    var wi = weeks.findIndex(function (w) { return w.indexOf(AST.day) >= 0; }); if (wi < 0) wi = 0;
+    show = weeks[wi] || [];
+    $('aNav').innerHTML = '<button class="btn sm" id="aPrev"' + (wi <= 0 ? ' disabled' : '') + '>◀</button> <b>' + t('weekOf') + ' ' + (wi + 1) + '</b> <span class="muted small">(' + show[0] + '–' + show[show.length - 1] + '/' + (+m.slice(5)) + ')</span> <button class="btn sm" id="aNext"' + (wi >= weeks.length - 1 ? ' disabled' : '') + '>▶</button>';
+    $('aPrev').onclick = function () { AST.day = weeks[wi - 1][0]; renderAtt(); }; $('aNext').onclick = function () { AST.day = weeks[wi + 1][0]; renderAtt(); };
+  } else if (AST.mode === 'day') {
+    var di = days.indexOf(AST.day);
+    $('aNav').innerHTML = '<button class="btn sm" id="aPrev"' + (di <= 0 ? ' disabled' : '') + '>◀</button> <select id="aDaySel">' + days.map(function (d) { return '<option value="' + d + '"' + (d === AST.day ? ' selected' : '') + '>' + dn[dow(m, d)] + ' ' + d + '/' + (+m.slice(5)) + '</option>'; }).join('') + '</select> <button class="btn sm" id="aNext"' + (di >= days.length - 1 ? ' disabled' : '') + '>▶</button>';
+    $('aPrev').onclick = function () { AST.day = days[di - 1]; renderAtt(); }; $('aNext').onclick = function () { AST.day = days[di + 1]; renderAtt(); };
+    $('aDaySel').onchange = function () { AST.day = +this.value; renderAtt(); };
+  } else $('aNav').innerHTML = '';
+  if (AST.mode === 'day') return renderAttDay(m, ty, W, ed);
+  function cell(a, d) {
+    var v = a ? a.marks[d] : undefined;
+    var cls = v === 1 ? 'v1' : v === 0.5 ? 'vh' : v === 0 ? 'vx' : '';
+    var txt = v === 1 ? '✓' : v === 0.5 ? '½' : v === 0 ? '✕' : '';
+    var ot = a && +a.otMarks[d] ? '<sup style="color:var(--info);font-size:9px">' + a.otMarks[d] + '</sup>' : '';
+    return '<button class="ac ' + cls + '" data-c="' + d + '"' + (ed ? '' : ' disabled') + '>' + txt + '</button>' + ot;
+  }
+  var h = '<div class="tw"><table><thead><tr><th>#</th><th>' + t('name') + '</th>' + show.map(function (d) { var w = dow(m, d); return '<th class="' + (w === 0 || w === 6 ? 'we ' : '') + (isCur && d === td ? 'today' : '') + '" style="text-align:center">' + dn[w] + '<br>' + d + (ed ? '<br><button class="btn sm" data-colall="' + d + '" title="' + esc(t('allPresent')) + '" style="padding:0 5px">✓</button>' : '') + '</th>'; }).join('') + '<th class="n">' + t('days') + (AST.mode === 'week' ? ' (' + t('aWeek').toLowerCase() + ')' : '') + '</th><th class="n">' + t('days') + ' ' + t('aMonthV').toLowerCase() + '</th><th class="n">' + t('ot') + '</th></tr></thead><tbody>';
+  W.forEach(function (w, i) {
+    var a = attRow(m, ty, w.id);
+    var wk = a ? show.reduce(function (s, d) { var v = +a.marks[d]; return s + (v > 0 ? v : 0); }, 0) : 0;
+    h += '<tr data-w="' + esc(w.id) + '"><td>' + (i + 1) + '</td><td><b>' + esc(w.name) + '</b><div class="small muted">' + esc(w.status || '') + '</div></td>' + show.map(function (d) { var x = dow(m, d); return '<td class="' + (x === 0 || x === 6 ? 'we' : '') + '" style="text-align:center;padding:4px">' + cell(a, d) + '</td>'; }).join('') +
+      '<td class="n"><b>' + wk + '</b></td><td class="n"><b>' + (a ? attTotal(a) : 0) + '</b></td><td class="n">' + (a ? attOt(a) : 0) + '</td></tr>';
+  });
+  var cnt = show.map(function (d) { return W.reduce(function (s, w) { var a = attRow(m, ty, w.id); var v = a ? +a.marks[d] : 0; return s + (v > 0 ? v : 0); }, 0); });
+  h += '</tbody><tfoot><tr><td></td><td>' + t('presentToday') + '</td>' + cnt.map(function (c) { return '<td style="text-align:center">' + c + '</td>'; }).join('') + '<td class="n">' + W.reduce(function (s, w) { var a = attRow(m, ty, w.id); return s + (a ? show.reduce(function (x, d) { var v = +a.marks[d]; return x + (v > 0 ? v : 0); }, 0) : 0); }, 0) + '</td><td class="n">' + W.reduce(function (s, w) { var a = attRow(m, ty, w.id); return s + (a ? attTotal(a) : 0); }, 0) + '</td><td></td></tr></tfoot></table></div>';
+  $('aBody').innerHTML = h;
+  if (!ed) return;
+  $('aBody').querySelectorAll('.ac').forEach(function (b) {
+    b.onclick = function () {
+      var wid = b.closest('tr').dataset.w, w = workerById(wid), d = b.dataset.c;
+      var a = attRow(m, ty, wid, w.name, true), v = a.marks[d];
+      if (v === 1) a.marks[d] = 0.5; else if (v === 0.5) a.marks[d] = 0; else if (v === 0) delete a.marks[d]; else a.marks[d] = 1;
+      AST.dirty = true; S.dirty = true; renderAtt();
+    };
+  });
+  $('aBody').querySelectorAll('[data-colall]').forEach(function (b) {
+    b.onclick = function () { var d = b.dataset.colall; W.forEach(function (w) { var a = attRow(m, ty, w.id, w.name, true); if (a.marks[d] == null) a.marks[d] = 1; }); AST.dirty = true; S.dirty = true; renderAtt(); };
+  });
+}
+function renderAttDay(m, ty, W, ed) {
+  var d = AST.day;
+  var h = '<div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:760px">';
+  W.forEach(function (w, i) {
+    var a = attRow(m, ty, w.id), v = a ? a.marks[d] : undefined, ot = a ? (+a.otMarks[d] || '') : '';
+    h += '<div class="drow" data-w="' + esc(w.id) + '"><div><b>' + (i + 1) + '. ' + esc(w.name) + '</b><div class="small muted">' + esc(w.status || '') + ' · ' + t('aMonthV') + ': ' + (a ? attTotal(a) : 0) + ' ' + t('days').toLowerCase() + '</div></div>' +
+      '<div class="tg3"><button data-v="1" class="' + (v === 1 ? 'on1' : '') + '"' + (ed ? '' : ' disabled') + '>✓ ' + t('present') + '</button><button data-v="0.5" class="' + (v === 0.5 ? 'onh' : '') + '"' + (ed ? '' : ' disabled') + '>' + t('half') + '</button><button data-v="0" class="' + (v === 0 ? 'on0' : '') + '"' + (ed ? '' : ' disabled') + '>✕ ' + t('absent') + '</button></div>' +
+      '<label class="small muted">' + t('otH') + ' <input type="number" min="0" step="0.5" data-ot value="' + ot + '"' + (ed ? '' : ' disabled') + '></label></div>';
+  });
+  h += '</div>';
+  var p = W.reduce(function (s, w) { var a = attRow(m, ty, w.id); var v = a ? +a.marks[d] : 0; return s + (v > 0 ? v : 0); }, 0);
+  $('aBody').innerHTML = '<p><b>' + t('presentToday') + ': ' + p + ' / ' + W.length + '</b></p>' + h;
+  if (!ed) return;
+  $('aBody').querySelectorAll('.drow').forEach(function (r) {
+    var w = workerById(r.dataset.w);
+    r.querySelectorAll('[data-v]').forEach(function (b) {
+      b.onclick = function () { var a = attRow(m, ty, w.id, w.name, true); var v = +b.dataset.v; if (a.marks[d] === v) delete a.marks[d]; else a.marks[d] = v; AST.dirty = true; S.dirty = true; renderAtt(); };
+    });
+    r.querySelector('[data-ot]').onchange = function () { var a = attRow(m, ty, w.id, w.name, true); var v = +this.value || 0; if (v) a.otMarks[d] = v; else delete a.otMarks[d]; AST.dirty = true; S.dirty = true; renderAtt(); };
+  });
+}
+async function saveAtt(m, ty, silent) {
+  saveLocal();
+  var rows = S.att.filter(function (a) { return a.month === m && a.type === ty; }).map(function (a) { return { id: a.id, month: a.month, type: a.type, workerId: a.workerId, name: a.name, marks: JSON.stringify(a.marks || {}), otMarks: JSON.stringify(a.otMarks || {}), total: attTotal(a), otTotal: attOt(a), updatedAt: new Date().toISOString(), updatedBy: S.me }; });
+  if (online()) {
+    try { await api('saveAttendance', { month: m, type: ty, rows: rows }); } catch (e) { toast(t('errSave') + e.message, true); return false; }
+  }
+  AST.dirty = false; S.dirty = false;
+  if (!silent) toast(online() ? t('attSaved') : t('savedLocal'));
+  return true;
+}
+async function attToPayroll() {
+  var m = $('aMonth').value, ty = $('aType').value;
+  if (AST.dirty && !(await saveAtt(m, ty, true))) return;
+  var A = S.att.filter(function (a) { return a.month === m && a.type === ty && (attTotal(a) > 0 || attOt(a) > 0); });
+  if (!A.length) return toast(t('noData'), true);
+  if (!(await confirmBox(t('toPayQ', { m: monthLabel(m), n: A.length, d: A.reduce(function (s, a) { return s + attTotal(a); }, 0) })))) return;
+  var order = 0;
+  A.forEach(function (a) {
+    var w = workerById(a.workerId) || {};
+    var id = m + '|' + ty + '|' + a.workerId;
+    var l = S.lines.find(function (x) { return x.id === id; });
+    if (l && l.status !== 'DRAFT') return;
+    var dl = Object.keys(a.marks).filter(function (k) { return +a.marks[k] > 0; }).sort(function (x, y) { return x - y; }).join(',');
+    if (!l) { l = { id: id, month: m, type: ty, workerId: a.workerId, name: w.name || a.name, rate: rateFor(w, ty), otRate: +S.settings.otRate, bonus: 0, advance: 0, deduction: 0, sheetAmount: 0, status: 'DRAFT', note: '', order: 1000 + order++ }; S.lines.push(l); }
+    l.days = attTotal(a); l.dayList = dl; l.otHours = attOt(a) || l.otHours || 0; l.updatedAt = new Date().toISOString(); l.updatedBy = S.me;
+    calc(l);
+  });
+  await saveMonth(m, [ty]);
+  toast(t('toPayDone'));
+  showTab('pay'); fillMonthSel($('pMonth'), m); $('pType').value = ty; renderPay();
 }
 
 /* ======================= BANK (ACCOUNTANT) ======================= */
@@ -961,8 +1150,8 @@ function renderWorkers() {
 }
 function editWorker(w) {
   var isNew = !w; w = w || { id: uid(), name: '', aliases: '', group: 'WORKER', status: '', phone: '', empId: '', rate: S.settings.rateDUMEZ, payMethod: 'NatCash', bank: '', account: '', accountName: '', active: true, note: '' };
-  var f = [['name', 'text'], ['aliases', 'text'], ['group', 'sel', [['WORKER', t('wkGroupWorker')], ['STAFF', t('wkGroupStaff')]]], ['status', 'text', null, 'Statut'], ['phone', 'text'], ['empId', 'text'], ['rate', 'number'], ['payMethod', 'sel', [['', '—']].concat(METHODS.map(function (x) { return [x, x]; }))], ['bank', 'text'], ['account', 'text'], ['accountName', 'text'], ['active', 'chk'], ['note', 'text']];
-  var lab = { name: 'name', aliases: 'aliases', group: 'group', status: 'status', phone: 'phone', empId: 'empId', rate: 'rate', payMethod: 'method', bank: 'bank', account: 'account', accountName: 'accName', active: 'active', note: 'note' };
+  var f = [['name', 'text'], ['aliases', 'text'], ['group', 'sel', [['WORKER', t('wkGroupWorker')], ['STAFF', t('wkGroupStaff')]]], ['status', 'text', null, 'Statut'], ['phone', 'text'], ['empId', 'text'], ['rate', 'number'], ['weekendRate', 'number'], ['payMethod', 'sel', [['', '—']].concat(METHODS.map(function (x) { return [x, x]; }))], ['bank', 'text'], ['account', 'text'], ['accountName', 'text'], ['active', 'chk'], ['note', 'text']];
+  var lab = { name: 'name', aliases: 'aliases', group: 'group', status: 'status', phone: 'phone', empId: 'empId', rate: 'rate', weekendRate: 'wkRate', payMethod: 'method', bank: 'bank', account: 'account', accountName: 'accName', active: 'active', note: 'note' };
   var html = '<h2>' + (isNew ? t('addWorker') : t('edit') + ': ' + esc(w.name)) + '</h2><div class="frm">' + f.map(function (x) {
     var k = x[0], v = w[k];
     var lb = '<label>' + (x[3] || t(lab[k])) + '</label>';
@@ -982,7 +1171,7 @@ function editWorker(w) {
   };
 }
 function exportWorkers() {
-  var rows = S.workers.map(function (w, i) { return { No: i + 1, Name: w.name, 'Other names': w.aliases, Group: w.group, Statut: w.status, Phone: w.phone, 'Emp ID': w.empId, 'Fee/Day': w.rate, Method: w.payMethod, Bank: w.bank, Account: w.account, 'Account holder': w.accountName, Active: w.active ? 'Y' : 'N', Note: w.note }; });
+  var rows = S.workers.map(function (w, i) { return { No: i + 1, Name: w.name, 'Other names': w.aliases, Group: w.group, Statut: w.status, Phone: w.phone, 'Emp ID': w.empId, 'Fee/Day': w.rate, 'Sat-Sun Fee': rateFor(w, 'WEEKEND'), Method: w.payMethod, Bank: w.bank, Account: w.account, 'Account holder': w.accountName, Active: w.active ? 'Y' : 'N', Note: w.note }; });
   var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Workers'); XLSX.writeFile(wb, 'Nhan_cong_Dumez.xlsx');
 }
 
@@ -1024,7 +1213,7 @@ function exportHist() {
 /* ======================= SETTINGS ======================= */
 function renderSet() {
   $('sUrl').value = S.url;
-  $('sRateD').value = S.settings.rateDUMEZ; $('sRateW').value = S.settings.rateWEEKEND; $('sOt').value = S.settings.otRate;
+  $('sRateD').value = S.settings.rateDUMEZ; $('sRateW').value = S.settings.rateWEEKEND; $('sMult').value = S.settings.weekendMult; $('sOt').value = S.settings.otRate;
   $('sCompany').value = S.settings.company; $('sSigners').value = S.settings.signers;
   if (!isAdmin()) return;
   var U = online() ? S.users : (S.localUsers || []);
@@ -1032,8 +1221,8 @@ function renderSet() {
   $('uTable').querySelectorAll('[data-eu]').forEach(function (b) { b.onclick = function () { editUser(U.find(function (u) { return u.username === b.dataset.eu; })); }; });
 }
 function editUser(u) {
-  var isNew = !u; u = u || { username: '', fullName: '', role: 'ketoan', active: true };
-  var md = modal('<h2>' + (isNew ? t('addUser') : t('edit') + ': ' + esc(u.username)) + '</h2><div class="frm"><label>' + t('username') + '</label><input type="text" id="euU" value="' + esc(u.username) + '"' + (isNew ? '' : ' disabled') + '><label>' + t('fullName') + '</label><input type="text" id="euN" value="' + esc(u.fullName || '') + '"><label>' + t('role') + '</label><select id="euR">' + ['admin', 'ketoan', 'xem'].map(function (r) { return '<option' + (r === u.role ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select><label>' + t('password') + '</label><input type="password" id="euP" placeholder="' + (isNew ? '' : '(giữ nguyên / keep)') + '"><label>' + t('active') + '</label><input type="checkbox" id="euA"' + (String(u.active) !== 'false' ? ' checked' : '') + ' style="justify-self:start"></div><div class="mfoot"><button class="btn" data-c>' + t('cancel') + '</button><button class="btn pri" data-o>' + t('save') + '</button></div>', 'sm');
+  var isNew = !u; u = u || { username: '', fullName: '', role: 'account', active: true };
+  var md = modal('<h2>' + (isNew ? t('addUser') : t('edit') + ': ' + esc(u.username)) + '</h2><div class="frm"><label>' + t('username') + '</label><input type="text" id="euU" value="' + esc(u.username) + '"' + (isNew ? '' : ' disabled') + '><label>' + t('fullName') + '</label><input type="text" id="euN" value="' + esc(u.fullName || '') + '"><label>' + t('role') + '</label><select id="euR">' + ['admin', 'account', 'chamcong', 'xem'].map(function (r) { return '<option' + (r === u.role ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select><label>' + t('password') + '</label><input type="password" id="euP" placeholder="' + (isNew ? '' : '(giữ nguyên / keep)') + '"><label>' + t('active') + '</label><input type="checkbox" id="euA"' + (String(u.active) !== 'false' ? ' checked' : '') + ' style="justify-self:start"></div><div class="mfoot"><button class="btn" data-c>' + t('cancel') + '</button><button class="btn pri" data-o>' + t('save') + '</button></div>', 'sm');
   md.querySelector('[data-c]').onclick = function () { md.remove(); };
   md.querySelector('[data-o]').onclick = async function () {
     var nu = { username: md.querySelector('#euU').value.trim(), fullName: md.querySelector('#euN').value.trim(), role: md.querySelector('#euR').value, active: md.querySelector('#euA').checked };
@@ -1066,12 +1255,24 @@ async function testConn(url) {
 
 /* ======================= WIRING ======================= */
 document.querySelectorAll('.langs button').forEach(function (b) { b.onclick = function () { LANG = b.dataset.l; localStorage.setItem('ld_lang', LANG); applyI18n(); if (S.role) render(); }; });
-document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { if (S.dirty && CUR === 'pay' && !confirm('Chưa lưu / Unsaved — tiếp tục?')) return; S.dirty = false; showTab(b.dataset.t); }; });
+document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { if (S.dirty && (CUR === 'pay' || CUR === 'att') && !confirm('Chưa lưu / Unsaved — tiếp tục?')) return; S.dirty = false; showTab(b.dataset.t); }; });
 $('lgBtn').onclick = doLogin; $('lgPass').onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
 $('btnLogout').onclick = logout; $('btnPass').onclick = changePass;
 ['dMonth'].forEach(function (id) { $(id).onchange = renderDash; });
 document.querySelector('[data-act=reload]').onclick = async function () { try { await reloadAll(); setConn(online() ? 'ok' : 'local'); toast('OK'); } catch (e) { setConn('err'); toast(e.message, true); } render(); };
 ['pMonth', 'pType'].forEach(function (id) { $(id).onchange = function () { PSEL = {}; renderPay(); }; }); $('pSearch').oninput = renderPay;
+document.querySelectorAll('#aTypeSeg button').forEach(function (b) { b.onclick = function () { if (AST.dirty && !confirm(t('unsavedAtt') + ' — OK?')) return; AST.dirty = false; S.dirty = false; $('aType').value = b.dataset.ty; renderAtt(); }; });
+['aMonth'].forEach(function (id) { $(id).onchange = function () { if (AST.dirty && !confirm(t('unsavedAtt') + ' — OK?')) return; AST.dirty = false; S.dirty = false; renderAtt(); }; });
+document.querySelectorAll('#aMode button').forEach(function (b) { b.onclick = function () { AST.mode = b.dataset.m; localStorage.setItem('ld_amode', AST.mode); renderAtt(); }; });
+$('aSave').onclick = function () { saveAtt($('aMonth').value, $('aType').value).then(renderAtt); };
+$('aAllIn').onclick = function () {
+  var m = $('aMonth').value, ty = $('aType').value, days = attDays(m, ty), W = attWorkers(m, ty);
+  var target = AST.mode === 'day' ? [AST.day] : AST.mode === 'week' ? Array.from($('aBody').querySelectorAll('[data-colall]')).map(function (b) { return +b.dataset.colall; }) : days;
+  if (AST.mode !== 'day' && ty === 'DUMEZ') target = target.filter(function (d) { var x = dow(m, d); return x !== 0 && x !== 6; });
+  W.forEach(function (w) { var a = attRow(m, ty, w.id, w.name, true); target.forEach(function (d) { if (a.marks[d] == null) a.marks[d] = 1; }); });
+  AST.dirty = true; S.dirty = true; renderAtt();
+};
+$('aToPay').onclick = attToPayroll;
 $('pImport').onclick = importDialog; $('pAdd').onclick = addLine;
 $('pSave').onclick = async function () { var m = $('pMonth').value; await saveMonth(m, ['DUMEZ', 'WEEKEND']); renderPay(); };
 $('pApprove').onclick = function () { approve(true); }; $('pUnapprove').onclick = function () { approve(false); };
@@ -1105,7 +1306,7 @@ $('sPush').onclick = async function () {
   } catch (e) { toast(t('errSave') + e.message, true); }
 };
 $('sRuleSave').onclick = async function () {
-  S.settings.rateDUMEZ = +$('sRateD').value || 0; S.settings.rateWEEKEND = +$('sRateW').value || 0; S.settings.otRate = +$('sOt').value || 0;
+  S.settings.rateDUMEZ = +$('sRateD').value || 0; S.settings.rateWEEKEND = +$('sRateW').value || 0; S.settings.weekendMult = +$('sMult').value || 1.5; S.settings.otRate = +$('sOt').value || 0;
   S.settings.company = $('sCompany').value; S.settings.signers = $('sSigners').value;
   saveLocal();
   if (online()) { try { await api('saveSettings', { settings: S.settings }); toast(t('saved')); } catch (e) { toast(t('errSave') + e.message, true); } } else toast(t('savedLocal'));

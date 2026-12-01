@@ -6,7 +6,8 @@
  *  3. Triển khai → Tùy chọn triển khai mới → Ứng dụng web
  *       Thực thi dưới dạng: Tôi | Người có quyền truy cập: Bất kỳ ai
  *  4. Copy URL /exec → dán vào tab "Cài đặt" của web app
- * Tài khoản mặc định: admin / admin123  và  ketoan / ketoan123  (đổi ngay sau khi đăng nhập)
+ * Tài khoản mặc định: admin / admin123  và  account / account123 (kế toán)  — đổi ngay sau khi đăng nhập
+ * Quyền: admin | account (kế toán) | chamcong (chỉ điểm danh) | xem
  */
 
 var SH = {
@@ -14,18 +15,22 @@ var SH = {
   LINES: 'BangLuong',
   USERS: 'Users',
   SETTINGS: 'CaiDat',
-  LOG: 'NhatKy'
+  LOG: 'NhatKy',
+  ATT: 'DiemDanh',
+  ATT_WE: 'LamT7CN'
 };
 var COLS = {
-  NhanVien: ['id', 'name', 'aliases', 'group', 'status', 'phone', 'empId', 'rate', 'payMethod', 'bank', 'account', 'accountName', 'active', 'note', 'updatedAt'],
+  NhanVien: ['id', 'name', 'aliases', 'group', 'status', 'phone', 'empId', 'rate', 'weekendRate', 'payMethod', 'bank', 'account', 'accountName', 'active', 'note', 'updatedAt'],
   BangLuong: ['id', 'month', 'type', 'workerId', 'name', 'days', 'dayList', 'rate', 'otHours', 'otRate', 'bonus', 'advance', 'deduction', 'gross', 'net',
     'sheetAmount', 'status', 'payMethod', 'bank', 'account', 'accountName', 'txRef', 'paidDate', 'paidBy', 'approvedBy', 'approvedAt', 'note', 'updatedAt', 'updatedBy'],
   Users: ['username', 'passHash', 'role', 'fullName', 'active'],
   CaiDat: ['key', 'value'],
-  NhatKy: ['time', 'user', 'action', 'detail']
+  NhatKy: ['time', 'user', 'action', 'detail'],
+  DiemDanh: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy'],
+  LamT7CN: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy']
 };
 
-var TEXT_COLS = ['id', 'month', 'phone', 'account', 'empId', 'dayList', 'txRef', 'paidDate', 'passHash', 'workerId', 'username', 'key', 'value', 'approvedAt', 'updatedAt'];
+var TEXT_COLS = ['id', 'month', 'phone', 'account', 'empId', 'dayList', 'txRef', 'paidDate', 'passHash', 'workerId', 'username', 'key', 'value', 'approvedAt', 'updatedAt', 'marks', 'otMarks'];
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -39,11 +44,30 @@ function setup() {
   var us = ss.getSheetByName(SH.USERS);
   if (us.getLastRow() < 2) {
     us.appendRow(['admin', sha256_('admin123'), 'admin', 'Quản trị (Phòng QLTS)', true]);
-    us.appendRow(['ketoan', sha256_('ketoan123'), 'ketoan', 'Kế toán', true]);
+    us.appendRow(['account', sha256_('account123'), 'account', 'Accounting', true]);
   }
   var d = ss.getSheetByName('Sheet1') || ss.getSheetByName('Trang tính1');
   if (d && ss.getSheets().length > 1 && d.getLastRow() === 0) ss.deleteSheet(d);
   return 'OK';
+}
+
+/* tạo sheet còn thiếu + đổi tài khoản ketoan cũ -> account/account123 */
+function ensure_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss.getSheetByName(SH.USERS)) { setup(); return; }
+  Object.keys(COLS).forEach(function (n) {
+    if (!ss.getSheetByName(n)) {
+      var sh = ss.insertSheet(n);
+      sh.getRange(1, 1, 1, COLS[n].length).setValues([COLS[n]]).setFontWeight('bold').setBackground('#0f3d56').setFontColor('#fff');
+      sh.setFrozenRows(1);
+    }
+  });
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('mig_account')) {
+    if (findRow_(SH.USERS, 'username', 'ketoan') && !findRow_(SH.USERS, 'username', 'account'))
+      updateWhere_(SH.USERS, 'username', 'ketoan', { username: 'account', passHash: sha256_('account123'), role: 'account', fullName: 'Accounting' });
+    props.setProperty('mig_account', '1');
+  }
 }
 
 function sha256_(s) {
@@ -60,13 +84,13 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     var req = JSON.parse(e.postData.contents || '{}');
-    if (!sheet_(SH.USERS)) setup();
+    ensure_();
     var me = auth_(req.user, req.pass);
     if (!me) return json_({ ok: false, error: 'AUTH' });
     var a = req.action, d = req.data || {};
     if (a === 'login') return json_({ ok: true, role: me.role, fullName: me.fullName });
     if (a === 'load') {
-      var out = { ok: true, role: me.role, workers: read_(SH.WORKERS), lines: read_(SH.LINES), settings: settings_() };
+      var out = { ok: true, role: me.role, workers: read_(SH.WORKERS), lines: read_(SH.LINES), attendance: read_(SH.ATT).concat(read_(SH.ATT_WE)), settings: settings_() };
       if (me.role === 'admin') out.users = read_(SH.USERS).map(function (u) { return { username: u.username, role: u.role, fullName: u.fullName, active: u.active }; });
       return json_(out);
     }
@@ -76,7 +100,7 @@ function doPost(e) {
       return json_({ ok: true });
     }
     if (a === 'pay') { // kế toán + admin: đánh dấu đã chuyển / huỷ
-      if (me.role !== 'admin' && me.role !== 'ketoan') return json_({ ok: false, error: 'ROLE' });
+      if (me.role !== 'admin' && me.role !== 'account' && me.role !== 'ketoan') return json_({ ok: false, error: 'ROLE' });
       var n = 0;
       (d.items || []).forEach(function (it) {
         var cur = findRow_(SH.LINES, 'id', it.id);
@@ -90,6 +114,14 @@ function doPost(e) {
       });
       log_(me.username, 'pay', n + ' dòng');
       return json_({ ok: true, updated: n });
+    }
+    if (a === 'saveAttendance') { // admin + chấm công: thay toàn bộ điểm danh 1 tháng + loại
+      if (me.role !== 'admin' && me.role !== 'chamcong') return json_({ ok: false, error: 'ROLE' });
+      var shA = d.type === 'WEEKEND' ? SH.ATT_WE : SH.ATT;
+      var allA = read_(shA).filter(function (r) { return !(r.month === d.month && r.type === d.type); });
+      writeAll_(shA, allA.concat(d.rows || []));
+      log_(me.username, 'saveAttendance', d.month + ' ' + d.type + ' ' + (d.rows || []).length);
+      return json_({ ok: true });
     }
     if (me.role !== 'admin') return json_({ ok: false, error: 'ROLE' });
     if (a === 'saveWorkers') { writeAll_(SH.WORKERS, d.workers || []); log_(me.username, 'saveWorkers', (d.workers || []).length); return json_({ ok: true }); }
@@ -148,6 +180,7 @@ function read_(n) {
 }
 function writeAll_(n, rows) {
   var sh = sheet_(n), h = COLS[n];
+  sh.getRange(1, 1, 1, h.length).setValues([h]); // luôn cập nhật tiêu đề khi thêm cột mới
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(sh.getLastColumn(), h.length)).clearContent();
   if (!rows.length) return;
   var data = rows.map(function (o) { return h.map(function (k) { var x = o[k]; return x == null ? '' : (typeof x === 'object' ? JSON.stringify(x) : x); }); });
