@@ -53,7 +53,7 @@ tr:hover td{background:#fafcfd}
 td input[type=number]{width:74px;padding:4px 6px;text-align:right}
 td input[type=text]{width:120px;padding:4px 6px}
 .tag{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:700}
-.st-DRAFT{background:#eef1f4;color:#55636e}.st-APPROVED{background:var(--infobg);color:var(--info)}.st-PAID{background:var(--okbg);color:var(--ok)}
+.st-DRAFT{background:#eef1f4;color:#55636e}.st-APPROVED{background:var(--infobg);color:var(--info)}.st-PAID{background:var(--okbg);color:var(--ok)}.st-DONE{background:#1d8a55;color:#fff}.st-NORCPT{background:#fff0dc;color:#b05a00}
 .tg-DUMEZ{background:#efe9fb;color:#5b3ba8}.tg-WEEKEND{background:#fff0e0;color:#a85b00}
 .warnic{color:var(--warn);cursor:help;font-weight:800}
 .badic{color:var(--bad);cursor:help;font-weight:800}
@@ -205,11 +205,13 @@ th.today{background:#e2f1f7!important;color:var(--pri)}
       <span class="sp"></span>
       <button class="btn ok" id="bPaid" data-i="markPaid"></button>
       <button class="btn bad" id="bUnpaid" data-i="markUnpaid"></button>
+      <button class="btn acc" id="bRcptGroup" data-i="rcptGroup"></button>
       <button class="btn" id="bExport" data-i="exportXlsx"></button>
       <button class="btn" id="bPrint" data-i="printReq"></button>
     </div>
     <div class="kpis" id="bKpis"></div>
     <div class="tw"><table id="bTable"></table></div>
+    <p class="small muted" data-i="rcptRule"></p>
   </section>
 
   <!-- WORKERS -->
@@ -432,7 +434,7 @@ matchTo:'Ghép với nhân công',newWorker:'+ Tạo mới',doImport:'Nhập và
 mismatch:'Tiền trên file chấm công khác Công × Đơn giá: ',skipZero:'Bỏ người 0 công',overwriteQ:'Tháng này đã có bảng lương. Thay các dòng nháp/chờ chuyển bằng dữ liệu mới? (dòng đã chuyển giữ nguyên)',
 approveQ:'Duyệt {n} dòng, tổng {amt} và gửi kế toán?',approved:'Đã duyệt, kế toán có thể chuyển tiền',
 paidQ:'Xác nhận đã chuyển {n} người, tổng {amt}?',paidTitle:'Xác nhận đã chuyển tiền',refHint:'Mã giao dịch (có thể để trống, nhập riêng từng người trong bảng)',
-selectFirst:'Chọn ít nhất 1 dòng',missingAccWarn:'{n} người chưa có số TK/ví nhận tiền',unpaidWarn:'{n} người đã duyệt nhưng chưa chuyển',draftWarn:'{n} dòng chưa duyệt',mismatchWarn:'{n} dòng lệch tiền so với file chấm công',allGood:'Không có gì cần xử lý 👍',
+rcpt:'Giấy ký nhận',rcptTake:'📷 Chụp',rcptGroup:'📷 Giấy ký nhận chung',rcptView:'🖼 Xem',rcptDone:'Hoàn tất',rcptMissing:'Đã chuyển · thiếu giấy ký',rcptWarn:'{n} người đã chuyển tiền nhưng CHƯA có giấy ký nhận',rcptGroupQ:'Gắn 1 ảnh giấy ký nhận chung cho {n} người đã chọn?',rcptUploaded:'Đã lưu giấy ký nhận',rcptDel:'Xoá ảnh này?',rcptRule:'Chỉ tính ĐỦ khi đã chuyển tiền VÀ có ảnh giấy ký nhận.',completeAmt:'Hoàn tất (đủ giấy)',rcptUploading:'Đang tải ảnh…',selectFirst:'Chọn ít nhất 1 dòng',missingAccWarn:'{n} người chưa có số TK/ví nhận tiền',unpaidWarn:'{n} người đã duyệt nhưng chưa chuyển',draftWarn:'{n} dòng chưa duyệt',mismatchWarn:'{n} dòng lệch tiền so với file chấm công',allGood:'Không có gì cần xử lý 👍',
 worker:'Nhân công',edit:'Sửa',del:'Xoá',delQ:'Xoá dòng này?',
 wkGroupWorker:'Công nhân (ngày công)',wkGroupStaff:'Nhân viên (cuối tuần)',
 oldPass:'Mật khẩu cũ',newPass:'Mật khẩu mới',passChanged:'Đã đổi mật khẩu',role:'Quyền',fullName:'Tên hiển thị',username:'Tên đăng nhập',password:'Mật khẩu',
@@ -459,7 +461,7 @@ matchTo:'Match to worker',newWorker:'+ Create new',doImport:'Import into payroll
 mismatch:'Amount in timesheet differs from Days × Fee: ',skipZero:'Skip people with 0 days',overwriteQ:'This month already has a payroll. Replace draft/to-transfer lines with new data? (transferred lines are kept)',
 approveQ:'Approve {n} lines, total {amt}, and send to accounting?',approved:'Approved — accounting can transfer now',
 paidQ:'Confirm {n} people transferred, total {amt}?',paidTitle:'Confirm transfers',refHint:'Transaction ref (optional, can be entered per person in the table)',
-selectFirst:'Select at least one line',missingAccWarn:'{n} people have no account/wallet',unpaidWarn:'{n} approved but not transferred',draftWarn:'{n} lines not approved',mismatchWarn:'{n} lines differ from the timesheet amount',allGood:'Nothing to handle 👍',
+rcpt:'Signed receipt',rcptTake:'📷 Photo',rcptGroup:'📷 Shared signed receipt',rcptView:'🖼 View',rcptDone:'Complete',rcptMissing:'Transferred · receipt missing',rcptWarn:'{n} people transferred but WITHOUT a signed receipt',rcptGroupQ:'Attach one shared signed-receipt photo to the {n} selected people?',rcptUploaded:'Signed receipt saved',rcptDel:'Delete this photo?',rcptRule:'A payment counts as COMPLETE only when transferred AND the signed receipt photo is attached.',completeAmt:'Complete (receipt)',rcptUploading:'Uploading photo…',selectFirst:'Select at least one line',missingAccWarn:'{n} people have no account/wallet',unpaidWarn:'{n} approved but not transferred',draftWarn:'{n} lines not approved',mismatchWarn:'{n} lines differ from the timesheet amount',allGood:'Nothing to handle 👍',
 worker:'Worker',edit:'Edit',del:'Delete',delQ:'Delete this line?',
 wkGroupWorker:'Worker (daily)',wkGroupStaff:'Staff (weekend)',
 oldPass:'Old password',newPass:'New password',passChanged:'Password changed',role:'Role',fullName:'Display name',username:'Username',password:'Password',
@@ -486,7 +488,7 @@ matchTo:'Konekte ak travayè',newWorker:'+ Kreye nouvo',doImport:'Enpòte nan pe
 mismatch:'Montan sou fèy prezans diferan de Jou × Pri: ',skipZero:'Sote moun ki gen 0 jou',overwriteQ:'Mwa sa a gen pewòl deja. Ranplase liy bouyon/pou voye yo? (liy voye deja rete)',
 approveQ:'Apwouve {n} liy, total {amt}, epi voye bay kontablite?',approved:'Apwouve — kontablite ka voye lajan',
 paidQ:'Konfime {n} moun resevwa, total {amt}?',paidTitle:'Konfime transfè',refHint:'Ref tranzaksyon (opsyonèl, ka mete pou chak moun nan tablo a)',
-selectFirst:'Chwazi omwen yon liy',missingAccWarn:'{n} moun pa gen kont/bous',unpaidWarn:'{n} apwouve men poko voye',draftWarn:'{n} liy poko apwouve',mismatchWarn:'{n} liy diferan de fèy prezans',allGood:'Pa gen anyen pou regle 👍',
+rcpt:'Resi siyen',rcptTake:'📷 Foto',rcptGroup:'📷 Resi siyen komen',rcptView:'🖼 Gade',rcptDone:'Konplè',rcptMissing:'Voye · manke resi',rcptWarn:'{n} moun resevwa lajan men POKO gen resi siyen',rcptGroupQ:'Mete yon sèl foto resi komen pou {n} moun ki chwazi yo?',rcptUploaded:'Resi sere',rcptDel:'Efase foto sa a?',rcptRule:'Yon peman KONPLÈ sèlman lè lajan voye EPI foto resi siyen an la.',completeAmt:'Konplè (resi)',rcptUploading:'Ap voye foto…',selectFirst:'Chwazi omwen yon liy',missingAccWarn:'{n} moun pa gen kont/bous',unpaidWarn:'{n} apwouve men poko voye',draftWarn:'{n} liy poko apwouve',mismatchWarn:'{n} liy diferan de fèy prezans',allGood:'Pa gen anyen pou regle 👍',
 worker:'Travayè',edit:'Modifye',del:'Efase',delQ:'Efase liy sa a?',
 wkGroupWorker:'Travayè (pa jou)',wkGroupStaff:'Anplwaye (wikenn)',
 oldPass:'Ansyen modpas',newPass:'Nouvo modpas',passChanged:'Modpas chanje',role:'Wòl',fullName:'Non',username:'Non itilizatè',password:'Modpas',
@@ -511,7 +513,7 @@ var DEF_SETTINGS = { rateDUMEZ: 830, rateWEEKEND: 1650, weekendMult: 1.5, otRate
 var S = { workers: [], lines: [], att: [], users: [], settings: Object.assign({}, DEF_SETTINGS), me: null, role: null, url: localStorage.getItem('ld_url') || 'https://script.google.com/macros/s/AKfycby52Ux7yjOn5fLYlFN36CgI5KRNAzPlL9QIWaLBkyO_gAEnvsr1Yqrp6i0iUpgv18wV/exec' };
 var METHODS = ['NatCash', 'MonCash', 'Bank', 'Cash'];
 var MCOL = { NatCash: '#e0912f', MonCash: '#c23b32', Bank: '#2a64b5', Cash: '#6b7b86', '': '#b9c3ca' };
-var SCOL = { DRAFT: '#9aa7b1', APPROVED: '#2a64b5', PAID: '#1d8a55' };
+var SCOL = { DRAFT: '#9aa7b1', APPROVED: '#2a64b5', PAID: '#1d8a55', NORCPT: '#d07a00' };
 
 function loadLocal() {
   try {
@@ -581,6 +583,8 @@ function payInfo(l) { // account to use: snapshot on line if approved, else curr
   if (l.status !== 'DRAFT' && (l.account || l.payMethod)) return { payMethod: l.payMethod, bank: l.bank, account: l.account, accountName: l.accountName };
   return { payMethod: w.payMethod || '', bank: w.bank || '', account: w.account || '', accountName: w.accountName || '' };
 }
+function hasRcpt(l) { return !!(l.receiptId); }
+function stTag(l) { if (l.status === 'PAID') return hasRcpt(l) ? '<span class="tag st-DONE">✔ ' + t('rcptDone') + '</span>' : '<span class="tag st-NORCPT">⚠ ' + t('rcptMissing') + '</span>'; return '<span class="tag st-' + l.status + '">' + t(l.status) + '</span>'; }
 function hasAcc(l) { var p = payInfo(l); return p.payMethod === 'Cash' || !!String(p.account || '').trim(); }
 function months() {
   var set = {}; S.lines.forEach(function (l) { set[l.month] = 1; });
@@ -653,7 +657,7 @@ function enterApp() {
   $('whoName').textContent = S.fullName || S.me; $('whoRole').textContent = S.role;
   document.querySelectorAll('.adm').forEach(function (e) { e.classList.toggle('hide', !isAdmin()); });
   document.querySelectorAll('.att').forEach(function (e) { e.classList.toggle('hide', !canAtt()); });
-  $('bPaid').classList.toggle('hide', !canPay()); $('bUnpaid').classList.toggle('hide', !canPay());
+  $('bPaid').classList.toggle('hide', !canPay()); $('bRcptGroup').classList.toggle('hide', !canPay()); $('bUnpaid').classList.toggle('hide', !canPay());
   var tab = sessionStorage.getItem('ld_tab') || (S.role === 'account' || S.role === 'ketoan' ? 'bank' : S.role === 'chamcong' ? 'att' : 'dash');
   if (weOnly()) { document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('hide', b.dataset.t !== 'att'); }); tab = 'att'; $('aType').value = 'WEEKEND'; document.querySelector('#aTypeSeg [data-ty=DUMEZ]').classList.add('hide'); }
   if (S.role === 'chamcong') { document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('hide', ['att', 'work'].indexOf(b.dataset.t) < 0); }); if (['att', 'work'].indexOf(tab) < 0) tab = 'att'; }
@@ -687,7 +691,7 @@ function renderDash() {
   var draft = sumBy(L.filter(function (l) { return l.status === 'DRAFT'; }), function (l) { return l.net; });
   $('dKpis').innerHTML = [
     ['pri', t('totalNet'), gds(tot), L.length + ' ' + t('people').toLowerCase() + ' · ' + fm(sumBy(L, function (l) { return l.days; })) + ' ' + t('days').toLowerCase()],
-    ['ok', t('paidAmt'), gds(paid), L.filter(function (l) { return l.status === 'PAID'; }).length + ' ' + t('people').toLowerCase()],
+    ['ok', t('paidAmt'), gds(paid), L.filter(function (l) { return l.status === 'PAID'; }).length + ' ' + t('people').toLowerCase() + ' · ' + t('rcptDone') + ': ' + L.filter(function (l) { return l.status === 'PAID' && hasRcpt(l); }).length],
     ['warn', t('remainAmt'), gds(appr), L.filter(function (l) { return l.status === 'APPROVED'; }).length + ' ' + t('people').toLowerCase()],
     ['', t('draftAmt'), gds(draft), L.filter(function (l) { return l.status === 'DRAFT'; }).length + ' ' + t('rows')]
   ].map(function (k) { return '<div class="kpi ' + k[0] + '"><div class="l">' + k[1] + '</div><div class="v">' + k[2] + '</div><div class="s">' + k[3] + '</div></div>'; }).join('');
@@ -703,6 +707,7 @@ function renderDash() {
   var noAcc = L.filter(function (l) { return l.status !== 'PAID' && !hasAcc(l); });
   if (noAcc.length) al.push('<div class="alert b">⚠ ' + t('missingAccWarn', { n: noAcc.length }) + ': ' + noAcc.map(function (l) { return esc(l.name); }).join(', ') + '</div>');
   var dr = L.filter(function (l) { return l.status === 'DRAFT'; }); if (dr.length) al.push('<div class="alert i">' + t('draftWarn', { n: dr.length }) + '</div>');
+  var nr = L.filter(function (l) { return l.status === 'PAID' && !hasRcpt(l); }); if (nr.length) al.push('<div class="alert b">📷 ' + t('rcptWarn', { n: nr.length }) + ': ' + nr.map(function (l) { return esc(l.name); }).join(', ') + '</div>');
   var ap = L.filter(function (l) { return l.status === 'APPROVED'; }); if (ap.length) al.push('<div class="alert w">' + t('unpaidWarn', { n: ap.length }) + ' — ' + gds(appr) + '</div>');
   var mm = L.filter(function (l) { return l.sheetAmount > 0 && Math.abs(l.sheetAmount - l.days * l.rate) >= 1; });
   if (mm.length) al.push('<div class="alert w">' + t('mismatchWarn', { n: mm.length }) + ': ' + mm.map(function (l) { return esc(l.name) + ' (' + fm(l.sheetAmount) + ' ≠ ' + fm(l.days * l.rate) + ')'; }).join(', ') + '</div>');
@@ -1054,23 +1059,27 @@ function renderBank() {
   var ap = L.filter(function (l) { return l.status === 'APPROVED'; }), pd = L.filter(function (l) { return l.status === 'PAID'; });
   var mk = {}; ap.forEach(function (l) { var k = payInfo(l).payMethod || t('missingAcc'); mk[k] = (mk[k] || 0) + l.net; });
   $('bKpis').innerHTML = '<div class="kpi warn"><div class="l">' + t('remainAmt') + '</div><div class="v">' + gds(sumBy(ap, function (l) { return l.net; })) + '</div><div class="s">' + ap.length + ' ' + t('people').toLowerCase() + '</div></div>' +
-    '<div class="kpi ok"><div class="l">' + t('paidAmt') + '</div><div class="v">' + gds(sumBy(pd, function (l) { return l.net; })) + '</div><div class="s">' + pd.length + ' ' + t('people').toLowerCase() + '</div></div>' +
+    '<div class="kpi ok"><div class="l">' + t('completeAmt') + '</div><div class="v">' + gds(sumBy(pd.filter(hasRcpt), function (l) { return l.net; })) + '</div><div class="s">' + pd.filter(hasRcpt).length + ' ' + t('people').toLowerCase() + '</div></div>' +
+    '<div class="kpi" style="border-color:#f3c99a"><div class="l" style="color:#b05a00">' + t('rcptMissing') + '</div><div class="v" style="color:#b05a00">' + pd.filter(function (l) { return !hasRcpt(l); }).length + '</div><div class="s">' + gds(sumBy(pd.filter(function (l) { return !hasRcpt(l); }), function (l) { return l.net; })) + '</div></div>' +
     Object.keys(mk).map(function (k) { return '<div class="kpi"><div class="l"><span class="dot" style="background:' + (MCOL[k] || '#999') + '"></span>' + esc(k) + ' · ' + t('APPROVED') + '</div><div class="v">' + gds(mk[k]) + '</div></div>'; }).join('');
-  var h = '<thead><tr>' + (pay ? '<th><input type="checkbox" class="chk" id="bAll"></th>' : '') + '<th>#</th><th>' + t('name') + '</th><th>' + t('type') + '</th><th class="n">' + t('net') + '</th><th>' + t('method') + '</th><th>' + t('bank') + '</th><th>' + t('account') + '</th><th>' + t('accName') + '</th><th>' + t('status') + '</th><th>' + t('txRef') + '</th><th>' + t('paidDate') + '</th><th>' + t('paidBy') + '</th><th></th></tr></thead><tbody>';
-  if (!L.length) h += '<tr><td colspan="14" class="muted" style="padding:18px">' + (S.lines.some(function (l) { return l.month === $('bMonth').value; }) ? t('draftWarn', { n: S.lines.filter(function (l) { return l.month === $('bMonth').value && l.status === 'DRAFT'; }).length }) : t('noData')) + '</td></tr>';
+  var h = '<thead><tr>' + (pay ? '<th><input type="checkbox" class="chk" id="bAll"></th>' : '') + '<th>#</th><th>' + t('name') + '</th><th>' + t('type') + '</th><th class="n">' + t('net') + '</th><th>' + t('method') + '</th><th>' + t('bank') + '</th><th>' + t('account') + '</th><th>' + t('accName') + '</th><th>' + t('status') + '</th><th>' + t('txRef') + '</th><th>' + t('paidDate') + '</th><th>' + t('paidBy') + '</th><th>' + t('rcpt') + '</th><th></th></tr></thead><tbody>';
+  if (!L.length) h += '<tr><td colspan="15" class="muted" style="padding:18px">' + (S.lines.some(function (l) { return l.month === $('bMonth').value; }) ? t('draftWarn', { n: S.lines.filter(function (l) { return l.month === $('bMonth').value && l.status === 'DRAFT'; }).length }) : t('noData')) + '</td></tr>';
   L.forEach(function (l, i) {
     var p = payInfo(l), unpaid = l.status === 'APPROVED';
     h += '<tr>' + (pay ? '<td><input type="checkbox" class="chk bsel" data-id="' + esc(l.id) + '"' + (BSEL[l.id] ? ' checked' : '') + '></td>' : '') + '<td>' + (i + 1) + '</td><td><b>' + esc(l.name) + '</b><div class="small muted">' + fm(l.days) + ' × ' + fm(l.rate) + (l.otHours ? ' + ' + l.otHours + 'h OT' : '') + (l.advance ? ' − ' + fm(l.advance) : '') + '</div></td><td><span class="tag tg-' + l.type + '">' + t(l.type) + '</span></td>' +
       '<td class="n"><b style="font-size:15px">' + fm(l.net) + '</b></td>' +
       '<td>' + (p.payMethod ? '<span class="dot" style="background:' + MCOL[p.payMethod] + '"></span>' + esc(p.payMethod) : '<span class="badic">' + t('noAccount') + '</span>') + '</td><td>' + esc(p.bank || '') + '</td>' +
       '<td>' + (p.account ? '<b>' + esc(p.account) + '</b><button class="copy" data-cp="' + esc(p.account) + '">copy</button>' : '<span class="badic">' + t('noAccount') + '</span>') + '</td><td>' + esc(p.accountName || '') + '</td>' +
-      '<td><span class="tag st-' + l.status + '">' + t(l.status) + '</span></td>' +
+      '<td>' + stTag(l) + '</td>' +
       '<td>' + (pay && unpaid ? '<input type="text" data-ref="' + esc(l.id) + '" value="' + esc(l.txRef || '') + '" style="width:120px">' : esc(l.txRef || '')) + '</td>' +
       '<td>' + esc(l.paidDate || '') + '</td><td>' + esc(l.paidBy || '') + '</td>' +
+      '<td>' + (hasRcpt(l) ? '<button class="btn sm" data-rv="' + esc(l.id) + '">' + t('rcptView') + '</button><div class="small muted">' + esc(String(l.receiptAt || '').slice(0, 10)) + '</div>' : (pay ? '<button class="btn sm acc" data-rc="' + esc(l.id) + '">' + t('rcptTake') + '</button>' : '<span class="muted">—</span>')) + '</td>' +
       '<td>' + (pay && unpaid ? '<button class="btn sm ok" data-pay1="' + esc(l.id) + '">✔</button>' : '') + (isAdmin() && unpaid ? ' <button class="btn sm" title="' + esc(t('useLatestAcc')) + '" data-ref1="' + esc(l.id) + '">↻</button>' : '') + '</td></tr>';
   });
-  h += '</tbody><tfoot><tr>' + (pay ? '<td></td>' : '') + '<td></td><td>' + t('totalWords') + ' (' + L.length + ')</td><td></td><td class="n">' + fm(sumBy(L, function (l) { return l.net; })) + '</td><td colspan="9"></td></tr></tfoot>';
+  h += '</tbody><tfoot><tr>' + (pay ? '<td></td>' : '') + '<td></td><td>' + t('totalWords') + ' (' + L.length + ')</td><td></td><td class="n">' + fm(sumBy(L, function (l) { return l.net; })) + '</td><td colspan="10"></td></tr></tfoot>';
   $('bTable').innerHTML = h;
+  $('bTable').querySelectorAll('[data-rc]').forEach(function (b) { b.onclick = function () { pickReceipt([b.dataset.rc]); }; });
+  $('bTable').querySelectorAll('[data-rv]').forEach(function (b) { b.onclick = function () { viewReceipt(S.lines.find(function (x) { return x.id === b.dataset.rv; })); }; });
   $('bTable').querySelectorAll('[data-cp]').forEach(function (b) { b.onclick = function () { copyTxt(b.dataset.cp); }; });
   $('bTable').querySelectorAll('.bsel').forEach(function (c) { c.onchange = function () { BSEL[c.dataset.id] = c.checked; }; });
   var all = $('bAll'); if (all) all.onchange = function () { $('bTable').querySelectorAll('.bsel').forEach(function (c) { c.checked = all.checked; BSEL[c.dataset.id] = all.checked; }); };
@@ -1084,6 +1093,60 @@ function renderBank() {
     };
   });
 }
+function compressImg(file) {
+  return new Promise(function (res, rej) {
+    var rd = new FileReader();
+    rd.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.width, h = img.height, k = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = rej; img.src = rd.result;
+    };
+    rd.onerror = rej; rd.readAsDataURL(file);
+  });
+}
+function pickReceipt(ids) {
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment');
+  inp.onchange = async function () {
+    var f = inp.files[0]; if (!f) return;
+    toast(t('rcptUploading'));
+    try {
+      var data = await compressImg(f);
+      var L = S.lines.filter(function (l) { return ids.indexOf(l.id) >= 0; });
+      var name = (L.length === 1 ? L[0].name : L.length + '_nguoi') + '_' + L[0].month;
+      var r = { receiptId: 'local', receiptAt: new Date().toISOString(), receiptBy: S.me };
+      if (online()) { var j = await api('uploadReceipt', { ids: ids, dataUrl: data, name: name }); r.receiptId = j.fileId; r.receiptAt = j.at; }
+      L.forEach(function (l) { Object.assign(l, r); if (!online()) l.receiptData = data; });
+      saveLocal(); toast(t('rcptUploaded')); renderBank();
+    } catch (e) { toast(t('errSave') + e.message, true); }
+  };
+  inp.click();
+}
+async function viewReceipt(l) {
+  var md = modal('<h2>' + t('rcpt') + ' — ' + esc(l.name) + ' · ' + monthLabel(l.month) + '</h2><div id="rvImg" class="muted">…</div><p class="small muted">' + esc(String(l.receiptAt || '').replace('T', ' ').slice(0, 16)) + ' · ' + esc(l.receiptBy || '') + '</p><div class="mfoot">' + (canPay() ? '<button class="btn" data-re>' + t('rcptTake') + '</button>' + (isAdmin() ? '<button class="btn bad" data-rd>' + t('del') + '</button>' : '') : '') + '<button class="btn pri" data-c>' + t('close') + '</button></div>');
+  md.querySelector('[data-c]').onclick = function () { md.remove(); };
+  var re = md.querySelector('[data-re]'); if (re) re.onclick = function () { md.remove(); pickReceipt([l.id]); };
+  var rdl = md.querySelector('[data-rd]'); if (rdl) rdl.onclick = async function () {
+    if (!(await confirmBox(t('rcptDel')))) return;
+    try { if (online()) await api('removeReceipt', { ids: [l.id] }); } catch (e) { return toast(t('errSave') + e.message, true); }
+    l.receiptId = ''; l.receiptAt = ''; l.receiptBy = ''; delete l.receiptData; saveLocal(); md.remove(); renderBank();
+  };
+  try {
+    var src = l.receiptData;
+    if (!src && online()) { var j = await api('getReceipt', { fileId: l.receiptId }); src = j.dataUrl; }
+    md.querySelector('#rvImg').innerHTML = src ? '<img src="' + src + '" style="max-width:100%;border:1px solid var(--line);border-radius:8px">' : '—';
+  } catch (e) { md.querySelector('#rvImg').textContent = e.message; }
+}
+$('bRcptGroup').onclick = async function () {
+  var ids = Object.keys(BSEL).filter(function (k) { return BSEL[k]; }).filter(function (id) { var l = S.lines.find(function (x) { return x.id === id; }); return l && l.status !== 'DRAFT'; });
+  if (!ids.length) return toast(t('selectFirst'), true);
+  if (!(await confirmBox(t('rcptGroupQ', { n: ids.length })))) return;
+  pickReceipt(ids);
+};
 async function markPaid(ids, on) {
   if (!ids.length) return toast(t('selectFirst'), true);
   var L = S.lines.filter(function (l) { return ids.indexOf(l.id) >= 0 && l.status === (on ? 'APPROVED' : 'PAID'); });
@@ -1107,7 +1170,7 @@ async function markPaid(ids, on) {
 }
 function exportBank() {
   var L = bankLines(); var m = $('bMonth').value;
-  var rows = L.map(function (l, i) { var p = payInfo(l); return { 'No': i + 1, 'Full Name': l.name, 'Type': t(l.type), 'Days': l.days, 'Fee/Day': l.rate, 'OT Hrs': l.otHours, 'OT Amount': l.otHours * l.otRate, 'Bonus': l.bonus, 'Advance': l.advance, 'Deduction': l.deduction, 'Net Pay (Gds)': l.net, 'Method': p.payMethod, 'Bank': p.bank, 'Account / Wallet': p.account, 'Account Holder': p.accountName, 'Status': t(l.status), 'Transaction Ref': l.txRef || '', 'Paid Date': l.paidDate || '', 'Paid By': l.paidBy || '' }; });
+  var rows = L.map(function (l, i) { var p = payInfo(l); return { 'No': i + 1, 'Full Name': l.name, 'Type': t(l.type), 'Days': l.days, 'Fee/Day': l.rate, 'OT Hrs': l.otHours, 'OT Amount': l.otHours * l.otRate, 'Bonus': l.bonus, 'Advance': l.advance, 'Deduction': l.deduction, 'Net Pay (Gds)': l.net, 'Method': p.payMethod, 'Bank': p.bank, 'Account / Wallet': p.account, 'Account Holder': p.accountName, 'Status': t(l.status), 'Transaction Ref': l.txRef || '', 'Paid Date': l.paidDate || '', 'Paid By': l.paidBy || '', 'Signed receipt': hasRcpt(l) ? 'YES ' + String(l.receiptAt || '').slice(0, 10) : 'NO' }; });
   rows.push({ 'Full Name': 'TOTAL', 'Days': sumBy(L, function (l) { return l.days; }), 'Net Pay (Gds)': sumBy(L, function (l) { return l.net; }) });
   var ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{ wch: 4 }, { wch: 26 }, { wch: 16 }, { wch: 6 }, { wch: 8 }, { wch: 7 }, { wch: 10 }, { wch: 8 }, { wch: 9 }, { wch: 9 }, { wch: 13 }, { wch: 9 }, { wch: 12 }, { wch: 16 }, { wch: 22 }, { wch: 12 }, { wch: 16 }, { wch: 11 }, { wch: 10 }];
   var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Transfer ' + m);
@@ -1123,7 +1186,7 @@ function printRequest(m, lines) {
     var title = t(ty === 'WEEKEND' ? 'reqTitleW' : 'reqTitle', { m: LANG === 'en' ? monthUpper(m) : monthLabel(m).toUpperCase() });
     return '<div style="' + (gi ? 'page-break-before:always' : '') + '"><div class="ph"><div><b>' + esc(S.settings.company) + '</b></div><div class="small">Port-au-Prince, ' + new Date().toLocaleDateString('fr-FR') + '</div></div>' +
       '<h3 style="text-align:center;margin:8px 0 12px">' + esc(title) + '</h3><table><thead><tr><th>' + t('no') + '</th><th>' + t('name') + '</th><th>' + t('days') + '</th><th>' + t('rate') + '</th><th>' + t('gross') + '</th><th>' + t('ot') + '</th><th>' + t('otAmt') + '</th><th>' + t('bonus') + '</th><th>' + t('advance') + '</th><th>' + t('deduct') + '</th><th>' + t('net') + '</th><th>' + t('method') + ' / ' + t('account') + '</th><th>' + t('status') + '</th><th style="width:90px">' + t('sign') + '</th></tr></thead><tbody>' +
-      L.map(function (l, i) { var p = payInfo(l); return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + '</td><td style="text-align:center">' + fm(l.days) + '</td><td style="text-align:right">' + fm(l.rate) + '</td><td style="text-align:right">' + fm(l.days * l.rate) + '</td><td style="text-align:center">' + (l.otHours || '') + '</td><td style="text-align:right">' + (l.otHours ? fm(l.otHours * l.otRate) : '') + '</td><td style="text-align:right">' + (l.bonus ? fm(l.bonus) : '') + '</td><td style="text-align:right">' + (l.advance ? fm(l.advance) : '') + '</td><td style="text-align:right">' + (l.deduction ? fm(l.deduction) : '') + '</td><td style="text-align:right"><b>' + fm(l.net) + '</b></td><td>' + esc((p.payMethod || '') + ' ' + (p.account || '')) + '</td><td>' + t(l.status) + (l.txRef ? ' ' + esc(l.txRef) : '') + '</td><td></td></tr>'; }).join('') +
+      L.map(function (l, i) { var p = payInfo(l); return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + '</td><td style="text-align:center">' + fm(l.days) + '</td><td style="text-align:right">' + fm(l.rate) + '</td><td style="text-align:right">' + fm(l.days * l.rate) + '</td><td style="text-align:center">' + (l.otHours || '') + '</td><td style="text-align:right">' + (l.otHours ? fm(l.otHours * l.otRate) : '') + '</td><td style="text-align:right">' + (l.bonus ? fm(l.bonus) : '') + '</td><td style="text-align:right">' + (l.advance ? fm(l.advance) : '') + '</td><td style="text-align:right">' + (l.deduction ? fm(l.deduction) : '') + '</td><td style="text-align:right"><b>' + fm(l.net) + '</b></td><td>' + esc((p.payMethod || '') + ' ' + (p.account || '')) + '</td><td>' + (l.status === 'PAID' ? (hasRcpt(l) ? '✔ ' + t('rcptDone') : t('rcptMissing')) : t(l.status)) + (l.txRef ? ' ' + esc(l.txRef) : '') + '</td><td></td></tr>'; }).join('') +
       '<tr><td colspan="2"><b>' + t('totalWords') + '</b></td><td style="text-align:center"><b>' + fm(sumBy(L, function (l) { return l.days; })) + '</b></td><td></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.days * l.rate; })) + '</b></td><td></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.otHours * l.otRate; })) + '</b></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.bonus; })) + '</b></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.advance; })) + '</b></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.deduction; })) + '</b></td><td style="text-align:right"><b>' + fm(sumBy(L, function (l) { return l.net; })) + ' Gds</b></td><td colspan="3"></td></tr></tbody></table>' +
       '<div class="sig">' + signers.map(function (s) { return '<div>' + esc(s) + '<small>(' + t('sign') + ')</small></div>'; }).join('') + '</div></div>';
   }).join('');
@@ -1201,7 +1264,7 @@ function renderHist() {
     h += '<tr><td><b>' + esc(r.name) + '</b></td>' + ms.map(function (m) {
       var x = r.m[m]; if (!x) return '<td class="n muted">·</td>';
       var v = sumBy(x, function (l) { return l.net; }); tot += v;
-      var st = x.every(function (l) { return l.status === 'PAID'; }) ? 'PAID' : x.some(function (l) { return l.status === 'DRAFT'; }) ? 'DRAFT' : 'APPROVED';
+      var st = x.every(function (l) { return l.status === 'PAID'; }) ? (x.every(hasRcpt) ? 'PAID' : 'NORCPT') : x.some(function (l) { return l.status === 'DRAFT'; }) ? 'DRAFT' : 'APPROVED';
       return '<td class="n"><a href="#" data-h="' + esc(k + '|' + m) + '" style="color:' + SCOL[st] + ';font-weight:700;text-decoration:none">' + fm(v) + '</a></td>';
     }).join('') + '<td class="n"><b>' + fm(tot) + '</b></td></tr>';
   });

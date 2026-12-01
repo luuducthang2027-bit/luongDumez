@@ -23,7 +23,7 @@ var SH = {
 var COLS = {
   NhanVien: ['id', 'name', 'aliases', 'group', 'status', 'phone', 'empId', 'rate', 'weekendRate', 'payMethod', 'bank', 'account', 'accountName', 'active', 'note', 'updatedAt'],
   BangLuong: ['id', 'month', 'type', 'workerId', 'name', 'days', 'dayList', 'rate', 'otHours', 'otRate', 'bonus', 'advance', 'deduction', 'gross', 'net',
-    'sheetAmount', 'status', 'payMethod', 'bank', 'account', 'accountName', 'txRef', 'paidDate', 'paidBy', 'approvedBy', 'approvedAt', 'note', 'updatedAt', 'updatedBy'],
+    'sheetAmount', 'status', 'payMethod', 'bank', 'account', 'accountName', 'txRef', 'paidDate', 'paidBy', 'approvedBy', 'approvedAt', 'receiptId', 'receiptAt', 'receiptBy', 'note', 'updatedAt', 'updatedBy'],
   Users: ['username', 'passHash', 'role', 'fullName', 'active'],
   CaiDat: ['key', 'value'],
   NhatKy: ['time', 'user', 'action', 'detail'],
@@ -148,6 +148,27 @@ function handle_(req) {
       log_(me.username, 'pay', n + ' dòng');
       return ({ ok: true, updated: n });
     }
+    if (a === 'uploadReceipt' || a === 'removeReceipt' || a === 'getReceipt') {
+      if (me.role !== 'admin' && me.role !== 'account' && me.role !== 'ketoan') return ({ ok: false, error: 'ROLE' });
+      if (a === 'getReceipt') {
+        var fb = DriveApp.getFileById(d.fileId).getBlob();
+        return ({ ok: true, dataUrl: 'data:' + fb.getContentType() + ';base64,' + Utilities.base64Encode(fb.getBytes()) });
+      }
+      if (a === 'removeReceipt') {
+        if (me.role !== 'admin') return ({ ok: false, error: 'ROLE' });
+        (d.ids || []).forEach(function (id) { updateWhere_(SH.LINES, 'id', id, { receiptId: '', receiptAt: '', receiptBy: '' }); });
+        log_(me.username, 'removeReceipt', (d.ids || []).join(','));
+        return ({ ok: true });
+      }
+      var m = String(d.dataUrl || '').match(/^data:(image\/[a-z]+);base64,(.+)$/);
+      if (!m) return ({ ok: false, error: 'IMG' });
+      var month = String((d.ids || [''])[0]).split('|')[0];
+      var file = receiptFolder_(month).createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], (d.name || 'receipt') + '_' + Date.now() + '.jpg'));
+      var at = new Date().toISOString(), n2 = 0;
+      (d.ids || []).forEach(function (id) { if (updateWhere_(SH.LINES, 'id', id, { receiptId: file.getId(), receiptAt: at, receiptBy: me.username })) n2++; });
+      log_(me.username, 'uploadReceipt', n2 + ' dòng ' + file.getId());
+      return ({ ok: true, fileId: file.getId(), at: at, updated: n2 });
+    }
     if (a === 'saveAttendance') { // admin + chấm công: thay toàn bộ điểm danh 1 tháng + loại
       if (me.role !== 'admin' && me.role !== 'chamcong' && !(me.role === 'chamcong_t7' && d.type === 'WEEKEND')) return ({ ok: false, error: 'ROLE' });
       var shA = d.type === 'WEEKEND' ? SH.ATT_WE : SH.ATT;
@@ -163,7 +184,13 @@ function handle_(req) {
       var paid = {};
       all.forEach(function (l) { if (l.month === d.month && l.type === d.type && l.status === 'PAID') paid[l.id] = l; });
       var keep = all.filter(function (l) { return !(l.month === d.month && l.type === d.type); });
-      var incoming = (d.lines || []).map(function (l) { return paid[l.id] || l; });
+      var rc = {};
+      all.forEach(function (l) { if (l.month === d.month && l.type === d.type && l.receiptId) rc[l.id] = l; });
+      var incoming = (d.lines || []).map(function (l) {
+        var x = paid[l.id] || l;
+        if (!x.receiptId && rc[x.id]) { x.receiptId = rc[x.id].receiptId; x.receiptAt = rc[x.id].receiptAt; x.receiptBy = rc[x.id].receiptBy; }
+        return x;
+      });
       Object.keys(paid).forEach(function (id) { if (!incoming.some(function (l) { return l.id === id; })) incoming.push(paid[id]); });
       writeAll_(SH.LINES, keep.concat(incoming));
       log_(me.username, 'saveLines', d.month + ' ' + d.type + ' ' + incoming.length);
@@ -188,6 +215,13 @@ function handle_(req) {
 }
 
 /* ---------- helpers ---------- */
+function receiptFolder_(month) {
+  var rootName = 'Luong Dumez - Giay ky nhan';
+  var it = DriveApp.getFoldersByName(rootName);
+  var root = it.hasNext() ? it.next() : DriveApp.createFolder(rootName);
+  var it2 = root.getFoldersByName(month || 'khac');
+  return it2.hasNext() ? it2.next() : root.createFolder(month || 'khac');
+}
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function sheet_(n) { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n); }
 function auth_(user, pass) {
