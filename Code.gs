@@ -18,17 +18,19 @@ var SH = {
   SETTINGS: 'CaiDat',
   LOG: 'NhatKy',
   ATT: 'DiemDanh',
-  ATT_WE: 'LamT7CN'
+  ATT_WE: 'LamT7CN',
+  ATT_OUT: 'ThueNgoai'
 };
 var COLS = {
   NhanVien: ['id', 'name', 'aliases', 'group', 'status', 'phone', 'empId', 'rate', 'weekendRate', 'payMethod', 'bank', 'account', 'accountName', 'active', 'note', 'updatedAt'],
-  BangLuong: ['id', 'month', 'type', 'workerId', 'name', 'days', 'dayList', 'rate', 'otHours', 'otRate', 'bonus', 'advance', 'deduction', 'gross', 'net',
-    'sheetAmount', 'status', 'payMethod', 'bank', 'account', 'accountName', 'txRef', 'paidDate', 'paidBy', 'approvedBy', 'approvedAt', 'receiptId', 'receiptAt', 'receiptBy', 'note', 'updatedAt', 'updatedBy'],
+  BangLuong: ['id', 'month', 'type', 'workerId', 'name', 'days', 'dayList', 'rate', 'otHours', 'otRate', 'bonus', 'advance', 'deduction', 'gross', 'net', 'netManual',
+    'sheetAmount', 'status', 'payMethod', 'bank', 'account', 'accountName', 'txRef', 'paidDate', 'paidBy', 'approvedBy', 'approvedAt', 'receiptId', 'receiptAt', 'receiptBy', 'receiptCheck', 'note', 'updatedAt', 'updatedBy'],
   Users: ['username', 'passHash', 'role', 'fullName', 'active'],
   CaiDat: ['key', 'value'],
   NhatKy: ['time', 'user', 'action', 'detail'],
   DiemDanh: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy'],
-  LamT7CN: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy']
+  LamT7CN: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy'],
+  ThueNgoai: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy']
 };
 
 var TEXT_COLS = ['id', 'month', 'phone', 'account', 'empId', 'dayList', 'txRef', 'paidDate', 'passHash', 'workerId', 'username', 'key', 'value', 'approvedAt', 'updatedAt', 'marks', 'otMarks', 'receiptId', 'receiptAt'];
@@ -56,7 +58,7 @@ function setup() {
 /* tạo sheet còn thiếu + đổi tài khoản ketoan cũ -> account/account123 */
 function ensure_() {
   var cache = CacheService.getScriptCache();
-  if (cache.get('ensure_v4')) return;
+  if (cache.get('ensure_v5')) return;
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss.getSheetByName(SH.USERS)) { setup(); return; }
   Object.keys(COLS).forEach(function (n) {
@@ -76,7 +78,7 @@ function ensure_() {
     if (!findRow_(SH.USERS, 'username', 'pedro')) append_(SH.USERS, { username: 'pedro', passHash: sha256_('pedro123'), role: 'chamcong_t7', fullName: 'Pedro', active: true });
     props.setProperty('mig_pedro', '1');
   }
-  cache.put('ensure_v4', '1', 21600);
+  cache.put('ensure_v5', '1', 21600);
 }
 
 function sha256_(s) {
@@ -122,13 +124,13 @@ function handle_(req) {
     if (a === 'login') return ({ ok: true, role: me.role, fullName: me.fullName });
     if (a === 'load' && (me.role === 'chamcong' || me.role === 'chamcong_t7')) { // chỉ thấy tên nhân công + điểm danh
       var ws = read_(SH.WORKERS).map(function (w) { return { id: w.id, name: w.name, group: w.group, status: w.status, active: w.active, rate: '', weekendRate: '' }; });
-      var at = me.role === 'chamcong_t7' ? read_(SH.ATT_WE) : read_(SH.ATT).concat(read_(SH.ATT_WE));
+      var at = me.role === 'chamcong_t7' ? read_(SH.ATT_WE) : read_(SH.ATT).concat(read_(SH.ATT_WE), read_(SH.ATT_OUT));
       var mo1 = monthsOf_([], at);
       if (d.since) at = at.filter(function (r) { return String(r.month) >= String(d.since); });
       return ({ ok: true, role: me.role, workers: ws, lines: [], attendance: at, months: mo1, since: d.since || '', settings: {} });
     }
     if (a === 'load') {
-      var L0 = read_(SH.LINES), A0 = read_(SH.ATT).concat(read_(SH.ATT_WE));
+      var L0 = read_(SH.LINES), A0 = read_(SH.ATT).concat(read_(SH.ATT_WE), read_(SH.ATT_OUT));
       var mo = monthsOf_(L0, A0);
       if (d.since) { // chỉ gửi các tháng từ mốc này trở đi (mặc định 12 tháng gần nhất) cho nhẹ
         var ss0 = String(d.since);
@@ -164,7 +166,7 @@ function handle_(req) {
       }
       if (a === 'removeReceipt') {
         if (me.role !== 'admin') return ({ ok: false, error: 'ROLE' });
-        var pr = {}; (d.ids || []).forEach(function (id) { pr[id] = { receiptId: '', receiptAt: '', receiptBy: '' }; });
+        var pr = {}; (d.ids || []).forEach(function (id) { pr[id] = { receiptId: '', receiptAt: '', receiptBy: '', receiptCheck: '' }; });
         patchMany_(SH.LINES, 'id', pr);
         log_(me.username, 'removeReceipt', (d.ids || []).join(','));
         return ({ ok: true });
@@ -174,14 +176,15 @@ function handle_(req) {
       var month = String((d.ids || [''])[0]).split('|')[0];
       var file = receiptFolder_(month).createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], (d.name || 'receipt') + '_' + Date.now() + '.jpg'));
       var at = new Date().toISOString(), pu = {};
-      (d.ids || []).forEach(function (id) { pu[id] = { receiptId: file.getId(), receiptAt: at, receiptBy: me.username }; });
+      var fid = file.getId(), ck = d.checks || {};
+      (d.ids || []).forEach(function (id) { pu[id] = { receiptId: fid, receiptAt: at, receiptBy: me.username, receiptCheck: ck[id] || '' }; });
       var n2 = patchMany_(SH.LINES, 'id', pu);
       log_(me.username, 'uploadReceipt', n2 + ' dòng ' + file.getId());
       return ({ ok: true, fileId: file.getId(), at: at, updated: n2 });
     }
     if (a === 'saveAttendance') { // admin + chấm công: thay toàn bộ điểm danh 1 tháng + loại
       if (me.role !== 'admin' && me.role !== 'chamcong' && !(me.role === 'chamcong_t7' && d.type === 'WEEKEND')) return ({ ok: false, error: 'ROLE' });
-      var shA = d.type === 'WEEKEND' ? SH.ATT_WE : SH.ATT;
+      var shA = d.type === 'WEEKEND' ? SH.ATT_WE : d.type === 'OUTSRC' ? SH.ATT_OUT : SH.ATT;
       var allA = read_(shA).filter(function (r) { return !(r.month === d.month && r.type === d.type); });
       writeAll_(shA, allA.concat(d.rows || []));
       log_(me.username, 'saveAttendance', d.month + ' ' + d.type + ' ' + (d.rows || []).length);
@@ -198,7 +201,7 @@ function handle_(req) {
       all.forEach(function (l) { if (l.month === d.month && l.type === d.type && l.receiptId) rc[l.id] = l; });
       var incoming = (d.lines || []).map(function (l) {
         var x = paid[l.id] || l;
-        if (!x.receiptId && rc[x.id]) { x.receiptId = rc[x.id].receiptId; x.receiptAt = rc[x.id].receiptAt; x.receiptBy = rc[x.id].receiptBy; }
+        if (!x.receiptId && rc[x.id]) { x.receiptId = rc[x.id].receiptId; x.receiptAt = rc[x.id].receiptAt; x.receiptBy = rc[x.id].receiptBy; x.receiptCheck = rc[x.id].receiptCheck; }
         return x;
       });
       Object.keys(paid).forEach(function (id) { if (!incoming.some(function (l) { return l.id === id; })) incoming.push(paid[id]); });
