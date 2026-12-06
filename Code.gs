@@ -22,7 +22,7 @@ var SH = {
   ATT_OUT: 'ThueNgoai'
 };
 var COLS = {
-  NhanVien: ['id', 'name', 'aliases', 'group', 'status', 'phone', 'empId', 'rate', 'weekendRate', 'payMethod', 'bank', 'account', 'accountName', 'active', 'note', 'updatedAt'],
+  NhanVien: ['id', 'name', 'aliases', 'group', 'status', 'phone', 'empId', 'rate', 'weekendRate', 'crew', 'hireDate', 'payMethod', 'bank', 'account', 'accountName', 'active', 'note', 'updatedAt'],
   BangLuong: ['id', 'month', 'type', 'workerId', 'name', 'days', 'dayList', 'rate', 'otHours', 'otRate', 'bonus', 'advance', 'deduction', 'gross', 'net', 'netManual',
     'sheetAmount', 'status', 'payMethod', 'bank', 'account', 'accountName', 'txRef', 'paidDate', 'paidBy', 'approvedBy', 'approvedAt', 'receiptId', 'receiptAt', 'receiptBy', 'receiptCheck', 'note', 'updatedAt', 'updatedBy'],
   Users: ['username', 'passHash', 'role', 'fullName', 'active'],
@@ -33,7 +33,7 @@ var COLS = {
   ThueNgoai: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy']
 };
 
-var TEXT_COLS = ['id', 'month', 'phone', 'account', 'empId', 'dayList', 'txRef', 'paidDate', 'passHash', 'workerId', 'username', 'key', 'value', 'approvedAt', 'updatedAt', 'marks', 'otMarks', 'receiptId', 'receiptAt'];
+var TEXT_COLS = ['hireDate', 'id', 'month', 'phone', 'account', 'empId', 'dayList', 'txRef', 'paidDate', 'passHash', 'workerId', 'username', 'key', 'value', 'approvedAt', 'updatedAt', 'marks', 'otMarks', 'receiptId', 'receiptAt'];
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -183,14 +183,16 @@ function handle_(req) {
       return ({ ok: true, fileId: file.getId(), at: at, updated: n2 });
     }
     if (a === 'saveAttendance') { // admin + chấm công: thay toàn bộ điểm danh 1 tháng + loại
-      if (me.role !== 'admin' && me.role !== 'chamcong' && !(me.role === 'chamcong_t7' && d.type === 'WEEKEND')) return ({ ok: false, error: 'ROLE' });
+      if (!isEditor_(me) && me.role !== 'chamcong' && !(me.role === 'chamcong_t7' && d.type === 'WEEKEND')) return ({ ok: false, error: 'ROLE' });
       var shA = d.type === 'WEEKEND' ? SH.ATT_WE : d.type === 'OUTSRC' ? SH.ATT_OUT : SH.ATT;
       var allA = read_(shA).filter(function (r) { return !(r.month === d.month && r.type === d.type); });
       writeAll_(shA, allA.concat(d.rows || []));
       log_(me.username, 'saveAttendance', d.month + ' ' + d.type + ' ' + (d.rows || []).length);
       return ({ ok: true });
     }
-    if (me.role !== 'admin') return ({ ok: false, error: 'ROLE' });
+    // kế toán (account) làm toàn bộ quy trình, trừ duyệt — admin là người duyệt
+    if (a === 'saveWorkers' || a === 'saveLines') { if (!isEditor_(me)) return ({ ok: false, error: 'ROLE' }); }
+    else if (me.role !== 'admin') return ({ ok: false, error: 'ROLE' });
     if (a === 'saveWorkers') { writeAll_(SH.WORKERS, d.workers || []); log_(me.username, 'saveWorkers', (d.workers || []).length); return ({ ok: true }); }
     if (a === 'saveLines') { // thay toàn bộ dòng của 1 tháng + loại, giữ nguyên dòng đã trả
       var all = read_(SH.LINES);
@@ -199,12 +201,20 @@ function handle_(req) {
       var keep = all.filter(function (l) { return !(l.month === d.month && l.type === d.type); });
       var rc = {};
       all.forEach(function (l) { if (l.month === d.month && l.type === d.type && l.receiptId) rc[l.id] = l; });
+      var srv = {}; all.forEach(function (l) { if (l.month === d.month && l.type === d.type) srv[l.id] = l; });
+      var isAcc = me.role !== 'admin';
       var incoming = (d.lines || []).map(function (l) {
         var x = paid[l.id] || l;
+        if (isAcc) { // kế toán không được duyệt / huỷ duyệt / sửa dòng đã duyệt
+          var sv = srv[x.id];
+          if (sv && sv.status !== 'DRAFT') x = sv;
+          else if (x.status !== 'DRAFT') { x.status = 'DRAFT'; x.approvedBy = ''; x.approvedAt = ''; }
+        }
         if (!x.receiptId && rc[x.id]) { x.receiptId = rc[x.id].receiptId; x.receiptAt = rc[x.id].receiptAt; x.receiptBy = rc[x.id].receiptBy; x.receiptCheck = rc[x.id].receiptCheck; }
         return x;
       });
       Object.keys(paid).forEach(function (id) { if (!incoming.some(function (l) { return l.id === id; })) incoming.push(paid[id]); });
+      if (isAcc) Object.keys(srv).forEach(function (id) { if (srv[id].status === 'APPROVED' && !incoming.some(function (l) { return l.id === id; })) incoming.push(srv[id]); }); // không xoá được dòng đã duyệt
       writeAll_(SH.LINES, keep.concat(incoming));
       log_(me.username, 'saveLines', d.month + ' ' + d.type + ' ' + incoming.length);
       return ({ ok: true });
@@ -237,6 +247,7 @@ function receiptFolder_(month) {
 }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function sheet_(n) { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n); }
+function isEditor_(me) { return me.role === 'admin' || me.role === 'account' || me.role === 'ketoan'; }
 function auth_(user, pass) {
   var us = read_(SH.USERS);
   for (var i = 0; i < us.length; i++) {
