@@ -142,6 +142,8 @@ nav button .lb-s{display:none}
 .ed input{width:76px;padding:3px 5px;text-align:right;border:1px solid var(--pri);border-radius:5px}
 .ed.txt input{width:150px;text-align:left}
 #bCards{display:none}
+.pergrid{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:12px;margin:8px 0}.pergrid b{display:block;margin-bottom:6px;font-size:13px}.perr{display:block;padding:5px 0;font-size:13.5px;cursor:pointer}
+@media(max-width:760px){.pergrid{grid-template-columns:1fr}}
 .cashbox{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#fff7ed,#fffbeb);border:1px solid #fed7aa;border-radius:12px;padding:12px 14px;margin:0 0 14px}
 .cashbox .cb-ic{font-size:26px}
 .cashbox .cb-t{flex:1;min-width:0}.cashbox .cb-t b{display:block;color:#9a3412}.cashbox .cb-t span{font-size:13px;color:#7c4a1e}
@@ -208,13 +210,16 @@ nav button .lb-s{display:none}
   #printArea th{position:static;background:#e9eef1!important;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #printArea .cashsheet th,#printArea .cashsheet td{border:1px solid #c8c8c8}
   #printArea .cashsheet td.amt{text-align:right;font:700 18px Consolas,'Courier New',monospace;letter-spacing:1px;padding:6px 16px}
-  @page{size:A4 landscape;margin:12mm}
+  @page{size:A4 landscape;margin:0}
+  #printArea{padding:11mm 12mm!important}
+  #printArea .cashsheet td{height:26px}
 }
 .ph{display:flex;justify-content:space-between;margin-bottom:10px}
 .ph .c{text-align:center;font-weight:700}
-.sig{display:flex;justify-content:space-around;margin-top:26px;text-align:center;font-weight:700}
+.cs-head{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.sig{display:flex;justify-content:space-around;margin-top:22px;text-align:center;font-weight:700}
 .sig div{min-width:150px}
-.sig small{display:block;font-weight:400;margin-top:60px;color:#555}
+.sig small{display:block;font-weight:400;margin-top:50px;color:#555}
 </style>
 </head>
 <body>
@@ -294,6 +299,7 @@ nav button .lb-s{display:none}
     <div class="bar">
       <b data-i="month"></b><select id="pMonth"></select>
       <select id="pType"></select>
+      <select id="pPeriod"></select>
       <input type="text" id="pSearch" data-ph="search" style="width:170px">
       <span class="sp"></span>
       <button class="btn acc adm" id="pImport" data-i="importTs"></button>
@@ -317,6 +323,7 @@ nav button .lb-s{display:none}
     <div class="bar">
       <b data-i="month"></b><select id="bMonth"></select>
       <select id="bType"></select>
+      <select id="bPeriod"></select>
       <select id="bStatus"></select>
       <select id="bMethod"></select>
       <span class="sp"></span>
@@ -378,6 +385,10 @@ nav button .lb-s{display:none}
           <label data-i="otRate"></label><input type="number" id="sOt">
           <label data-i="company"></label><input type="text" id="sCompany">
           <label data-i="signers"></label><input type="text" id="sSigners">
+          <label data-i="payCycleLbl"></label><select id="sCycle"></select>
+          <label data-i="hirerNameLbl"></label><input type="text" id="sHirer">
+          <label data-i="hirerPhoneLbl"></label><input type="text" id="sHirerPh">
+          <label data-i="jobTypeLbl"></label><input type="text" id="sJob">
           <label data-i="cashOnlyLbl"></label><input type="checkbox" id="sCashOnly" style="justify-self:start;width:18px;height:18px">
         </div>
         <div class="mfoot" style="justify-content:flex-start"><button class="btn pri" id="sRuleSave" data-i="save"></button></div>
@@ -559,12 +570,12 @@ matchTo:'Ghép với nhân công',newWorker:'+ Tạo mới',doImport:'Nhập và
 mismatch:'Tiền trên file chấm công khác Công × Đơn giá: ',skipZero:'Bỏ người 0 công',overwriteQ:'Tháng này đã có bảng lương. Thay các dòng nháp/chờ chuyển bằng dữ liệu mới? (dòng đã chuyển giữ nguyên)',
 approveQ:'Duyệt {n} dòng, tổng {amt} và gửi kế toán?',approved:'Đã duyệt, kế toán có thể chuyển tiền',
 paidQ:'Xác nhận đã chuyển {n} người, tổng {amt}?',paidTitle:'Xác nhận đã chuyển tiền',refHint:'Mã giao dịch (có thể để trống, nhập riêng từng người trong bảng)',
-approve1:'Duyệt',onlyAdminUnlock:'Dòng đã được admin duyệt — chỉ admin mới huỷ duyệt để sửa được.',waitAdmin:'{n} dòng đang chờ admin duyệt. Admin vào Bảng lương bấm "Duyệt" rồi mới trả tiền được.',needApprove:'{n} dòng chờ anh duyệt ({amt}) — vào Bảng lương bấm "Duyệt & gửi kế toán".',attHintOut:'Thuê ngoài: gõ số người đi làm mỗi ngày (Enter để lưu ô). Lương = tổng người-ngày × đơn giá 1 người/ngày.',crewLbl:'Số người (thuê theo nhóm)',hireDateLbl:'Ngày bắt đầu thuê',ratePerPerson:'Đơn giá 1 người / ngày',crewToday:'Số người hôm nay',allApproved:'Tất cả dòng đã được duyệt — không còn dòng nháp',noneApproved:'Không có dòng nào đang chờ trả để huỷ duyệt',reqTitleO:'ĐỀ NGHỊ THANH TOÁN TIỀN CÔNG NHÂN CÔNG THUÊ NGOÀI — THÁNG {m}',OUTSRC:'Thuê ngoài',scopeDumez:'Nhân công Dumez (ngày thường + T7–CN)',netManualHint:'Thực nhận đã sửa tay (tự tính: {a}). Sửa công/đơn giá sẽ tính lại.',tWorkersC:'Nhân công',wkGroupOut:'Thuê ngoài',APPROVEDc:'Chờ trả',PAIDc:'Đã trả',tBankC:'Trả lương (tiền mặt)',sBankC:'Trả tiền',stPaidC:'Đã trả',remainAmtC:'Còn phải trả',paidAmtC:'Đã trả',rcptMissingC:'Đã trả · thiếu giấy ký',unpaidWarnC:'{n} người đã duyệt nhưng chưa trả tiền',paidQC:'Xác nhận đã trả {n} người, tổng {amt}?',paidTitleC:'Xác nhận đã trả',markUnpaidC:'Huỷ đã trả',cashPaySelC:'💵 Trả tiền mặt + chụp giấy ký',cashOnlyLbl:'Chỉ trả tiền mặt (ẩn chuyển khoản)',ocrTitle:'🔎 Đối chiếu số tiền trên giấy ký',ocrReading:'Đang đọc số tiền trên ảnh… (lần đầu mất ~20 giây)',ocrOk:'Khớp: đọc thấy đủ {f}/{n} số tiền',ocrOkTotal:' và tổng {tot}',ocrMiss:'Chưa khớp: chỉ đọc thấy {f}/{n} số tiền',ocrNoTotal:'Không thấy dòng tổng {tot}',ocrExtra:'Số khác đọc được trên giấy: {x}',ocrFail:'Không chạy được nhận diện (mất mạng?). Anh vẫn có thể lưu ảnh và tự kiểm tra.',ocrNote:'Nhận diện tự động chỉ để tham khảo — chữ viết tay hoặc ảnh mờ có thể đọc sai. Nên chụp thẳng, đủ sáng, rõ cột số tiền.',ocrRetake:'📷 Chụp lại',ocrSave:'Lưu ảnh',ocrSaveAnyway:'Vẫn lưu',onPaper:'Trên giấy',paidAmtCol:'Đã trả',chkOk:'🔎 Khớp',chkMiss:'⚠ Lệch',chkWarn:'{n} giấy ký nhận có số tiền KHÔNG khớp với số đã trả',cashDesk:'Thanh toán tiền mặt',cashDeskSub:'{n} người nhận tiền mặt / chưa có TK · cần chuẩn bị {amt}',cashOpen:'Mở bảng chi tiền mặt',cashHint:'Chọn người trả tiền mặt → In bảng ký nhận → phát tiền cho từng người ký → bấm "Đã trả + chụp bảng ký" (1 ảnh cho cả nhóm).',cashTotal:'Tổng tiền mặt cần chi:',cashPrint:'In bảng ký nhận tiền mặt',cashPaidPhoto:'Đã trả + chụp bảng ký',cashSheetTitle:'BẢNG KÝ NHẬN TIỀN CÔNG BẰNG TIỀN MẶT — THÁNG {m}',cashSheetSub:'Nhân công Dumez · người nhận ký tên xác nhận đã nhận đủ tiền',cashPayer:'Người chi tiền',cashMaker:'Người lập',cashAcct:'Kế toán',cashPay:'💵 Tiền mặt',cashPaySel:'💵 Trả tiền mặt + chụp giấy',cashQ:'Trả TIỀN MẶT cho {n} người, tổng {amt}? Bước tiếp theo: chụp giấy ký nhận (1 ảnh chung).',cashDone:'Đã trả tiền mặt + lưu giấy ký nhận',unlockQ:'Dòng này đã duyệt gửi kế toán. Huỷ duyệt để sửa?',lockedPaid:'Dòng đã chuyển tiền — không sửa được. Kế toán cần bấm "Huỷ đã chuyển" trước.',rcpt:'Giấy ký nhận',rcptTake:'📷 Chụp',rcptGroup:'📷 Giấy ký nhận chung',rcptView:'🖼 Xem',rcptDone:'Hoàn tất',rcptMissing:'Đã chuyển · thiếu giấy ký',rcptWarn:'{n} người đã chuyển tiền nhưng CHƯA có giấy ký nhận',rcptGroupQ:'Gắn 1 ảnh giấy ký nhận chung cho {n} người đã chọn?',rcptUploaded:'Đã lưu giấy ký nhận',rcptDel:'Xoá ảnh này?',rcptRule:'Chỉ tính ĐỦ khi đã chuyển tiền VÀ có ảnh giấy ký nhận.',completeAmt:'Hoàn tất (đủ giấy)',rcptUploading:'Đang tải ảnh…',selectFirst:'Chọn ít nhất 1 dòng',missingAccWarn:'{n} người chưa có số TK/ví nhận tiền',unpaidWarn:'{n} người đã duyệt nhưng chưa chuyển',draftWarn:'{n} dòng chưa duyệt',mismatchWarn:'{n} dòng lệch tiền so với file chấm công',allGood:'Không có gì cần xử lý 👍',
+approve1:'Duyệt',monthWord:'THÁNG',hirerLbl:'Người thuê',hirerNameLbl:'Người thuê (in trên bảng ký)',hirerPhoneLbl:'SĐT người thuê',jobTypeLbl:'Loại công việc (in trên bảng ký)',payCycleLbl:'Chu kỳ trả lương mặc định',perM:'Cả tháng',perH:'Nửa tháng (2 tuần)',perH1:'Nửa đầu tháng',perH2:'Nửa cuối tháng',perW:'Theo tuần',perWn:'Tuần {n}',perAll:'Tất cả kỳ trả',pickPerTitle:'Tạo bảng lương cho kỳ nào?',pickPerHint:'Chỉ tính công trong khoảng ngày của kỳ đã chọn. Mỗi người không thể có 2 kỳ trùng ngày (tránh trả trùng).',perClash:'Bỏ qua (đã có bảng lương trùng ngày ở kỳ khác): {x}',perClashAll:'Tất cả đã có bảng lương ở kỳ khác trùng ngày — không tạo thêm để tránh trả trùng.',onlyAdminUnlock:'Dòng đã được admin duyệt — chỉ admin mới huỷ duyệt để sửa được.',waitAdmin:'{n} dòng đang chờ admin duyệt. Admin vào Bảng lương bấm "Duyệt" rồi mới trả tiền được.',needApprove:'{n} dòng chờ anh duyệt ({amt}) — vào Bảng lương bấm "Duyệt & gửi kế toán".',attHintOut:'Thuê ngoài: gõ số người đi làm mỗi ngày (Enter để lưu ô). Lương = tổng người-ngày × đơn giá 1 người/ngày.',crewLbl:'Số người (thuê theo nhóm)',hireDateLbl:'Ngày bắt đầu thuê',ratePerPerson:'Đơn giá 1 người / ngày',crewToday:'Số người hôm nay',allApproved:'Tất cả dòng đã được duyệt — không còn dòng nháp',noneApproved:'Không có dòng nào đang chờ trả để huỷ duyệt',reqTitleO:'ĐỀ NGHỊ THANH TOÁN TIỀN CÔNG NHÂN CÔNG THUÊ NGOÀI — {m}',OUTSRC:'Thuê ngoài',scopeDumez:'Nhân công Dumez (ngày thường + T7–CN)',netManualHint:'Thực nhận đã sửa tay (tự tính: {a}). Sửa công/đơn giá sẽ tính lại.',tWorkersC:'Nhân công',wkGroupOut:'Thuê ngoài',APPROVEDc:'Chờ trả',PAIDc:'Đã trả',tBankC:'Trả lương (tiền mặt)',sBankC:'Trả tiền',stPaidC:'Đã trả',remainAmtC:'Còn phải trả',paidAmtC:'Đã trả',rcptMissingC:'Đã trả · thiếu giấy ký',unpaidWarnC:'{n} người đã duyệt nhưng chưa trả tiền',paidQC:'Xác nhận đã trả {n} người, tổng {amt}?',paidTitleC:'Xác nhận đã trả',markUnpaidC:'Huỷ đã trả',cashPaySelC:'💵 Trả tiền mặt + chụp giấy ký',cashOnlyLbl:'Chỉ trả tiền mặt (ẩn chuyển khoản)',ocrTitle:'🔎 Đối chiếu số tiền trên giấy ký',ocrReading:'Đang đọc số tiền trên ảnh… (lần đầu mất ~20 giây)',ocrOk:'Khớp: đọc thấy đủ {f}/{n} số tiền',ocrOkTotal:' và tổng {tot}',ocrMiss:'Chưa khớp: chỉ đọc thấy {f}/{n} số tiền',ocrNoTotal:'Không thấy dòng tổng {tot}',ocrExtra:'Số khác đọc được trên giấy: {x}',ocrFail:'Không chạy được nhận diện (mất mạng?). Anh vẫn có thể lưu ảnh và tự kiểm tra.',ocrNote:'Nhận diện tự động chỉ để tham khảo — chữ viết tay hoặc ảnh mờ có thể đọc sai. Nên chụp thẳng, đủ sáng, rõ cột số tiền.',ocrRetake:'📷 Chụp lại',ocrSave:'Lưu ảnh',ocrSaveAnyway:'Vẫn lưu',onPaper:'Trên giấy',paidAmtCol:'Đã trả',chkOk:'🔎 Khớp',chkMiss:'⚠ Lệch',chkWarn:'{n} giấy ký nhận có số tiền KHÔNG khớp với số đã trả',cashDesk:'Thanh toán tiền mặt',cashDeskSub:'{n} người nhận tiền mặt / chưa có TK · cần chuẩn bị {amt}',cashOpen:'Mở bảng chi tiền mặt',cashHint:'Chọn người trả tiền mặt → In bảng ký nhận → phát tiền cho từng người ký → bấm "Đã trả + chụp bảng ký" (1 ảnh cho cả nhóm).',cashTotal:'Tổng tiền mặt cần chi:',cashPrint:'In bảng ký nhận tiền mặt',cashPaidPhoto:'Đã trả + chụp bảng ký',cashSheetTitle:'BẢNG KÝ NHẬN TIỀN CÔNG BẰNG TIỀN MẶT — {m}',cashSheetSub:'Người nhận ký tên xác nhận đã nhận đủ tiền',cashPayer:'Người chi tiền',cashMaker:'Người lập',cashAcct:'Kế toán',cashPay:'💵 Tiền mặt',cashPaySel:'💵 Trả tiền mặt + chụp giấy',cashQ:'Trả TIỀN MẶT cho {n} người, tổng {amt}? Bước tiếp theo: chụp giấy ký nhận (1 ảnh chung).',cashDone:'Đã trả tiền mặt + lưu giấy ký nhận',unlockQ:'Dòng này đã duyệt gửi kế toán. Huỷ duyệt để sửa?',lockedPaid:'Dòng đã chuyển tiền — không sửa được. Kế toán cần bấm "Huỷ đã chuyển" trước.',rcpt:'Giấy ký nhận',rcptTake:'📷 Chụp',rcptGroup:'📷 Giấy ký nhận chung',rcptView:'🖼 Xem',rcptDone:'Hoàn tất',rcptMissing:'Đã chuyển · thiếu giấy ký',rcptWarn:'{n} người đã chuyển tiền nhưng CHƯA có giấy ký nhận',rcptGroupQ:'Gắn 1 ảnh giấy ký nhận chung cho {n} người đã chọn?',rcptUploaded:'Đã lưu giấy ký nhận',rcptDel:'Xoá ảnh này?',rcptRule:'Chỉ tính ĐỦ khi đã chuyển tiền VÀ có ảnh giấy ký nhận.',completeAmt:'Hoàn tất (đủ giấy)',rcptUploading:'Đang tải ảnh…',selectFirst:'Chọn ít nhất 1 dòng',missingAccWarn:'{n} người chưa có số TK/ví nhận tiền',unpaidWarn:'{n} người đã duyệt nhưng chưa chuyển',draftWarn:'{n} dòng chưa duyệt',mismatchWarn:'{n} dòng lệch tiền so với file chấm công',allGood:'Không có gì cần xử lý 👍',
 worker:'Nhân công',edit:'Sửa',del:'Xoá',delQ:'Xoá dòng này?',
 wkGroupWorker:'Công nhân (ngày công)',wkGroupStaff:'Nhân viên (cuối tuần)',
 oldPass:'Mật khẩu cũ',newPass:'Mật khẩu mới',passChanged:'Đã đổi mật khẩu',role:'Quyền',fullName:'Tên hiển thị',username:'Tên đăng nhập',password:'Mật khẩu',
 loginFail:'Sai tài khoản hoặc mật khẩu',connOk:'Kết nối Google Sheet OK',connLocal:'Lưu trên máy',connErr:'Lỗi kết nối',
-reqTitle:'ĐỀ NGHỊ THANH TOÁN TIỀN CÔNG CHO NHÂN CÔNG LÀM VIỆC TẠI DUMEZ — THÁNG {m}',reqTitleW:'ĐỀ NGHỊ THANH TOÁN TIỀN CÔNG LÀM CUỐI TUẦN TẠI DUMEZ — THÁNG {m}',sign:'Ký nhận',totalWords:'Tổng cộng',
+reqTitle:'ĐỀ NGHỊ THANH TOÁN TIỀN CÔNG CHO NHÂN CÔNG LÀM VIỆC TẠI DUMEZ — {m}',reqTitleW:'ĐỀ NGHỊ THANH TOÁN TIỀN CÔNG LÀM CUỐI TUẦN TẠI DUMEZ — {m}',sign:'Ký nhận',totalWords:'Tổng cộng',
 defaultPassWarn:'Bạn đang dùng mật khẩu mặc định — hãy đổi ngay.',noAccount:'chưa có',copied:'Đã copy',useLatestAcc:'Cập nhật TK từ danh sách nhân công'},
 en:{sDash:'Overview',sAtt:'Attend.',sPay:'Payroll',sBank:'Transfer',sWork:'Workers',sHist:'History',sSet:'Settings',more:'More',toggleCols:'Show/hide OT, bonus, advance, deduction',stAtt:'Attendance',stPay:'Payroll',stAppr:'Approved',stPaid:'Transferred',stRcpt:'Signed',syncing:'Syncing…',quickAcc:'⚡ Quick account entry',quickTitle:'Quick entry of payment accounts / wallets',quickHint:'Type the number and press Enter to go to the next person. NatCash/MonCash: wallet = phone number.',phoneToWallet:'Phone → NatCash wallet for empty ones',saveAll:'Save all',brandDept:'Asset Management Department',changeNow:'Change now',selectAll:'Select all',editHint:'Click a number to edit · Enter = save & next row',appTitle:'Dumez Workers Payroll',appSub:'Timesheet → Payroll → Accounting transfers · Asset Mgmt Dept',login:'Sign in',loginHint:'Admin imports timesheets & approves; Accounting confirms transfers.',loginBtn:'Sign in',serverCfg:'Google Sheet connection',serverCfgHint:'Paste the Web App URL (Apps Script /exec). Empty = saved on this device only.',logout:'Sign out',changePass:'Change password',
 tDash:'Overview',tPayroll:'Payroll',tBank:'Transfers (Accounting)',tWorkers:'Workers & accounts',tHist:'History',tSet:'Settings',
@@ -586,7 +597,7 @@ matchTo:'Match to worker',newWorker:'+ Create new',doImport:'Import into payroll
 mismatch:'Amount in timesheet differs from Days × Fee: ',skipZero:'Skip people with 0 days',overwriteQ:'This month already has a payroll. Replace draft/to-transfer lines with new data? (transferred lines are kept)',
 approveQ:'Approve {n} lines, total {amt}, and send to accounting?',approved:'Approved — accounting can transfer now',
 paidQ:'Confirm {n} people transferred, total {amt}?',paidTitle:'Confirm transfers',refHint:'Transaction ref (optional, can be entered per person in the table)',
-approve1:'Approve',onlyAdminUnlock:'This line was approved by admin — only admin can unapprove it for editing.',waitAdmin:'{n} lines are waiting for admin approval. Admin must click "Approve" in Payroll before payment.',needApprove:'{n} lines waiting for your approval ({amt}) — go to Payroll and click "Approve & send to accounting".',attHintOut:'Outsourced: type how many people worked each day (Enter to save the cell). Pay = total person-days × fee per person/day.',crewLbl:'Headcount (group hire)',hireDateLbl:'Hire start date',ratePerPerson:'Fee per person / day',crewToday:'People today',allApproved:'All lines are already approved — no drafts left',noneApproved:'No approved lines to unapprove',reqTitleO:'REQUEST TO PAY OUTSOURCED WORKERS FOR THE MONTH OF {m}',OUTSRC:'Outsourced',scopeDumez:'Dumez workers (weekdays + Sat–Sun)',netManualHint:'Net pay edited by hand (calculated: {a}). Editing days/fee recalculates it.',tWorkersC:'Workers',wkGroupOut:'Outsourced',APPROVEDc:'To pay',PAIDc:'Paid',tBankC:'Pay wages (cash)',sBankC:'Pay',stPaidC:'Paid',remainAmtC:'Left to pay',paidAmtC:'Paid',rcptMissingC:'Paid · receipt missing',unpaidWarnC:'{n} approved but not paid yet',paidQC:'Confirm {n} people paid, total {amt}?',paidTitleC:'Confirm payment',markUnpaidC:'Undo paid',cashPaySelC:'💵 Pay cash + photo receipt',cashOnlyLbl:'Cash payments only (hide bank transfers)',ocrTitle:'🔎 Check amounts on the signed receipt',ocrReading:'Reading amounts from the photo… (first time ~20 s)',ocrOk:'Match: found all {f}/{n} amounts',ocrOkTotal:' and the total {tot}',ocrMiss:'Not matching: found only {f}/{n} amounts',ocrNoTotal:'Total {tot} not found',ocrExtra:'Other amounts read on the paper: {x}',ocrFail:'Recognition could not run (offline?). You can still save the photo and check it yourself.',ocrNote:'Automatic recognition is a guide only — handwriting or a blurry photo may be misread. Take the photo straight, well lit, with the amount column clear.',ocrRetake:'📷 Retake',ocrSave:'Save photo',ocrSaveAnyway:'Save anyway',onPaper:'On paper',paidAmtCol:'Paid',chkOk:'🔎 Match',chkMiss:'⚠ Mismatch',chkWarn:'{n} signed receipts show amounts that do NOT match what was paid',cashDesk:'Cash payment',cashDeskSub:'{n} people paid in cash / no account · prepare {amt}',cashOpen:'Open cash payout sheet',cashHint:'Pick who is paid in cash → Print the signing sheet → hand out the money as each person signs → click "Paid + photo of sheet" (one photo for the group).',cashTotal:'Total cash to pay out:',cashPrint:'Print cash signing sheet',cashPaidPhoto:'Paid + photo of sheet',cashSheetTitle:'CASH WAGE PAYMENT SIGNING SHEET — {m}',cashSheetSub:'Dumez workers · each recipient signs to confirm receiving the full amount',cashPayer:'Paid by',cashMaker:'Prepared by',cashAcct:'Accounting',cashPay:'💵 Cash',cashPaySel:'💵 Pay cash + photo receipt',cashQ:'Pay {n} people in CASH, total {amt}? Next: take a photo of the signed receipt (one shared photo).',cashDone:'Paid in cash + receipt saved',unlockQ:'This line is approved and sent to accounting. Unapprove it to edit?',lockedPaid:'This line is already transferred — it can\'t be edited. Accounting must click "Undo transferred" first.',rcpt:'Signed receipt',rcptTake:'📷 Photo',rcptGroup:'📷 Shared signed receipt',rcptView:'🖼 View',rcptDone:'Complete',rcptMissing:'Transferred · receipt missing',rcptWarn:'{n} people transferred but WITHOUT a signed receipt',rcptGroupQ:'Attach one shared signed-receipt photo to the {n} selected people?',rcptUploaded:'Signed receipt saved',rcptDel:'Delete this photo?',rcptRule:'A payment counts as COMPLETE only when transferred AND the signed receipt photo is attached.',completeAmt:'Complete (receipt)',rcptUploading:'Uploading photo…',selectFirst:'Select at least one line',missingAccWarn:'{n} people have no account/wallet',unpaidWarn:'{n} approved but not transferred',draftWarn:'{n} lines not approved',mismatchWarn:'{n} lines differ from the timesheet amount',allGood:'Nothing to handle 👍',
+approve1:'Approve',monthWord:'',hirerLbl:'Hired by',hirerNameLbl:'Hirer (printed on signing sheet)',hirerPhoneLbl:'Hirer phone',jobTypeLbl:'Job type (printed on signing sheet)',payCycleLbl:'Default pay cycle',perM:'Whole month',perH:'Half month (2 weeks)',perH1:'1st half',perH2:'2nd half',perW:'Weekly',perWn:'Week {n}',perAll:'All pay periods',pickPerTitle:'Build payroll for which period?',pickPerHint:'Only days inside the chosen period are counted. A person cannot have two periods covering the same days (prevents double pay).',perClash:'Skipped (already in payroll for overlapping days in another period): {x}',perClashAll:'Everyone already has payroll for overlapping days in another period — nothing created to avoid double pay.',onlyAdminUnlock:'This line was approved by admin — only admin can unapprove it for editing.',waitAdmin:'{n} lines are waiting for admin approval. Admin must click "Approve" in Payroll before payment.',needApprove:'{n} lines waiting for your approval ({amt}) — go to Payroll and click "Approve & send to accounting".',attHintOut:'Outsourced: type how many people worked each day (Enter to save the cell). Pay = total person-days × fee per person/day.',crewLbl:'Headcount (group hire)',hireDateLbl:'Hire start date',ratePerPerson:'Fee per person / day',crewToday:'People today',allApproved:'All lines are already approved — no drafts left',noneApproved:'No approved lines to unapprove',reqTitleO:'REQUEST TO PAY OUTSOURCED WORKERS FOR THE MONTH OF {m}',OUTSRC:'Outsourced',scopeDumez:'Dumez workers (weekdays + Sat–Sun)',netManualHint:'Net pay edited by hand (calculated: {a}). Editing days/fee recalculates it.',tWorkersC:'Workers',wkGroupOut:'Outsourced',APPROVEDc:'To pay',PAIDc:'Paid',tBankC:'Pay wages (cash)',sBankC:'Pay',stPaidC:'Paid',remainAmtC:'Left to pay',paidAmtC:'Paid',rcptMissingC:'Paid · receipt missing',unpaidWarnC:'{n} approved but not paid yet',paidQC:'Confirm {n} people paid, total {amt}?',paidTitleC:'Confirm payment',markUnpaidC:'Undo paid',cashPaySelC:'💵 Pay cash + photo receipt',cashOnlyLbl:'Cash payments only (hide bank transfers)',ocrTitle:'🔎 Check amounts on the signed receipt',ocrReading:'Reading amounts from the photo… (first time ~20 s)',ocrOk:'Match: found all {f}/{n} amounts',ocrOkTotal:' and the total {tot}',ocrMiss:'Not matching: found only {f}/{n} amounts',ocrNoTotal:'Total {tot} not found',ocrExtra:'Other amounts read on the paper: {x}',ocrFail:'Recognition could not run (offline?). You can still save the photo and check it yourself.',ocrNote:'Automatic recognition is a guide only — handwriting or a blurry photo may be misread. Take the photo straight, well lit, with the amount column clear.',ocrRetake:'📷 Retake',ocrSave:'Save photo',ocrSaveAnyway:'Save anyway',onPaper:'On paper',paidAmtCol:'Paid',chkOk:'🔎 Match',chkMiss:'⚠ Mismatch',chkWarn:'{n} signed receipts show amounts that do NOT match what was paid',cashDesk:'Cash payment',cashDeskSub:'{n} people paid in cash / no account · prepare {amt}',cashOpen:'Open cash payout sheet',cashHint:'Pick who is paid in cash → Print the signing sheet → hand out the money as each person signs → click "Paid + photo of sheet" (one photo for the group).',cashTotal:'Total cash to pay out:',cashPrint:'Print cash signing sheet',cashPaidPhoto:'Paid + photo of sheet',cashSheetTitle:'CASH WAGE PAYMENT SIGNING SHEET — {m}',cashSheetSub:'Each recipient signs to confirm receiving the full amount',cashPayer:'Paid by',cashMaker:'Prepared by',cashAcct:'Accounting',cashPay:'💵 Cash',cashPaySel:'💵 Pay cash + photo receipt',cashQ:'Pay {n} people in CASH, total {amt}? Next: take a photo of the signed receipt (one shared photo).',cashDone:'Paid in cash + receipt saved',unlockQ:'This line is approved and sent to accounting. Unapprove it to edit?',lockedPaid:'This line is already transferred — it can\'t be edited. Accounting must click "Undo transferred" first.',rcpt:'Signed receipt',rcptTake:'📷 Photo',rcptGroup:'📷 Shared signed receipt',rcptView:'🖼 View',rcptDone:'Complete',rcptMissing:'Transferred · receipt missing',rcptWarn:'{n} people transferred but WITHOUT a signed receipt',rcptGroupQ:'Attach one shared signed-receipt photo to the {n} selected people?',rcptUploaded:'Signed receipt saved',rcptDel:'Delete this photo?',rcptRule:'A payment counts as COMPLETE only when transferred AND the signed receipt photo is attached.',completeAmt:'Complete (receipt)',rcptUploading:'Uploading photo…',selectFirst:'Select at least one line',missingAccWarn:'{n} people have no account/wallet',unpaidWarn:'{n} approved but not transferred',draftWarn:'{n} lines not approved',mismatchWarn:'{n} lines differ from the timesheet amount',allGood:'Nothing to handle 👍',
 worker:'Worker',edit:'Edit',del:'Delete',delQ:'Delete this line?',
 wkGroupWorker:'Worker (daily)',wkGroupStaff:'Staff (weekend)',
 oldPass:'Old password',newPass:'New password',passChanged:'Password changed',role:'Role',fullName:'Display name',username:'Username',password:'Password',
@@ -613,12 +624,12 @@ matchTo:'Konekte ak travayè',newWorker:'+ Kreye nouvo',doImport:'Enpòte nan pe
 mismatch:'Montan sou fèy prezans diferan de Jou × Pri: ',skipZero:'Sote moun ki gen 0 jou',overwriteQ:'Mwa sa a gen pewòl deja. Ranplase liy bouyon/pou voye yo? (liy voye deja rete)',
 approveQ:'Apwouve {n} liy, total {amt}, epi voye bay kontablite?',approved:'Apwouve — kontablite ka voye lajan',
 paidQ:'Konfime {n} moun resevwa, total {amt}?',paidTitle:'Konfime transfè',refHint:'Ref tranzaksyon (opsyonèl, ka mete pou chak moun nan tablo a)',
-approve1:'Apwouve',onlyAdminUnlock:'Admin apwouve liy sa a — se sèlman admin ki ka anile l pou modifye.',waitAdmin:'{n} liy ap tann apwobasyon admin. Admin dwe klike "Apwouve" nan Pewòl anvan peman.',needApprove:'{n} liy ap tann ou apwouve ({amt}) — ale nan Pewòl klike "Apwouve".',attHintOut:'Sou-kontra: tape konbyen moun ki travay chak jou (Enter pou sere). Peman = total moun-jou × pri pa moun/jou.',crewLbl:'Kantite moun (gwoup)',hireDateLbl:'Dat kòmanse',ratePerPerson:'Pri pa moun / jou',crewToday:'Moun jodi a',allApproved:'Tout liy yo apwouve deja — pa gen bouyon',noneApproved:'Pa gen liy apwouve pou anile',reqTitleO:'DEMANN PEMAN TRAVAYÈ SOU-KONTRA — MWA {m}',OUTSRC:'Sou-kontra',scopeDumez:'Travayè Dumez (semèn + samdi–dimanch)',netManualHint:'Montan modifye alamen (kalkile: {a}). Modifye jou/pri ap rekalkile l.',tWorkersC:'Travayè',wkGroupOut:'Sou-kontra',APPROVEDc:'Pou peye',PAIDc:'Peye',tBankC:'Peye salè (kach)',sBankC:'Peye',stPaidC:'Peye',remainAmtC:'Rete pou peye',paidAmtC:'Peye',rcptMissingC:'Peye · manke resi',unpaidWarnC:'{n} apwouve men poko peye',paidQC:'Konfime {n} moun peye, total {amt}?',paidTitleC:'Konfime peman',markUnpaidC:'Anile peye',cashPaySelC:'💵 Peye kach + foto resi',cashOnlyLbl:'Peman kach sèlman (kache transfè)',ocrTitle:'🔎 Verifye montan sou resi a',ocrReading:'Ap li montan yo sou foto a… (premye fwa ~20 s)',ocrOk:'Matche: jwenn tout {f}/{n} montan',ocrOkTotal:' ak total {tot}',ocrMiss:'Pa matche: jwenn sèlman {f}/{n} montan',ocrNoTotal:'Pa jwenn total {tot}',ocrExtra:'Lòt montan li sou papye a: {x}',ocrFail:'Rekonesans pa ka mache (pa gen entènèt?). Ou ka toujou sere foto a epi verifye l ou menm.',ocrNote:'Rekonesans otomatik se yon gid sèlman — ekriti alamen oswa foto twoub ka mal li. Pran foto a dwat, ak bon limyè, kolòn montan an klè.',ocrRetake:'📷 Pran ankò',ocrSave:'Sere foto',ocrSaveAnyway:'Sere kanmenm',onPaper:'Sou papye',paidAmtCol:'Peye',chkOk:'🔎 Matche',chkMiss:'⚠ Diferan',chkWarn:'{n} resi siyen gen montan ki PA matche ak sa ki peye',cashDesk:'Peman kach',cashDeskSub:'{n} moun peye kach / san kont · prepare {amt}',cashOpen:'Louvri fèy peman kach',cashHint:'Chwazi moun ki peye kach → Enprime fèy siyati → bay lajan an chak moun siyen → klike "Peye + foto fèy" (yon sèl foto pou gwoup la).',cashTotal:'Total kach pou peye:',cashPrint:'Enprime fèy siyati kach',cashPaidPhoto:'Peye + foto fèy',cashSheetTitle:'FÈY SIYATI PEMAN KACH — MWA {m}',cashSheetSub:'Travayè Dumez · chak moun siyen pou konfime yo resevwa tout lajan an',cashPayer:'Moun ki peye',cashMaker:'Moun ki prepare',cashAcct:'Kontablite',cashPay:'💵 Kach',cashPaySel:'💵 Peye kach + foto resi',cashQ:'Peye {n} moun an KACH, total {amt}? Apre sa: pran foto resi siyen an (yon sèl foto).',cashDone:'Peye kach + resi sere',unlockQ:'Liy sa a apwouve deja. Anile apwobasyon pou modifye l?',lockedPaid:'Liy sa a voye deja — ou pa ka modifye l. Kontablite dwe klike "Anile voye" anvan.',rcpt:'Resi siyen',rcptTake:'📷 Foto',rcptGroup:'📷 Resi siyen komen',rcptView:'🖼 Gade',rcptDone:'Konplè',rcptMissing:'Voye · manke resi',rcptWarn:'{n} moun resevwa lajan men POKO gen resi siyen',rcptGroupQ:'Mete yon sèl foto resi komen pou {n} moun ki chwazi yo?',rcptUploaded:'Resi sere',rcptDel:'Efase foto sa a?',rcptRule:'Yon peman KONPLÈ sèlman lè lajan voye EPI foto resi siyen an la.',completeAmt:'Konplè (resi)',rcptUploading:'Ap voye foto…',selectFirst:'Chwazi omwen yon liy',missingAccWarn:'{n} moun pa gen kont/bous',unpaidWarn:'{n} apwouve men poko voye',draftWarn:'{n} liy poko apwouve',mismatchWarn:'{n} liy diferan de fèy prezans',allGood:'Pa gen anyen pou regle 👍',
+approve1:'Apwouve',monthWord:'MWA',hirerLbl:'Moun ki anplwaye',hirerNameLbl:'Moun ki anplwaye (sou fèy siyati)',hirerPhoneLbl:'Telefòn moun ki anplwaye',jobTypeLbl:'Kalite travay (sou fèy siyati)',payCycleLbl:'Sik peman default',perM:'Tout mwa',perH:'Mwatye mwa (2 semèn)',perH1:'Premye mwatye',perH2:'Dezyèm mwatye',perW:'Pa semèn',perWn:'Semèn {n}',perAll:'Tout peryòd',pickPerTitle:'Fè pewòl pou ki peryòd?',pickPerHint:'Se sèlman jou ki nan peryòd la ki konte. Yon moun pa ka gen 2 peryòd ki kouvri menm jou (pou evite peye 2 fwa).',perClash:'Sote (gen pewòl deja pou menm jou nan lòt peryòd): {x}',perClashAll:'Tout moun gen pewòl deja pou menm jou — pa kreye anyen pou evite peye 2 fwa.',onlyAdminUnlock:'Admin apwouve liy sa a — se sèlman admin ki ka anile l pou modifye.',waitAdmin:'{n} liy ap tann apwobasyon admin. Admin dwe klike "Apwouve" nan Pewòl anvan peman.',needApprove:'{n} liy ap tann ou apwouve ({amt}) — ale nan Pewòl klike "Apwouve".',attHintOut:'Sou-kontra: tape konbyen moun ki travay chak jou (Enter pou sere). Peman = total moun-jou × pri pa moun/jou.',crewLbl:'Kantite moun (gwoup)',hireDateLbl:'Dat kòmanse',ratePerPerson:'Pri pa moun / jou',crewToday:'Moun jodi a',allApproved:'Tout liy yo apwouve deja — pa gen bouyon',noneApproved:'Pa gen liy apwouve pou anile',reqTitleO:'DEMANN PEMAN TRAVAYÈ SOU-KONTRA — {m}',OUTSRC:'Sou-kontra',scopeDumez:'Travayè Dumez (semèn + samdi–dimanch)',netManualHint:'Montan modifye alamen (kalkile: {a}). Modifye jou/pri ap rekalkile l.',tWorkersC:'Travayè',wkGroupOut:'Sou-kontra',APPROVEDc:'Pou peye',PAIDc:'Peye',tBankC:'Peye salè (kach)',sBankC:'Peye',stPaidC:'Peye',remainAmtC:'Rete pou peye',paidAmtC:'Peye',rcptMissingC:'Peye · manke resi',unpaidWarnC:'{n} apwouve men poko peye',paidQC:'Konfime {n} moun peye, total {amt}?',paidTitleC:'Konfime peman',markUnpaidC:'Anile peye',cashPaySelC:'💵 Peye kach + foto resi',cashOnlyLbl:'Peman kach sèlman (kache transfè)',ocrTitle:'🔎 Verifye montan sou resi a',ocrReading:'Ap li montan yo sou foto a… (premye fwa ~20 s)',ocrOk:'Matche: jwenn tout {f}/{n} montan',ocrOkTotal:' ak total {tot}',ocrMiss:'Pa matche: jwenn sèlman {f}/{n} montan',ocrNoTotal:'Pa jwenn total {tot}',ocrExtra:'Lòt montan li sou papye a: {x}',ocrFail:'Rekonesans pa ka mache (pa gen entènèt?). Ou ka toujou sere foto a epi verifye l ou menm.',ocrNote:'Rekonesans otomatik se yon gid sèlman — ekriti alamen oswa foto twoub ka mal li. Pran foto a dwat, ak bon limyè, kolòn montan an klè.',ocrRetake:'📷 Pran ankò',ocrSave:'Sere foto',ocrSaveAnyway:'Sere kanmenm',onPaper:'Sou papye',paidAmtCol:'Peye',chkOk:'🔎 Matche',chkMiss:'⚠ Diferan',chkWarn:'{n} resi siyen gen montan ki PA matche ak sa ki peye',cashDesk:'Peman kach',cashDeskSub:'{n} moun peye kach / san kont · prepare {amt}',cashOpen:'Louvri fèy peman kach',cashHint:'Chwazi moun ki peye kach → Enprime fèy siyati → bay lajan an chak moun siyen → klike "Peye + foto fèy" (yon sèl foto pou gwoup la).',cashTotal:'Total kach pou peye:',cashPrint:'Enprime fèy siyati kach',cashPaidPhoto:'Peye + foto fèy',cashSheetTitle:'FÈY SIYATI PEMAN KACH — {m}',cashSheetSub:'Chak moun siyen pou konfime yo resevwa tout lajan an',cashPayer:'Moun ki peye',cashMaker:'Moun ki prepare',cashAcct:'Kontablite',cashPay:'💵 Kach',cashPaySel:'💵 Peye kach + foto resi',cashQ:'Peye {n} moun an KACH, total {amt}? Apre sa: pran foto resi siyen an (yon sèl foto).',cashDone:'Peye kach + resi sere',unlockQ:'Liy sa a apwouve deja. Anile apwobasyon pou modifye l?',lockedPaid:'Liy sa a voye deja — ou pa ka modifye l. Kontablite dwe klike "Anile voye" anvan.',rcpt:'Resi siyen',rcptTake:'📷 Foto',rcptGroup:'📷 Resi siyen komen',rcptView:'🖼 Gade',rcptDone:'Konplè',rcptMissing:'Voye · manke resi',rcptWarn:'{n} moun resevwa lajan men POKO gen resi siyen',rcptGroupQ:'Mete yon sèl foto resi komen pou {n} moun ki chwazi yo?',rcptUploaded:'Resi sere',rcptDel:'Efase foto sa a?',rcptRule:'Yon peman KONPLÈ sèlman lè lajan voye EPI foto resi siyen an la.',completeAmt:'Konplè (resi)',rcptUploading:'Ap voye foto…',selectFirst:'Chwazi omwen yon liy',missingAccWarn:'{n} moun pa gen kont/bous',unpaidWarn:'{n} apwouve men poko voye',draftWarn:'{n} liy poko apwouve',mismatchWarn:'{n} liy diferan de fèy prezans',allGood:'Pa gen anyen pou regle 👍',
 worker:'Travayè',edit:'Modifye',del:'Efase',delQ:'Efase liy sa a?',
 wkGroupWorker:'Travayè (pa jou)',wkGroupStaff:'Anplwaye (wikenn)',
 oldPass:'Ansyen modpas',newPass:'Nouvo modpas',passChanged:'Modpas chanje',role:'Wòl',fullName:'Non',username:'Non itilizatè',password:'Modpas',
 loginFail:'Non oswa modpas pa bon',connOk:'Google Sheet konekte',connLocal:'Sere lokal',connErr:'Erè koneksyon',
-reqTitle:'DEMANN PEMAN POU TRAVAYÈ KI TRAVAY NAN DUMEZ — MWA {m}',reqTitleW:'DEMANN PEMAN TRAVAY WIKENN NAN DUMEZ — MWA {m}',sign:'Siyati',totalWords:'Total',
+reqTitle:'DEMANN PEMAN POU TRAVAYÈ KI TRAVAY NAN DUMEZ — {m}',reqTitleW:'DEMANN PEMAN TRAVAY WIKENN NAN DUMEZ — {m}',sign:'Siyati',totalWords:'Total',
 defaultPassWarn:'Ou ap itilize modpas default la — chanje l kounye a.',noAccount:'okenn',copied:'Kopye',useLatestAcc:'Mete kont yo ajou'}
 };
 var GAS = typeof google !== 'undefined' && google.script && google.script.run;
@@ -636,7 +647,7 @@ function applyI18n() {
 
 /* ======================= STATE / STORAGE ======================= */
 var LS = 'luongDumez_v1';
-var DEF_SETTINGS = { rateDUMEZ: 830, rateWEEKEND: 1650, weekendMult: 1.5, cashOnly: true, otRate: 150, company: 'NATCOM S.A. — PHÒNG QUẢN LÝ TÀI SẢN', signers: 'ASSET DEPT, HR DEPT, ACCOUNTING, CTO' };
+var DEF_SETTINGS = { rateDUMEZ: 830, rateWEEKEND: 1650, weekendMult: 1.5, cashOnly: true, payCycle: 'M', hirerName: 'Wyselanda ST HILAIRE', hirerPhone: '509 5544-4586', jobType: 'Thuê nhân công vận chuyển hàng hoá', otRate: 150, company: 'NATCOM S.A. — PHÒNG QUẢN LÝ TÀI SẢN', signers: 'ASSET DEPT, HR DEPT, ACCOUNTING, CTO' };
 var S = { workers: [], lines: [], att: [], users: [], settings: Object.assign({}, DEF_SETTINGS), me: null, role: null, url: localStorage.getItem('ld_url') || 'https://script.google.com/macros/s/AKfycby52Ux7yjOn5fLYlFN36CgI5KRNAzPlL9QIWaLBkyO_gAEnvsr1Yqrp6i0iUpgv18wV/exec' };
 var METHODS = ['NatCash', 'MonCash', 'Bank', 'Cash'];
 var MCOL = { NatCash: '#ea580c', MonCash: '#c23b32', Bank: '#2a64b5', Cash: '#6b7b86', '': '#b9c3ca' };
@@ -653,7 +664,7 @@ function saveLocal() {
 }
 function fixTypes() {
   var N = ['days', 'rate', 'otHours', 'otRate', 'bonus', 'advance', 'deduction', 'gross', 'net', 'sheetAmount'];
-  S.lines.forEach(function (l) { N.forEach(function (k) { l[k] = +l[k] || 0; }); l.month = String(l.month); });
+  S.lines.forEach(function (l) { N.forEach(function (k) { l[k] = +l[k] || 0; }); l.month = String(l.month); l.period = l.period || 'M'; });
   S.att = (S.att || []).map(function (a) { a.month = String(a.month); if (typeof a.marks === 'string') { try { a.marks = JSON.parse(a.marks || '{}'); } catch (e) { a.marks = {}; } } if (typeof a.otMarks === 'string') { try { a.otMarks = JSON.parse(a.otMarks || '{}'); } catch (e) { a.otMarks = {}; } } a.marks = a.marks || {}; a.otMarks = a.otMarks || {}; return a; });
   S.workers.forEach(function (w) { w.rate = +w.rate || 0; w.active = !(w.active === false || w.active === 'false' || w.active === 'FALSE'); });
 }
@@ -709,6 +720,23 @@ function canAtt() { return canEdit() || S.role === 'chamcong' || S.role === 'cha
 function weOnly() { return S.role === 'chamcong_t7'; }
 function canPay() { return S.role === 'admin' || S.role === 'account' || S.role === 'ketoan'; }
 function workerById(id) { return S.workers.find(function (w) { return w.id === id; }); }
+function periodsOf(m) {
+  var n = dim(m), out = [{ k: 'M', from: 1, to: n }, { k: 'H1', from: 1, to: 15 }, { k: 'H2', from: 16, to: n }], wk = [], cur = null;
+  for (var d = 1; d <= n; d++) { if (!cur || dow(m, d) === 1) { cur = { from: d, to: d }; wk.push(cur); } else cur.to = d; }
+  wk.forEach(function (w, i) { out.push({ k: 'W' + (i + 1), from: w.from, to: w.to }); });
+  return out;
+}
+function perOf(m, k) { return periodsOf(m).find(function (p) { return p.k === (k || 'M'); }) || periodsOf(m)[0]; }
+function perName(k) { k = k || 'M'; return k === 'M' ? t('perM') : k === 'H1' ? t('perH1') : k === 'H2' ? t('perH2') : t('perWn', { n: k.slice(1) }); }
+function perLabel(m, k) { var p = perOf(m, k), mm = m.slice(5) + '/' + m.slice(0, 4); return perName(k) + (k && k !== 'M' ? ' (' + ('0' + p.from).slice(-2) + '–' + ('0' + p.to).slice(-2) + '/' + mm + ')' : ''); }
+function perOk(l, sel) { return !sel || sel === 'ALL' || (l.period || 'M') === sel; }
+function lineId(m, ty, wid, p) { return m + '|' + ty + '|' + wid + (p && p !== 'M' ? '|' + p : ''); }
+function perOverlap(m, a, b) { var x = perOf(m, a), y = perOf(m, b); return x.from <= y.to && y.from <= x.to; }
+function perOpts(m, withAll) {
+  var cnt = {}; S.lines.forEach(function (l) { if (l.month === m) cnt[l.period || 'M'] = (cnt[l.period || 'M'] || 0) + 1; });
+  var o = periodsOf(m).map(function (p) { return [p.k, perLabel(m, p.k) + (cnt[p.k] ? ' · ' + cnt[p.k] : '')]; });
+  return withAll ? [['ALL', t('perAll')]].concat(o) : o;
+}
 function hasManual(l) { return l.netManual !== '' && l.netManual != null && !isNaN(+l.netManual); }
 function autoNet(l) { return Math.round((+l.gross || 0) - (+l.advance || 0) - (+l.deduction || 0)); }
 function calc(l) {
@@ -759,7 +787,7 @@ function modal(html, cls) {
 }
 function confirmBox(msg) {
   return new Promise(function (res) {
-    var m = modal('<p style="font-size:15px">' + esc(msg) + '</p><div class="mfoot"><button class="btn" data-x="0">' + t('cancel') + '</button><button class="btn pri" data-x="1">' + t('ok') + '</button></div>', 'sm');
+    var m = modal('<p style="font-size:15px;white-space:pre-line">' + esc(msg) + '</p><div class="mfoot"><button class="btn" data-x="0">' + t('cancel') + '</button><button class="btn pri" data-x="1">' + t('ok') + '</button></div>', 'sm');
     m.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { m.remove(); res(b.dataset.x === '1'); }; });
   });
 }
@@ -837,8 +865,8 @@ function typeOpts(all) { var o = [['DUMEZ', t('DUMEZ')], ['WEEKEND', t('WEEKEND'
 function tyOk(type, sel) { return !sel || (sel === 'DUMEZ_ALL' ? type !== 'OUTSRC' : type === sel); }
 
 /* ======================= STEPPER ======================= */
-function stepper(m, ty) {
-  var L = S.lines.filter(function (l) { return l.month === m && tyOk(l.type, ty); });
+function stepper(m, ty, per) {
+  var L = S.lines.filter(function (l) { return l.month === m && tyOk(l.type, ty) && perOk(l, per); });
   var A = (S.att || []).filter(function (a) { return a.month === m && tyOk(a.type, ty) && attTotal(a) > 0; });
   var aw = {}; A.forEach(function (a) { aw[a.workerId] = 1; });
   var n = L.length, nA = Object.keys(aw).length;
@@ -900,10 +928,10 @@ function renderDash() {
 /* ======================= PAYROLL ======================= */
 var PSEL = {};
 function renderPay() {
-  fillMonthSel($('pMonth')); fillSel($('pType'), typeOpts(true));
-  var m = $('pMonth').value, ty = $('pType').value, q = TS.nameKey($('pSearch').value);
-  $('pStep').innerHTML = stepper(m, ty); bindSteps($('pStep'));
-  var L = S.lines.filter(function (l) { return l.month === m && tyOk(l.type, ty) && (!q || TS.nameKey(l.name).indexOf(q) >= 0); });
+  fillMonthSel($('pMonth')); fillSel($('pType'), typeOpts(true)); fillSel($('pPeriod'), perOpts($('pMonth').value, true));
+  var m = $('pMonth').value, ty = $('pType').value, per = $('pPeriod').value, q = TS.nameKey($('pSearch').value);
+  $('pStep').innerHTML = stepper(m, ty, per); bindSteps($('pStep'));
+  var L = S.lines.filter(function (l) { return l.month === m && tyOk(l.type, ty) && perOk(l, per) && (!q || TS.nameKey(l.name).indexOf(q) >= 0); });
   L.sort(function (a, b) { return a.type === b.type ? (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name) : a.type < b.type ? -1 : 1; });
   var adm = canEdit(), apv = isAdmin();
   var info = [];
@@ -936,7 +964,7 @@ function renderPay() {
     if (l.sheetAmount > 0 && Math.abs(l.sheetAmount - l.days * l.rate) >= 1) warn += ' <span class="warnic" title="' + esc(t('mismatch') + fm(l.sheetAmount) + ' Gds') + '">⚠</span>';
     if (l.status !== 'PAID' && !hasAcc(l)) warn += ' <span class="badic" title="' + esc(t('missingAcc')) + '">●</span>';
     h += '<tr data-row="' + esc(l.id) + '">' + (adm ? '<td><input type="checkbox" class="chk psel" data-id="' + esc(l.id) + '"' + (PSEL[l.id] ? ' checked' : '') + '></td>' : '') +
-      '<td>' + (i + 1) + '</td><td><b>' + esc(l.name) + '</b>' + warn + '<div class="small muted">' + esc((workerById(l.workerId) || {}).status || '') + '</div></td>' +
+      '<td>' + (i + 1) + '</td><td><b>' + esc(l.name) + '</b>' + warn + '<div class="small muted">' + (l.period && l.period !== 'M' ? '<span class="tag" style="background:#fff1e6;color:#9a3412">' + esc(perLabel(l.month, l.period)) + '</span> ' : '') + esc((workerById(l.workerId) || {}).status || '') + '</div></td>' +
       '<td><span class="tag tg-' + l.type + '">' + t(l.type) + '</span></td>' +
       '<td class="n">' + cell('days') + '</td><td class="n">' + cell('rate') + '</td>' +
       (C.ot ? '<td class="n">' + cell('otHours') + '</td><td class="n" data-ota="' + esc(l.id) + '">' + fm(l.otHours * l.otRate) + '</td>' : '') +
@@ -1023,7 +1051,8 @@ function selectedOrAll(L) { var sel = L.filter(function (l) { return PSEL[l.id];
 async function approve(on) {
   if (!isAdmin()) return toast(t('onlyAdminUnlock'), true);
   var m = $('pMonth').value, ty = $('pType').value;
-  var L = S.lines.filter(function (l) { return l.month === m && tyOk(l.type, ty) && l.status === (on ? 'DRAFT' : 'APPROVED'); });
+  var per = $('pPeriod').value;
+  var L = S.lines.filter(function (l) { return l.month === m && tyOk(l.type, ty) && perOk(l, per) && l.status === (on ? 'DRAFT' : 'APPROVED'); });
   if (!L.length) return toast(t(on ? 'allApproved' : 'noneApproved'));
   L = selectedOrAll(L);
   if (on && !(await confirmBox(t('approveQ', { n: L.length, amt: gds(sumBy(L, function (l) { return l.net; })) })))) return;
@@ -1278,42 +1307,66 @@ async function saveAtt(m, ty, silent) {
   if (!silent) toast(online() ? t('attSaved') : t('savedLocal'));
   return true;
 }
+function pickPeriod(m) { // hỏi kỳ trả lương: cả tháng / nửa tháng / tuần
+  return new Promise(function (res) {
+    var cyc = S.settings.payCycle || 'M', P = periodsOf(m), def = 'M';
+    if (cyc === 'H') def = AST.day > 15 ? 'H2' : 'H1';
+    if (cyc === 'W' || AST.mode === 'week') { var w = P.find(function (p) { return p.k[0] === 'W' && AST.day >= p.from && AST.day <= p.to; }); if (w) def = w.k; }
+    var grp = function (f) { return P.filter(f).map(function (p) { return '<label class="perr"><input type="radio" name="perk" value="' + p.k + '"' + (p.k === def ? ' checked' : '') + '> ' + esc(perLabel(m, p.k)) + '</label>'; }).join(''); };
+    var md = modal('<h2>' + t('pickPerTitle') + ' — ' + monthLabel(m) + '</h2><p class="small muted">' + t('pickPerHint') + '</p>' +
+      '<div class="pergrid"><div><b>' + t('perM') + '</b>' + grp(function (p) { return p.k === 'M'; }) + '</div><div><b>' + t('perH') + '</b>' + grp(function (p) { return p.k[0] === 'H'; }) + '</div><div><b>' + t('perW') + '</b>' + grp(function (p) { return p.k[0] === 'W'; }) + '</div></div>' +
+      '<div class="mfoot"><button class="btn" data-c>' + t('cancel') + '</button><button class="btn pri" data-o>' + t('toPayroll') + '</button></div>', 'sm');
+    md.querySelector('[data-c]').onclick = function () { md.remove(); res(null); };
+    md.querySelector('[data-o]').onclick = function () { var r = md.querySelector('input[name=perk]:checked'); md.remove(); res(r ? r.value : null); };
+  });
+}
 async function attToPayroll() {
   var m = $('aMonth').value, ty = $('aType').value;
   if (AST.dirty && !(await saveAtt(m, ty, true))) return;
-  var A = S.att.filter(function (a) { return a.month === m && a.type === ty && (attTotal(a) > 0 || attOt(a) > 0); });
+  var pk = await pickPeriod(m); if (!pk) return;
+  var P = perOf(m, pk);
+  function inP(k) { return +k >= P.from && +k <= P.to; }
+  function sumIn(obj) { return Object.keys(obj || {}).reduce(function (s, k) { var v = +obj[k]; return s + (inP(k) && v > 0 ? v : 0); }, 0); }
+  var A = S.att.filter(function (a) { return a.month === m && a.type === ty && (sumIn(a.marks) > 0 || sumIn(a.otMarks) > 0); });
   if (!A.length) return toast(t('noData'), true);
-  if (!(await confirmBox(t('toPayQ', { m: monthLabel(m), n: A.length, d: A.reduce(function (s, a) { return s + attTotal(a); }, 0) })))) return;
-  var order = 0;
+  var clash = [], todo = [];
   A.forEach(function (a) {
+    var other = S.lines.filter(function (l) { return l.month === m && l.type === ty && l.workerId === a.workerId && (l.period || 'M') !== pk && perOverlap(m, l.period || 'M', pk); });
+    if (other.length) clash.push(a.name + ' (' + other.map(function (l) { return perName(l.period); }).join(', ') + ')'); else todo.push(a);
+  });
+  if (!todo.length) return toast(t('perClashAll'), true);
+  var msg = t('toPayQ', { m: perLabel(m, pk), n: todo.length, d: todo.reduce(function (s, a) { return s + sumIn(a.marks); }, 0) }) + (clash.length ? '\n\n⚠ ' + t('perClash', { x: clash.join('; ') }) : '');
+  if (!(await confirmBox(msg))) return;
+  var order = 0;
+  todo.forEach(function (a) {
     var w = workerById(a.workerId) || {};
-    var id = m + '|' + ty + '|' + a.workerId;
+    var id = lineId(m, ty, a.workerId, pk);
     var l = S.lines.find(function (x) { return x.id === id; });
     if (l && l.status !== 'DRAFT') return;
-    var dl = Object.keys(a.marks).filter(function (k) { return +a.marks[k] > 0; }).sort(function (x, y) { return x - y; }).join(',');
-    if (!l) { l = { id: id, month: m, type: ty, workerId: a.workerId, name: w.name || a.name, rate: rateFor(w, ty), otRate: +S.settings.otRate, bonus: 0, advance: 0, deduction: 0, sheetAmount: 0, status: 'DRAFT', note: '', order: 1000 + order++ }; S.lines.push(l); }
-    l.days = attTotal(a); l.dayList = dl; l.otHours = attOt(a) || l.otHours || 0; l.updatedAt = new Date().toISOString(); l.updatedBy = S.me;
+    var dl = Object.keys(a.marks).filter(function (k) { return +a.marks[k] > 0 && inP(k); }).sort(function (x, y) { return x - y; }).join(',');
+    if (!l) { l = { id: id, month: m, type: ty, period: pk, workerId: a.workerId, name: w.name || a.name, rate: rateFor(w, ty), otRate: +S.settings.otRate, bonus: 0, advance: 0, deduction: 0, sheetAmount: 0, status: 'DRAFT', note: '', order: 1000 + order++ }; S.lines.push(l); }
+    l.days = sumIn(a.marks); l.dayList = dl; l.otHours = sumIn(a.otMarks) || 0; l.netManual = ''; l.updatedAt = new Date().toISOString(); l.updatedBy = S.me;
     calc(l);
   });
   await saveMonth(m, [ty]);
   toast(t('toPayDone'));
-  showTab('pay'); fillMonthSel($('pMonth'), m); $('pType').value = ty; renderPay();
+  showTab('pay'); fillMonthSel($('pMonth'), m); $('pType').value = ty; fillSel($('pPeriod'), perOpts(m, true), pk); renderPay();
 }
 
 /* ======================= BANK (ACCOUNTANT) ======================= */
 var BSEL = {};
 function bankLines() {
-  var m = $('bMonth').value, ty = $('bType').value, st = $('bStatus').value, me = $('bMethod').value;
-  return S.lines.filter(function (l) { return l.month === m && l.status !== 'DRAFT' && tyOk(l.type, ty) && (!st || l.status === st) && (!me || (payInfo(l).payMethod || '') === me); })
+  var m = $('bMonth').value, ty = $('bType').value, st = $('bStatus').value, me = $('bMethod').value, per = $('bPeriod').value;
+  return S.lines.filter(function (l) { return l.month === m && l.status !== 'DRAFT' && tyOk(l.type, ty) && perOk(l, per) && (!st || l.status === st) && (!me || (payInfo(l).payMethod || '') === me); })
     .sort(function (a, b) { return (a.status === b.status ? 0 : a.status === 'APPROVED' ? -1 : 1) || a.type.localeCompare(b.type) || (a.order || 0) - (b.order || 0); });
 }
 function renderBank() {
-  fillMonthSel($('bMonth')); fillSel($('bType'), typeOpts(true));
+  fillMonthSel($('bMonth')); fillSel($('bType'), typeOpts(true)); fillSel($('bPeriod'), perOpts($('bMonth').value, true));
   fillSel($('bStatus'), [['', t('allStatus')], ['APPROVED', t('APPROVED')], ['PAID', t('PAID')]]);
   fillSel($('bMethod'), [['', t('allMethods')]].concat(METHODS.map(function (x) { return [x, x]; })));
   var L = bankLines(), pay = canPay();
   $('bPaid').classList.toggle('hide', !pay || cashOnly()); $('bMethod').classList.toggle('hide', cashOnly()); if (cashOnly()) $('bMethod').value = '';
-  $('bStep').innerHTML = stepper($('bMonth').value, $('bType').value); bindSteps($('bStep'));
+  $('bStep').innerHTML = stepper($('bMonth').value, $('bType').value, $('bPeriod').value); bindSteps($('bStep'));
   var CL = cashCandidates();
   $('bCashBox').innerHTML = (pay && CL.length) ? '<div class="cashbox"><div class="cb-ic">💵</div><div class="cb-t"><b>' + t('cashDesk') + '</b><span>' + t('cashDeskSub', { n: CL.length, amt: gds(sumBy(CL, function (l) { return l.net; })) }) + '</span></div><button class="btn pri" id="bCashOpen">' + t('cashOpen') + '</button></div>' : '';
   var cbo = $('bCashOpen'); if (cbo) cbo.onclick = cashDesk;
@@ -1523,19 +1576,19 @@ $('bRcptGroup').onclick = async function () {
   pickReceipt(ids);
 };
 function cashCandidates() { // dòng chờ trả: hình thức Cash hoặc chưa có số TK
-  var m = $('bMonth').value, ty = $('bType').value;
-  return S.lines.filter(function (l) { if (l.month !== m || l.status !== 'APPROVED' || !tyOk(l.type, ty)) return false; if (cashOnly()) return true; var p = payInfo(l); return p.payMethod === 'Cash' || !String(p.account || '').trim(); });
+  var m = $('bMonth').value, ty = $('bType').value, per = $('bPeriod').value;
+  return S.lines.filter(function (l) { if (l.month !== m || l.status !== 'APPROVED' || !tyOk(l.type, ty) || !perOk(l, per)) return false; if (cashOnly()) return true; var p = payInfo(l); return p.payMethod === 'Cash' || !String(p.account || '').trim(); });
 }
 function cashDesk() {
-  var m = $('bMonth').value, ty = $('bType').value;
-  var A = S.lines.filter(function (l) { return l.month === m && l.status === 'APPROVED' && tyOk(l.type, ty); })
+  var m = $('bMonth').value, ty = $('bType').value, per = $('bPeriod').value;
+  var A = S.lines.filter(function (l) { return l.month === m && l.status === 'APPROVED' && tyOk(l.type, ty) && perOk(l, per); })
     .sort(function (a, b) { return a.type.localeCompare(b.type) || (a.order || 0) - (b.order || 0); });
   var def = {}; cashCandidates().forEach(function (l) { def[l.id] = 1; });
   var h = '<h2>💵 ' + t('cashDesk') + ' — ' + monthLabel(m) + '</h2><p class="small muted">' + t('cashHint') + '</p>' +
     '<div class="tw" style="max-height:52vh"><table><thead><tr><th><input type="checkbox" class="chk" id="cdAll"></th><th>' + t('name') + '</th><th>' + t('type') + '</th><th class="n">' + t('days') + '</th><th>' + t('method') + '</th><th class="n">' + t('net') + '</th></tr></thead><tbody>' +
     A.map(function (l) { var p = payInfo(l); return '<tr><td><input type="checkbox" class="chk cdr" data-id="' + esc(l.id) + '"' + (def[l.id] ? ' checked' : '') + '></td><td><b>' + esc(l.name) + '</b></td><td><span class="tag tg-' + l.type + '">' + t(l.type) + '</span></td><td class="n">' + fm(l.days) + '</td><td>' + (p.payMethod === 'Cash' ? '💵 Cash' : p.account ? esc(p.payMethod) + ' ' + esc(p.account) : '<span class="badic">' + t('noAccount') + '</span>') + '</td><td class="n"><b>' + fm(l.net) + '</b></td></tr>'; }).join('') +
     '</tbody></table></div><div class="cashsum"><span>' + t('cashTotal') + '</span><b id="cdTot">0</b><span id="cdCnt" class="muted small"></span></div>' +
-    '<div class="mfoot" style="flex-wrap:wrap"><button class="btn" data-c>' + t('close') + '</button><button class="btn" id="cdPrint">🖨 ' + t('cashPrint') + '</button><button class="btn ok" id="cdPay">💵 ' + t('cashPaidPhoto') + '</button></div>';
+    '<div class="mfoot" style="flex-wrap:wrap"><button class="btn" data-c>' + t('close') + '</button><button class="btn" id="cdPrint">🖨 ' + t('cashPrint') + '</button><button class="btn" id="cdWord">⬇ Word</button><button class="btn ok" id="cdPay">💵 ' + t('cashPaidPhoto') + '</button></div>';
   var md = modal(h);
   function sel() { return Array.from(md.querySelectorAll('.cdr')).filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.id; }); }
   function upd() { var ids = sel(); var L = S.lines.filter(function (l) { return ids.indexOf(l.id) >= 0; }); md.querySelector('#cdTot').textContent = gds(sumBy(L, function (l) { return l.net; })); md.querySelector('#cdCnt').textContent = ids.length + ' ' + t('people').toLowerCase(); }
@@ -1544,19 +1597,52 @@ function cashDesk() {
   upd();
   md.querySelector('[data-c]').onclick = function () { md.remove(); };
   md.querySelector('#cdPrint').onclick = function () { var ids = sel(); if (!ids.length) return toast(t('selectFirst'), true); printCashSheet(m, S.lines.filter(function (l) { return ids.indexOf(l.id) >= 0; })); };
+  md.querySelector('#cdWord').onclick = function () { var ids = sel(); if (!ids.length) return toast(t('selectFirst'), true); wordCashSheet(m, S.lines.filter(function (l) { return ids.indexOf(l.id) >= 0; })); };
   md.querySelector('#cdPay').onclick = function () { var ids = sel(); if (!ids.length) return toast(t('selectFirst'), true); md.remove(); payCash(ids); };
 }
-function printCashSheet(m, lines) {
+function cashSheetData(m, lines) {
   var L = lines.slice().sort(function (a, b) { return a.type.localeCompare(b.type) || (a.order || 0) - (b.order || 0); });
-  var signers = [t('cashPayer'), t('cashMaker'), t('cashAcct')];
-  var html = '<div class="ph"><div><b>' + esc(S.settings.company) + '</b></div><div class="small">Port-au-Prince, ' + new Date().toLocaleDateString('fr-FR') + '</div></div>' +
-    '<h3 style="text-align:center;margin:8px 0 4px">' + esc(t('cashSheetTitle', { m: LANG === 'en' ? monthUpper(m) : monthLabel(m).toUpperCase() })) + '</h3><p style="text-align:center;margin:0 0 12px" class="small">' + esc(t('cashSheetSub')) + '</p>' +
-    '<table class="cashsheet"><thead><tr><th style="width:36px">' + t('no') + '</th><th>' + t('name') + '</th><th>' + t('type') + '</th><th style="width:60px">' + t('days') + '</th><th style="width:150px">' + t('net') + ' (Gds)</th><th style="width:170px">' + t('sign') + '</th><th style="width:110px">' + t('note') + '</th></tr></thead><tbody>' +
-    L.map(function (l, i) { return '<tr style="height:38px"><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(l.name) + '</td><td>' + t(l.type) + '</td><td style="text-align:center">' + fm(l.days) + '</td><td class="amt">' + fm(l.net) + '</td><td></td><td></td></tr>'; }).join('') +
-    '<tr><td colspan="4"><b>' + t('totalWords') + ' (' + L.length + ')</b></td><td class="amt">' + fm(sumBy(L, function (l) { return l.net; })) + '</td><td colspan="2"></td></tr></tbody></table>' +
-    '<div class="sig">' + signers.map(function (x) { return '<div>' + esc(x) + '<small>(' + t('sign') + ')</small></div>'; }).join('') + '</div>';
+  var pers = Array.from(new Set(L.map(function (l) { return l.period || 'M'; })));
+  var mlab = LANG === 'en' ? monthUpper(m) : m.slice(5) + '/' + m.slice(0, 4);
+  var title = t('cashSheetTitle', { m: (pers.length === 1 && pers[0] !== 'M') ? perLabel(m, pers[0]).toUpperCase() : (LANG === 'en' ? mlab : t('monthWord') + ' ' + mlab) });
+  return { L: L, title: title, job: S.settings.jobType || t(L[0] ? L[0].type : 'DUMEZ'), hirer: S.settings.hirerName || '', phone: S.settings.hirerPhone || '', total: sumBy(L, function (l) { return l.net; }) };
+}
+function printCashSheet(m, lines) {
+  var D = cashSheetData(m, lines);
+  var html = '<div class="cs-head"><div><span class="small">' + t('hirerLbl') + ':</span> <b>' + esc(D.hirer) + '</b>' + (D.phone ? ' &nbsp;·&nbsp; ☎ ' + esc(D.phone) : '') + '</div><div class="small">Port-au-Prince, ' + new Date().toLocaleDateString('fr-FR') + '</div></div>' +
+    '<h3 style="text-align:center;margin:10px 0 4px">' + esc(D.title) + '</h3><p style="text-align:center;margin:0 0 10px" class="small">' + esc(t('cashSheetSub')) + '</p>' +
+    '<table class="cashsheet"><thead><tr><th style="width:34px">' + t('no') + '</th><th>' + t('name') + '</th><th>' + t('type') + '</th><th style="width:52px">' + t('days') + '</th><th style="width:140px">' + t('net') + ' (Gds)</th><th style="width:170px">' + t('sign') + '</th><th style="width:100px">' + t('note') + '</th></tr></thead><tbody>' +
+    D.L.map(function (l, i) { return '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(l.name) + '</td><td>' + esc(D.job) + '</td><td style="text-align:center">' + fm(l.days) + '</td><td class="amt">' + fm(l.net) + '</td><td></td><td></td></tr>'; }).join('') +
+    '<tr><td colspan="4"><b>' + t('totalWords') + ' (' + D.L.length + ')</b></td><td class="amt">' + fm(D.total) + '</td><td colspan="2"></td></tr></tbody></table>' +
+    '<div class="sig" style="justify-content:flex-end;padding-right:60px"><div>' + esc(t('cashPayer')) + '<small>(' + t('sign') + ')</small></div></div>';
   $('printArea').innerHTML = html;
   setTimeout(function () { window.print(); }, 50);
+}
+var DOCX_URL = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+async function wordCashSheet(m, lines) {
+  try {
+    if (!window.docx) await loadScript(DOCX_URL);
+    var X = window.docx, D = cashSheetData(m, lines);
+    var bd = { style: X.BorderStyle.SINGLE, size: 4, color: '999999' }, B = { top: bd, bottom: bd, left: bd, right: bd };
+    function P(txt, o) { o = o || {}; return new X.Paragraph({ alignment: o.al || X.AlignmentType.LEFT, spacing: { before: o.sb || 0, after: o.sa || 0 }, children: [new X.TextRun({ text: String(txt), bold: !!o.b, size: o.sz || 21, font: o.f || 'Calibri' })] }); }
+    function C(txt, o) { o = o || {}; return new X.TableCell({ borders: B, width: { size: o.w, type: X.WidthType.DXA }, verticalAlign: X.VerticalAlign.CENTER, shading: o.sh ? { fill: 'F2E6DC', type: X.ShadingType.CLEAR, color: 'auto' } : undefined, margins: { top: 60, bottom: 60, left: 90, right: 90 }, children: [P(txt, o)] }); }
+    var W = [600, 3400, 3800, 800, 2000, 2700, 1500];
+    var head = new X.TableRow({ tableHeader: true, children: [t('no'), t('name'), t('type'), t('days'), t('net') + ' (Gds)', t('sign'), t('note')].map(function (h, i) { return C(h, { w: W[i], b: true, sh: true, al: i === 4 ? X.AlignmentType.RIGHT : (i === 0 || i === 3 ? X.AlignmentType.CENTER : X.AlignmentType.LEFT) }); }) });
+    var rows = D.L.map(function (l, i) { return new X.TableRow({ height: { value: 480, rule: X.HeightRule.ATLEAST }, children: [C(i + 1, { w: W[0], al: X.AlignmentType.CENTER }), C(l.name, { w: W[1] }), C(D.job, { w: W[2] }), C(fm(l.days), { w: W[3], al: X.AlignmentType.CENTER }), C(fm(l.net), { w: W[4], al: X.AlignmentType.RIGHT, b: true, f: 'Consolas', sz: 26 }), C('', { w: W[5] }), C('', { w: W[6] })] }); });
+    rows.push(new X.TableRow({ children: [new X.TableCell({ borders: B, columnSpan: 4, width: { size: W[0] + W[1] + W[2] + W[3], type: X.WidthType.DXA }, margins: { top: 60, bottom: 60, left: 90, right: 90 }, children: [P(t('totalWords') + ' (' + D.L.length + ')', { b: true })] }), C(fm(D.total), { w: W[4], al: X.AlignmentType.RIGHT, b: true, f: 'Consolas', sz: 28 }), new X.TableCell({ borders: B, columnSpan: 2, width: { size: W[5] + W[6], type: X.WidthType.DXA }, children: [P('')] })] }));
+    var doc = new X.Document({ sections: [{ properties: { page: { size: { orientation: X.PageOrientation.LANDSCAPE }, margin: { top: 700, bottom: 700, left: 700, right: 700 } } }, children: [
+      new X.Table({ width: { size: 14800, type: X.WidthType.DXA }, borders: X.TableBorders.NONE, rows: [new X.TableRow({ children: [
+        new X.TableCell({ borders: { top: { style: X.BorderStyle.NONE }, bottom: { style: X.BorderStyle.NONE }, left: { style: X.BorderStyle.NONE }, right: { style: X.BorderStyle.NONE } }, width: { size: 10000, type: X.WidthType.DXA }, children: [new X.Paragraph({ children: [new X.TextRun({ text: t('hirerLbl') + ': ', size: 20 }), new X.TextRun({ text: D.hirer, bold: true, size: 22 }), new X.TextRun({ text: D.phone ? '   ·   ☎ ' + D.phone : '', size: 22 })] })] }),
+        new X.TableCell({ borders: { top: { style: X.BorderStyle.NONE }, bottom: { style: X.BorderStyle.NONE }, left: { style: X.BorderStyle.NONE }, right: { style: X.BorderStyle.NONE } }, width: { size: 4800, type: X.WidthType.DXA }, children: [P('Port-au-Prince, ' + new Date().toLocaleDateString('fr-FR'), { al: X.AlignmentType.RIGHT, sz: 20 })] })] })] }),
+      P(D.title, { al: X.AlignmentType.CENTER, b: true, sz: 28, sb: 240, sa: 60 }),
+      P(t('cashSheetSub'), { al: X.AlignmentType.CENTER, sz: 20, sa: 200 }),
+      new X.Table({ width: { size: 14800, type: X.WidthType.DXA }, columnWidths: W, rows: [head].concat(rows) }),
+      P(t('cashPayer'), { al: X.AlignmentType.RIGHT, b: true, sb: 360 }),
+      P('(' + t('sign') + ')', { al: X.AlignmentType.RIGHT, sz: 18, sb: 900 })
+    ] }] });
+    var blob = await X.Packer.toBlob(doc);
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Bang_ky_nhan_tien_mat_' + m + '.docx'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  } catch (e) { toast(t('errSave') + (e.message || e), true); }
 }
 async function payCash(ids) {
   var L = S.lines.filter(function (l) { return ids.indexOf(l.id) >= 0 && l.status === 'APPROVED'; });
@@ -1758,7 +1844,8 @@ function exportHist() {
 function renderSet() {
   $('sUrl').value = S.url;
   $('sRateD').value = S.settings.rateDUMEZ; $('sRateW').value = S.settings.rateWEEKEND; $('sMult').value = S.settings.weekendMult; $('sOt').value = S.settings.otRate;
-  $('sCompany').value = S.settings.company; $('sCashOnly').checked = cashOnly(); $('sSigners').value = S.settings.signers;
+  $('sCompany').value = S.settings.company; $('sCashOnly').checked = cashOnly();
+  fillSel($('sCycle'), [['M', t('perM')], ['H', t('perH')], ['W', t('perW')]], S.settings.payCycle || 'M'); $('sHirer').value = S.settings.hirerName || ''; $('sHirerPh').value = S.settings.hirerPhone || ''; $('sJob').value = S.settings.jobType || ''; $('sSigners').value = S.settings.signers;
   if (!isAdmin()) return;
   var U = online() ? S.users : (S.localUsers || []);
   $('uTable').innerHTML = '<thead><tr><th>' + t('username') + '</th><th>' + t('fullName') + '</th><th>' + t('role') + '</th><th>' + t('active') + '</th><th></th></tr></thead><tbody>' + U.map(function (u) { return '<tr><td><b>' + esc(u.username) + '</b></td><td>' + esc(u.fullName || '') + '</td><td>' + esc(u.role) + '</td><td>' + (String(u.active) === 'false' ? '✕' : '✓') + '</td><td><button class="btn sm" data-eu="' + esc(u.username) + '">' + t('edit') + '</button></td></tr>'; }).join('') + '</tbody>';
@@ -1808,7 +1895,7 @@ $('lgBtn').onclick = doLogin; $('lgPass').onkeydown = function (e) { if (e.key =
 $('btnLogout').onclick = logout; $('btnPass').onclick = changePass;
 ['dMonth'].forEach(function (id) { $(id).onchange = async function () { await ensureMonth(this.value); renderDash(); }; }); $('dScope').onchange = renderDash;
 document.querySelector('[data-act=reload]').onclick = async function () { try { await reloadAll(); setConn(online() ? 'ok' : 'local'); toast('OK'); } catch (e) { setConn('err'); toast(e.message, true); } render(); };
-['pMonth', 'pType'].forEach(function (id) { $(id).onchange = async function () { if (S.dirty && !confirm(t('unsavedAtt') + ' — OK?')) { renderPay(); return; } S.dirty = false; PSEL = {}; await ensureMonth($('pMonth').value); renderPay(); }; }); $('pSearch').oninput = renderPay;
+['pMonth', 'pType', 'pPeriod'].forEach(function (id) { $(id).onchange = async function () { if (S.dirty && !confirm(t('unsavedAtt') + ' — OK?')) { renderPay(); return; } S.dirty = false; PSEL = {}; await ensureMonth($('pMonth').value); renderPay(); }; }); $('pSearch').oninput = renderPay;
 document.querySelectorAll('#aTypeSeg button').forEach(function (b) { b.onclick = function () { if (AST.dirty && !confirm(t('unsavedAtt') + ' — OK?')) return; AST.dirty = false; S.dirty = false; $('aType').value = b.dataset.ty; renderAtt(); }; });
 ['aMonth'].forEach(function (id) { $(id).onchange = async function () { if (AST.dirty && !confirm(t('unsavedAtt') + ' — OK?')) return; AST.dirty = false; S.dirty = false; await ensureMonth(this.value); renderAtt(); }; });
 document.querySelectorAll('#aMode button').forEach(function (b) { b.onclick = function () { AST.mode = b.dataset.m; localStorage.setItem('ld_amode', AST.mode); renderAtt(); }; });
@@ -1824,8 +1911,8 @@ $('aToPay').onclick = attToPayroll;
 $('pImport').onclick = importDialog; $('pAdd').onclick = addLine;
 $('pSave').onclick = async function () { var m = $('pMonth').value; await saveMonth(m, ['DUMEZ', 'WEEKEND']); renderPay(); };
 $('pApprove').onclick = function () { approve(true); }; $('pUnapprove').onclick = function () { approve(false); };
-$('pPrint').onclick = function () { var m = $('pMonth').value, ty = $('pType').value; printRequest(m, S.lines.filter(function (l) { return l.month === m && tyOk(l.type, ty); })); };
-['bMonth', 'bType', 'bStatus', 'bMethod'].forEach(function (id) { $(id).onchange = async function () { BSEL = {}; await ensureMonth($('bMonth').value); renderBank(); }; });
+$('pPrint').onclick = function () { var m = $('pMonth').value, ty = $('pType').value, per = $('pPeriod').value; printRequest(m, S.lines.filter(function (l) { return l.month === m && tyOk(l.type, ty) && perOk(l, per); })); };
+['bMonth', 'bType', 'bPeriod', 'bStatus', 'bMethod'].forEach(function (id) { $(id).onchange = async function () { BSEL = {}; await ensureMonth($('bMonth').value); renderBank(); }; });
 $('bPaid').onclick = function () { markPaid(Object.keys(BSEL).filter(function (k) { return BSEL[k]; }), true); };
 $('bUnpaid').onclick = function () { markPaid(Object.keys(BSEL).filter(function (k) { return BSEL[k]; }), false); };
 $('bExport').onclick = exportBank;
@@ -1855,7 +1942,7 @@ $('sPush').onclick = async function () {
 };
 $('sRuleSave').onclick = async function () {
   S.settings.rateDUMEZ = +$('sRateD').value || 0; S.settings.rateWEEKEND = +$('sRateW').value || 0; S.settings.weekendMult = +$('sMult').value || 1.5; S.settings.otRate = +$('sOt').value || 0;
-  S.settings.company = $('sCompany').value; S.settings.cashOnly = $('sCashOnly').checked; S.settings.signers = $('sSigners').value;
+  S.settings.company = $('sCompany').value; S.settings.cashOnly = $('sCashOnly').checked; S.settings.payCycle = $('sCycle').value; S.settings.hirerName = $('sHirer').value.trim(); S.settings.hirerPhone = $('sHirerPh').value.trim(); S.settings.jobType = $('sJob').value.trim(); S.settings.signers = $('sSigners').value;
   saveLocal();
   if (online()) { try { await api('saveSettings', { settings: S.settings }); toast(t('saved')); } catch (e) { toast(t('errSave') + e.message, true); } } else toast(t('savedLocal'));
 };
