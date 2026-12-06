@@ -1753,7 +1753,7 @@ function ctrVals(m, it) {
   for (var i = 1; i <= 6; i++) {
     var l = L[i - 1];
     if (l) { var r = lineRange(l); v['PD' + i] = fmtPaid(l.paidDate) || '____ / ____ / ' + yr; v['PER' + i] = 'Soti ' + pad(r.from) + '/' + m.slice(5) + ' rive ' + dmy(m, r.to); v['AMT' + i] = fm(l.net); }
-    else { v['PD' + i] = '____ / ____ / ' + yr; v['PER' + i] = 'Soti ______ rive ______'; v['AMT' + i] = '_______'; }
+    else { v['PD' + i] = '@@DELROW@@'; v['PER' + i] = ''; v['AMT' + i] = ''; } // dòng thừa → xoá khỏi bảng
   }
   return v;
 }
@@ -1765,7 +1765,11 @@ async function contractsDocx(m, items) {
     var xml = await zip.file('word/document.xml').async('string');
     var bs = xml.indexOf('<w:body>') + 8, se = xml.lastIndexOf('<w:sectPr'), be = xml.lastIndexOf('</w:body>');
     var body = xml.slice(bs, se), sect = xml.slice(se, be);
-    var parts = items.map(function (it) { var v = ctrVals(m, it); return body.replace(/\{\{(\w+)\}\}/g, function (_, k) { return xesc(v[k] != null ? v[k] : ''); }); });
+    var parts = items.map(function (it) {
+      var v = ctrVals(m, it);
+      var x = body.replace(/\{\{(\w+)\}\}/g, function (_, k) { return xesc(v[k] != null ? v[k] : ''); });
+      return x.replace(/<w:tr[ >][\s\S]*?<\/w:tr>/g, function (tr) { return tr.indexOf('@@DELROW@@') >= 0 ? '' : tr; });
+    });
     xml = xml.slice(0, bs) + parts.join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>') + sect + xml.slice(be);
     zip.file('word/document.xml', xml);
     var blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
