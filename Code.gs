@@ -31,7 +31,7 @@ var COLS = {
   LamT7CN: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy']
 };
 
-var TEXT_COLS = ['id', 'month', 'phone', 'account', 'empId', 'dayList', 'txRef', 'paidDate', 'passHash', 'workerId', 'username', 'key', 'value', 'approvedAt', 'updatedAt', 'marks', 'otMarks'];
+var TEXT_COLS = ['id', 'month', 'phone', 'account', 'empId', 'dayList', 'txRef', 'paidDate', 'passHash', 'workerId', 'username', 'key', 'value', 'approvedAt', 'updatedAt', 'marks', 'otMarks', 'receiptId', 'receiptAt'];
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -55,6 +55,8 @@ function setup() {
 
 /* tạo sheet còn thiếu + đổi tài khoản ketoan cũ -> account/account123 */
 function ensure_() {
+  var cache = CacheService.getScriptCache();
+  if (cache.get('ensure_v4')) return;
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss.getSheetByName(SH.USERS)) { setup(); return; }
   Object.keys(COLS).forEach(function (n) {
@@ -74,6 +76,7 @@ function ensure_() {
     if (!findRow_(SH.USERS, 'username', 'pedro')) append_(SH.USERS, { username: 'pedro', passHash: sha256_('pedro123'), role: 'chamcong_t7', fullName: 'Pedro', active: true });
     props.setProperty('mig_pedro', '1');
   }
+  cache.put('ensure_v4', '1', 21600);
 }
 
 function sha256_(s) {
@@ -120,10 +123,19 @@ function handle_(req) {
     if (a === 'load' && (me.role === 'chamcong' || me.role === 'chamcong_t7')) { // chỉ thấy tên nhân công + điểm danh
       var ws = read_(SH.WORKERS).map(function (w) { return { id: w.id, name: w.name, group: w.group, status: w.status, active: w.active, rate: '', weekendRate: '' }; });
       var at = me.role === 'chamcong_t7' ? read_(SH.ATT_WE) : read_(SH.ATT).concat(read_(SH.ATT_WE));
-      return ({ ok: true, role: me.role, workers: ws, lines: [], attendance: at, settings: {} });
+      var mo1 = monthsOf_([], at);
+      if (d.since) at = at.filter(function (r) { return String(r.month) >= String(d.since); });
+      return ({ ok: true, role: me.role, workers: ws, lines: [], attendance: at, months: mo1, since: d.since || '', settings: {} });
     }
     if (a === 'load') {
-      var out = { ok: true, role: me.role, workers: read_(SH.WORKERS), lines: read_(SH.LINES), attendance: read_(SH.ATT).concat(read_(SH.ATT_WE)), settings: settings_() };
+      var L0 = read_(SH.LINES), A0 = read_(SH.ATT).concat(read_(SH.ATT_WE));
+      var mo = monthsOf_(L0, A0);
+      if (d.since) { // chỉ gửi các tháng từ mốc này trở đi (mặc định 12 tháng gần nhất) cho nhẹ
+        var ss0 = String(d.since);
+        L0 = L0.filter(function (r) { return String(r.month) >= ss0; });
+        A0 = A0.filter(function (r) { return String(r.month) >= ss0; });
+      }
+      var out = { ok: true, role: me.role, workers: read_(SH.WORKERS), lines: L0, attendance: A0, months: mo, since: d.since || '', settings: settings_() };
       if (me.role === 'admin') out.users = read_(SH.USERS).map(function (u) { return { username: u.username, role: u.role, fullName: u.fullName, active: u.active }; });
       return (out);
     }
@@ -134,18 +146,13 @@ function handle_(req) {
     }
     if (a === 'pay') { // kế toán + admin: đánh dấu đã chuyển / huỷ
       if (me.role !== 'admin' && me.role !== 'account' && me.role !== 'ketoan') return ({ ok: false, error: 'ROLE' });
-      var n = 0;
+      var now = new Date().toISOString(), patches = {};
       (d.items || []).forEach(function (it) {
-        var cur = findRow_(SH.LINES, 'id', it.id);
-        if (!cur) return;
-        if (cur.obj.status === 'DRAFT') return; // chưa duyệt thì không cho trả
-        updateWhere_(SH.LINES, 'id', it.id, {
-          status: it.status, txRef: it.txRef || '', paidDate: it.paidDate || '', paidBy: it.status === 'PAID' ? me.username : '',
-          updatedAt: new Date().toISOString(), updatedBy: me.username
-        });
-        if (it.payMethod === 'Cash') updateWhere_(SH.LINES, 'id', it.id, { payMethod: 'Cash', bank: '', account: '' });
-        n++;
+        var p = { status: it.status, txRef: it.txRef || '', paidDate: it.paidDate || '', paidBy: it.status === 'PAID' ? me.username : '', updatedAt: now, updatedBy: me.username };
+        if (it.payMethod === 'Cash') { p.payMethod = 'Cash'; p.bank = ''; p.account = ''; }
+        patches[it.id] = p;
       });
+      var n = patchMany_(SH.LINES, 'id', patches, function (row) { return row.status !== 'DRAFT'; }); // chưa duyệt thì không cho trả
       log_(me.username, 'pay', n + ' dòng');
       return ({ ok: true, updated: n });
     }
@@ -157,7 +164,8 @@ function handle_(req) {
       }
       if (a === 'removeReceipt') {
         if (me.role !== 'admin') return ({ ok: false, error: 'ROLE' });
-        (d.ids || []).forEach(function (id) { updateWhere_(SH.LINES, 'id', id, { receiptId: '', receiptAt: '', receiptBy: '' }); });
+        var pr = {}; (d.ids || []).forEach(function (id) { pr[id] = { receiptId: '', receiptAt: '', receiptBy: '' }; });
+        patchMany_(SH.LINES, 'id', pr);
         log_(me.username, 'removeReceipt', (d.ids || []).join(','));
         return ({ ok: true });
       }
@@ -165,8 +173,9 @@ function handle_(req) {
       if (!m) return ({ ok: false, error: 'IMG' });
       var month = String((d.ids || [''])[0]).split('|')[0];
       var file = receiptFolder_(month).createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], (d.name || 'receipt') + '_' + Date.now() + '.jpg'));
-      var at = new Date().toISOString(), n2 = 0;
-      (d.ids || []).forEach(function (id) { if (updateWhere_(SH.LINES, 'id', id, { receiptId: file.getId(), receiptAt: at, receiptBy: me.username })) n2++; });
+      var at = new Date().toISOString(), pu = {};
+      (d.ids || []).forEach(function (id) { pu[id] = { receiptId: file.getId(), receiptAt: at, receiptBy: me.username }; });
+      var n2 = patchMany_(SH.LINES, 'id', pu);
       log_(me.username, 'uploadReceipt', n2 + ' dòng ' + file.getId());
       return ({ ok: true, fileId: file.getId(), at: at, updated: n2 });
     }
@@ -261,6 +270,28 @@ function updateWhere_(n, k, val, patch) {
   var sh = sheet_(n), h = COLS[n];
   Object.keys(patch).forEach(function (p) { var c = h.indexOf(p); if (c >= 0) { var cell = sh.getRange(f.idx, c + 1); if (TEXT_COLS.indexOf(p) >= 0) cell.setNumberFormat('@'); cell.setValue(patch[p]); } });
   return true;
+}
+/* đọc 1 lần, sửa nhiều dòng trong bộ nhớ, ghi lại 1 lần — nhanh hơn nhiều so với sửa từng ô */
+function patchMany_(n, key, patches, allow) {
+  var sh = sheet_(n); if (!sh || sh.getLastRow() < 2) return 0;
+  var h = COLS[n], lastCol = Math.max(sh.getLastColumn(), h.length);
+  sh.getRange(1, 1, 1, h.length).setValues([h]);
+  var rng = sh.getRange(2, 1, sh.getLastRow() - 1, lastCol), v = rng.getValues();
+  var ki = h.indexOf(key), cnt = 0, touched = {};
+  for (var r = 0; r < v.length; r++) {
+    var id = String(v[r][ki]); var p = patches[id]; if (!p) continue;
+    if (allow) { var obj = {}; h.forEach(function (k, i) { obj[k] = v[r][i]; }); if (!allow(obj)) continue; }
+    Object.keys(p).forEach(function (k) { var c = h.indexOf(k); if (c >= 0) { v[r][c] = p[k]; touched[c] = 1; } });
+    cnt++;
+  }
+  if (!cnt) return 0;
+  Object.keys(touched).forEach(function (c) { if (TEXT_COLS.indexOf(h[c]) >= 0) sh.getRange(2, +c + 1, v.length, 1).setNumberFormat('@'); });
+  rng.setValues(v);
+  return cnt;
+}
+function monthsOf_(L, A) {
+  var s = {}; L.concat(A).forEach(function (r) { if (r.month) s[String(r.month)] = 1; });
+  return Object.keys(s).sort();
 }
 function settings_() {
   var o = {}; read_(SH.SETTINGS).forEach(function (r) { try { o[r.key] = JSON.parse(r.value); } catch (e) { o[r.key] = r.value; } }); return o;

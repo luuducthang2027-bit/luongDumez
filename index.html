@@ -98,6 +98,98 @@ th.today{background:#e2f1f7!important;color:var(--pri)}
 .drow .tg3 button{min-width:64px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
 .drow .tg3 button.on1{background:var(--ok);color:#fff;border-color:var(--ok)}.drow .tg3 button.onh{background:#f0b45c;color:#fff;border-color:#e09a30}.drow .tg3 button.on0{background:var(--bad);color:#fff;border-color:var(--bad)}
 .drow input{width:64px;text-align:right}
+/* ===== v2 polish ===== */
+#topbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:200;background:linear-gradient(90deg,transparent,#5fd0ff,#e0912f,transparent);background-size:50% 100%;opacity:0;transition:opacity .2s}
+body.busy #topbar{opacity:1;animation:tb 1s linear infinite}
+@keyframes tb{from{background-position:-50% 0}to{background-position:150% 0}}
+body.busy main .btn,body.busy .modal .btn{pointer-events:none;opacity:.6}
+.umenu{position:relative}
+.ubtn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:22px;padding:3px 10px 3px 3px;cursor:pointer}
+.ubtn .av{width:28px;height:28px;border-radius:50%;background:#fff;color:var(--pri2);display:grid;place-items:center;font-weight:800;font-size:12px}
+.ubtn .nm{font-size:13px;font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.udrop{display:none;position:absolute;right:0;top:115%;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);min-width:220px;z-index:60;padding:6px}
+.umenu.open .udrop{display:block}
+.udrop .hd{padding:8px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.udrop .hd b{display:block}.udrop .hd span{font-size:12px;color:var(--mut)}
+.udrop button{display:block;width:100%;text-align:left;border:none;background:none;padding:9px 10px;border-radius:7px;cursor:pointer;font-weight:600}
+.udrop button:hover{background:#f1f5f7}
+nav button .ic{margin-right:6px}
+nav button .lb-s{display:none}
+.banner{display:flex;align-items:center;gap:10px;background:#fff6e5;border-bottom:1px solid #f3dcb0;color:#7a4a00;padding:8px 18px;font-size:13px}
+.banner .sp{flex:1}
+.more{position:relative;display:inline-block}
+.menu{display:none;position:absolute;right:0;top:112%;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);min-width:230px;z-index:40;padding:6px}
+.more.open .menu{display:block}
+.menu .btn{display:flex;width:100%;border:none;justify-content:flex-start;background:none;color:var(--ink);padding:9px 10px;border-radius:7px}
+.menu .btn:hover{background:#f1f5f7}
+.menu .btn.bad{color:var(--bad)}
+.menu hr{border:none;border-top:1px solid var(--line);margin:4px 0}
+.steps{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.step{flex:1 1 140px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;min-width:0}
+.step:hover{border-color:var(--pri)}
+.step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:#eef1f4;color:#6b7b86;flex:none}
+.step .t1{font-size:12.5px;font-weight:700;white-space:nowrap}
+.step .t2{font-size:12px;color:var(--mut);white-space:nowrap}
+.step.done .n{background:var(--ok);color:#fff}.step.done{border-color:#bfe3cf}
+.step.part .n{background:#f0b45c;color:#fff}.step.part{border-color:#f3d7a8}
+.ed{display:inline-block;min-width:44px;padding:4px 6px;border-radius:6px;border:1px dashed transparent;cursor:text;text-align:right}
+.ed:hover,.ed:focus{border-color:#9cc3d3;background:#f4fafc;outline:none}
+.ed.txt{min-width:110px;text-align:left;color:var(--mut)}
+.ed.zero{color:#b9c3ca}
+.ed input{width:76px;padding:3px 5px;text-align:right;border:1px solid var(--pri);border-radius:5px}
+.ed.txt input{width:150px;text-align:left}
+#bCards{display:none}
+.lc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.lc-h{display:flex;align-items:flex-start;gap:10px}
+.lc-h .nm{flex:1;min-width:0}
+.lc-h .nm b{display:block;font-size:15px}
+.lc-h .amt{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lc-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.lc-acc{background:#f4f7f9;border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px;margin-top:8px}
+.lc-acc b{font-size:15px;letter-spacing:.3px}
+.lc-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin-top:10px}
+.lc-b .btn{justify-content:center;padding:10px 8px}
+.cards-top{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}
+.login{max-width:400px;margin:7vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;box-shadow:0 12px 40px rgba(15,61,86,.08)}
+.lg-brand{background:linear-gradient(120deg,var(--pri2),var(--pri));color:#fff;padding:22px 26px;display:flex;gap:14px;align-items:center}
+.lg-brand .lg{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:22px;font-weight:800}
+.lg-brand b{display:block;font-size:15px;letter-spacing:.4px}.lg-brand span{font-size:12.5px;opacity:.85}
+.lg-body{padding:22px 26px 24px}
+.lg-body h2{margin:0 0 4px;font-size:20px}
+.lg-body label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:12px 0 5px}
+.lg-body input{width:100%;margin:0;padding:10px 12px;font-size:15px}
+.lg-body .btn.pri{width:100%;justify-content:center;padding:11px;font-size:15px;margin-top:16px}
+.qa td{padding:5px 6px}.qa input,.qa select{padding:6px 8px;width:100%}
+.qa tr.missing td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+@media(max-width:760px){
+  header{padding:8px 12px;gap:8px;flex-wrap:nowrap}
+  header .logo{width:30px;height:30px;font-size:15px}
+  header h1{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .sub,.conn,.ubtn .nm{display:none}
+  .langs button{padding:2px 6px;margin-left:1px}
+  .ubtn{padding:2px}
+  nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:none;padding:0 0 env(safe-area-inset-bottom);justify-content:space-around;gap:0;box-shadow:0 -4px 16px rgba(0,0,0,.06);z-index:30}
+  nav button{display:flex;flex-direction:column;align-items:center;padding:7px 2px 6px;font-size:10.5px;border-bottom:none;border-top:3px solid transparent;flex:1;min-width:0}
+  nav button.on{border-top-color:var(--pri);border-bottom-color:transparent}
+  nav button .ic{margin:0 0 2px;font-size:19px}
+  nav button .lb{display:none}nav button .lb-s{display:block}
+  main{padding:12px 10px 86px}
+  .bar{gap:6px}
+  .bar select{flex:1 1 40%;min-width:0}
+  .bar .sp{display:none}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{padding:10px}.kpi .v{font-size:17px}.kpi .l{font-size:10.5px}
+  .toast{bottom:80px;max-width:90vw}
+  .steps{gap:4px;flex-wrap:nowrap;overflow-x:auto}
+  .step{flex:0 0 auto;padding:7px 9px;gap:7px}
+  .step .t2{display:none}
+  #v-bank .tw{display:none}
+  #bCards{display:block}
+  .banner{padding:8px 12px}
+  .modal{padding:10px 6px}
+  .frm{grid-template-columns:1fr}
+  .login{margin:4vh 12px}
+}
 #printArea{display:none}
 @media print{
   body{background:#fff}
@@ -116,42 +208,52 @@ th.today{background:#e2f1f7!important;color:var(--pri)}
 </style>
 </head>
 <body>
+<div id="topbar"></div>
 <header>
   <div class="logo">₲</div>
   <div><h1 data-i="appTitle"></h1><div class="sub" data-i="appSub"></div></div>
   <div class="sp"></div>
-  <span class="conn" id="connState"></span>
+  <span class="conn hide" id="connState"></span>
   <div class="langs"><button data-l="vi">VI</button><button data-l="en">EN</button><button data-l="ht">HT</button></div>
-  <div class="who hide" id="whoBox"><b id="whoName"></b><span id="whoRole"></span> · <button class="lnk" id="btnPass" data-i="changePass"></button> · <button class="lnk" id="btnLogout" data-i="logout"></button></div>
+  <div class="umenu hide" id="whoBox">
+    <button class="ubtn" id="userBtn"><span class="av" id="userAv">A</span><span class="nm" id="userNm"></span></button>
+    <div class="udrop"><div class="hd"><b id="whoName"></b><span id="whoRole"></span></div>
+      <button id="btnPass" data-i="changePass"></button><button id="btnLogout" data-i="logout"></button></div>
+  </div>
 </header>
 
 <div id="loginView" class="login">
-  <h2 data-i="login"></h2>
+  <div class="lg-brand"><div class="lg">₲</div><div><b>NATCOM S.A.</b><span data-i="brandDept"></span></div></div>
+  <div class="lg-body">
+  <h2 data-i="appTitle"></h2>
   <p class="muted small" data-i="loginHint"></p>
-  <input type="text" id="lgUser" autocomplete="username" placeholder="username">
-  <input type="password" id="lgPass" autocomplete="current-password" placeholder="password">
-  <button class="btn pri" style="width:100%;justify-content:center" id="lgBtn" data-i="loginBtn"></button>
-  <p class="small muted" id="lgMsg"></p>
+  <label for="lgUser" data-i="username"></label><input type="text" id="lgUser" autocomplete="username" autocapitalize="none">
+  <label for="lgPass" data-i="password"></label><input type="password" id="lgPass" autocomplete="current-password">
+  <button class="btn pri" id="lgBtn" data-i="loginBtn"></button>
+  <p class="small" id="lgMsg" style="color:var(--bad);min-height:18px"></p>
   <details class="small"><summary data-i="serverCfg"></summary>
     <p class="muted" data-i="serverCfgHint"></p>
     <input type="url" id="lgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%">
   </details>
+  </div>
 </div>
 
 <div id="appView" class="hide">
 <nav id="tabs">
-  <button data-t="dash" data-i="tDash"></button>
-  <button data-t="att" data-i="tAtt"></button>
-  <button data-t="pay" data-i="tPayroll"></button>
-  <button data-t="bank" data-i="tBank"></button>
-  <button data-t="work" data-i="tWorkers"></button>
-  <button data-t="hist" data-i="tHist"></button>
-  <button data-t="set" data-i="tSet"></button>
+  <button data-t="dash"><span class="ic">📊</span><span class="lb" data-i="tDash"></span><span class="lb-s" data-i="sDash"></span></button>
+  <button data-t="att"><span class="ic">🗓️</span><span class="lb" data-i="tAtt"></span><span class="lb-s" data-i="sAtt"></span></button>
+  <button data-t="pay"><span class="ic">💰</span><span class="lb" data-i="tPayroll"></span><span class="lb-s" data-i="sPay"></span></button>
+  <button data-t="bank"><span class="ic">🏦</span><span class="lb" data-i="tBank"></span><span class="lb-s" data-i="sBank"></span></button>
+  <button data-t="work"><span class="ic">👷</span><span class="lb" data-i="tWorkers"></span><span class="lb-s" data-i="sWork"></span></button>
+  <button data-t="hist"><span class="ic">🕘</span><span class="lb" data-i="tHist"></span><span class="lb-s" data-i="sHist"></span></button>
+  <button data-t="set"><span class="ic">⚙️</span><span class="lb" data-i="tSet"></span><span class="lb-s" data-i="sSet"></span></button>
 </nav>
+<div class="banner hide" id="passBanner">🔐 <span data-i="defaultPassWarn"></span><span class="sp"></span><button class="btn sm pri" id="bnPass" data-i="changeNow"></button><button class="btn sm" id="bnClose">✕</button></div>
 <main>
   <!-- DASHBOARD -->
   <section id="v-dash">
     <div class="bar"><b data-i="month"></b><select id="dMonth"></select><span class="sp"></span><button class="btn" data-act="reload" data-i="reload"></button></div>
+    <div class="steps" id="dStep"></div>
     <div class="kpis" id="dKpis"></div>
     <div class="grid2">
       <div class="card"><h3 data-i="byStatus"></h3><div class="hbars" id="dStatus"></div><h3 style="margin-top:18px" data-i="byMethod"></h3><div class="hbars" id="dMethod"></div></div>
@@ -185,12 +287,16 @@ th.today{background:#e2f1f7!important;color:var(--pri)}
       <input type="text" id="pSearch" data-ph="search" style="width:170px">
       <span class="sp"></span>
       <button class="btn acc adm" id="pImport" data-i="importTs"></button>
-      <button class="btn adm" id="pAdd" data-i="addLine"></button>
       <button class="btn pri adm" id="pSave" data-i="save"></button>
       <button class="btn ok adm" id="pApprove" data-i="approve"></button>
-      <button class="btn adm" id="pUnapprove" data-i="unapprove"></button>
-      <button class="btn" id="pPrint" data-i="printReq"></button>
+      <div class="more"><button class="btn" data-more>⋯ <span data-i="more"></span></button><div class="menu">
+        <button class="btn adm" id="pAdd" data-i="addLine"></button>
+        <button class="btn" id="pCols" data-i="toggleCols"></button>
+        <button class="btn" id="pPrint" data-i="printReq"></button>
+        <hr class="adm"><button class="btn bad adm" id="pUnapprove" data-i="unapprove"></button>
+      </div></div>
     </div>
+    <div class="steps" id="pStep"></div>
     <div id="pInfo"></div>
     <div class="tw"><table id="pTable"></table></div>
     <p class="small muted" data-i="payFormula"></p>
@@ -205,14 +311,18 @@ th.today{background:#e2f1f7!important;color:var(--pri)}
       <select id="bMethod"></select>
       <span class="sp"></span>
       <button class="btn ok" id="bPaid" data-i="markPaid"></button>
-      <button class="btn bad" id="bUnpaid" data-i="markUnpaid"></button>
       <button class="btn" id="bCash" data-i="cashPaySel" style="border-color:#6b7b86"></button>
       <button class="btn acc" id="bRcptGroup" data-i="rcptGroup"></button>
-      <button class="btn" id="bExport" data-i="exportXlsx"></button>
-      <button class="btn" id="bPrint" data-i="printReq"></button>
+      <div class="more"><button class="btn" data-more>⋯ <span data-i="more"></span></button><div class="menu">
+        <button class="btn" id="bExport" data-i="exportXlsx"></button>
+        <button class="btn" id="bPrint" data-i="printReq"></button>
+        <hr><button class="btn bad" id="bUnpaid" data-i="markUnpaid"></button>
+      </div></div>
     </div>
+    <div class="steps" id="bStep"></div>
     <div class="kpis" id="bKpis"></div>
     <div class="tw"><table id="bTable"></table></div>
+    <div id="bCards"></div>
     <p class="small muted" data-i="rcptRule"></p>
   </section>
 
@@ -222,6 +332,7 @@ th.today{background:#e2f1f7!important;color:var(--pri)}
       <input type="text" id="wSearch" data-ph="search" style="width:200px">
       <select id="wFilter"></select>
       <span class="sp"></span>
+      <button class="btn acc adm" id="wQuick" data-i="quickAcc"></button>
       <button class="btn pri adm" id="wAdd" data-i="addWorker"></button>
       <button class="btn" id="wExport" data-i="exportXlsx"></button>
     </div>
@@ -416,7 +527,7 @@ if (typeof module !== 'undefined') module.exports = TS;
 <script>
 /* ======================= I18N ======================= */
 var I18N = {
-vi:{appTitle:'Trả lương nhân công Dumez',appSub:'Chấm công → Bảng lương → Kế toán chuyển khoản · Phòng QLTS',login:'Đăng nhập',loginHint:'Admin nhập chấm công & duyệt; Kế toán xác nhận đã chuyển tiền.',loginBtn:'Đăng nhập',serverCfg:'Kết nối Google Sheet',serverCfgHint:'Dán URL Web App (Apps Script /exec). Để trống = lưu tạm trên máy này.',logout:'Đăng xuất',changePass:'Đổi mật khẩu',
+vi:{sDash:'Tổng quan',sAtt:'Điểm danh',sPay:'Lương',sBank:'Chuyển',sWork:'Nhân công',sHist:'Lịch sử',sSet:'Cài đặt',more:'Thêm',toggleCols:'Hiện/ẩn cột OT, thưởng, ứng, khấu trừ',stAtt:'Điểm danh',stPay:'Bảng lương',stAppr:'Duyệt',stPaid:'Chuyển tiền',stRcpt:'Ký nhận',syncing:'Đang đồng bộ…',quickAcc:'⚡ Nhập nhanh số TK/ví',quickTitle:'Nhập nhanh số tài khoản / ví nhận lương',quickHint:'Gõ số rồi Enter để xuống người tiếp theo. NatCash/MonCash: số ví = số điện thoại.',phoneToWallet:'SĐT → ví NatCash cho người còn trống',saveAll:'Lưu tất cả',brandDept:'Phòng Quản lý tài sản',changeNow:'Đổi ngay',selectAll:'Chọn tất cả',editHint:'Bấm vào số để sửa · Enter = lưu & xuống dòng',appTitle:'Trả lương nhân công Dumez',appSub:'Chấm công → Bảng lương → Kế toán chuyển khoản · Phòng QLTS',login:'Đăng nhập',loginHint:'Admin nhập chấm công & duyệt; Kế toán xác nhận đã chuyển tiền.',loginBtn:'Đăng nhập',serverCfg:'Kết nối Google Sheet',serverCfgHint:'Dán URL Web App (Apps Script /exec). Để trống = lưu tạm trên máy này.',logout:'Đăng xuất',changePass:'Đổi mật khẩu',
 tDash:'Tổng quan',tPayroll:'Bảng lương',tBank:'Chuyển khoản (Kế toán)',tWorkers:'Nhân công & TK nhận',tHist:'Lịch sử',tSet:'Cài đặt',
 month:'Tháng',year:'Năm',reload:'Tải lại',byStatus:'Theo trạng thái',byMethod:'Theo hình thức nhận',needAttention:'Cần xử lý',trend:'Tổng chi theo tháng',
 importTs:'⬆ Nhập file chấm công',addLine:'+ Thêm dòng',save:'Lưu',approve:'✔ Duyệt & gửi kế toán',unapprove:'Huỷ duyệt',printReq:'🖨 In đề nghị thanh toán',
@@ -443,7 +554,7 @@ oldPass:'Mật khẩu cũ',newPass:'Mật khẩu mới',passChanged:'Đã đổi
 loginFail:'Sai tài khoản hoặc mật khẩu',connOk:'Kết nối Google Sheet OK',connLocal:'Lưu trên máy',connErr:'Lỗi kết nối',
 reqTitle:'ĐỀ NGHỊ THANH TOÁN TIỀN CÔNG CHO NHÂN CÔNG LÀM VIỆC TẠI DUMEZ — THÁNG {m}',reqTitleW:'ĐỀ NGHỊ THANH TOÁN TIỀN CÔNG LÀM CUỐI TUẦN TẠI DUMEZ — THÁNG {m}',sign:'Ký nhận',totalWords:'Tổng cộng',
 defaultPassWarn:'Bạn đang dùng mật khẩu mặc định — hãy đổi ngay.',noAccount:'chưa có',copied:'Đã copy',useLatestAcc:'Cập nhật TK từ danh sách nhân công'},
-en:{appTitle:'Dumez Workers Payroll',appSub:'Timesheet → Payroll → Accounting transfers · Asset Mgmt Dept',login:'Sign in',loginHint:'Admin imports timesheets & approves; Accounting confirms transfers.',loginBtn:'Sign in',serverCfg:'Google Sheet connection',serverCfgHint:'Paste the Web App URL (Apps Script /exec). Empty = saved on this device only.',logout:'Sign out',changePass:'Change password',
+en:{sDash:'Overview',sAtt:'Attend.',sPay:'Payroll',sBank:'Transfer',sWork:'Workers',sHist:'History',sSet:'Settings',more:'More',toggleCols:'Show/hide OT, bonus, advance, deduction',stAtt:'Attendance',stPay:'Payroll',stAppr:'Approved',stPaid:'Transferred',stRcpt:'Signed',syncing:'Syncing…',quickAcc:'⚡ Quick account entry',quickTitle:'Quick entry of payment accounts / wallets',quickHint:'Type the number and press Enter to go to the next person. NatCash/MonCash: wallet = phone number.',phoneToWallet:'Phone → NatCash wallet for empty ones',saveAll:'Save all',brandDept:'Asset Management Department',changeNow:'Change now',selectAll:'Select all',editHint:'Click a number to edit · Enter = save & next row',appTitle:'Dumez Workers Payroll',appSub:'Timesheet → Payroll → Accounting transfers · Asset Mgmt Dept',login:'Sign in',loginHint:'Admin imports timesheets & approves; Accounting confirms transfers.',loginBtn:'Sign in',serverCfg:'Google Sheet connection',serverCfgHint:'Paste the Web App URL (Apps Script /exec). Empty = saved on this device only.',logout:'Sign out',changePass:'Change password',
 tDash:'Overview',tPayroll:'Payroll',tBank:'Transfers (Accounting)',tWorkers:'Workers & accounts',tHist:'History',tSet:'Settings',
 month:'Month',year:'Year',reload:'Reload',byStatus:'By status',byMethod:'By payment method',needAttention:'Needs attention',trend:'Total paid per month',
 importTs:'⬆ Import timesheet',addLine:'+ Add line',save:'Save',approve:'✔ Approve & send to accounting',unapprove:'Unapprove',printReq:'🖨 Print payment request',
@@ -470,7 +581,7 @@ oldPass:'Old password',newPass:'New password',passChanged:'Password changed',rol
 loginFail:'Wrong username or password',connOk:'Google Sheet connected',connLocal:'Saved locally',connErr:'Connection error',
 reqTitle:'REQUEST TO SUPPORT FEE FOR COLLABORATORS WHO WORK AT DUMEZ FOR THE MONTH OF {m}',reqTitleW:'REQUEST TO PAY WEEKEND WORK AT DUMEZ FOR THE MONTH OF {m}',sign:'Signature',totalWords:'Total',
 defaultPassWarn:'You are using the default password — change it now.',noAccount:'none',copied:'Copied',useLatestAcc:'Refresh accounts from worker list'},
-ht:{appTitle:'Peman travayè Dumez',appSub:'Fèy prezans → Pewòl → Kontablite voye lajan · Depatman Byen',login:'Konekte',loginHint:'Admin enpòte fèy prezans epi apwouve; Kontablite konfime transfè yo.',loginBtn:'Konekte',serverCfg:'Koneksyon Google Sheet',serverCfgHint:'Kole URL Web App la (Apps Script /exec). Vid = sere sou aparèy sa a sèlman.',logout:'Dekonekte',changePass:'Chanje modpas',
+ht:{sDash:'Apèsi',sAtt:'Prezans',sPay:'Pewòl',sBank:'Transfè',sWork:'Travayè',sHist:'Istwa',sSet:'Paramèt',more:'Plis',toggleCols:'Montre/kache è sip., bonis, avans, retni',stAtt:'Prezans',stPay:'Pewòl',stAppr:'Apwouve',stPaid:'Voye',stRcpt:'Siyen',syncing:'Ap senkronize…',quickAcc:'⚡ Antre kont rapid',quickTitle:'Antre kont / bous rapid',quickHint:'Tape nimewo a epi peze Enter pou ale sou pwochen moun. NatCash/MonCash: bous = nimewo telefòn.',phoneToWallet:'Telefòn → bous NatCash pou sa ki vid',saveAll:'Sere tout',brandDept:'Depatman Jesyon Byen',changeNow:'Chanje kounye a',selectAll:'Chwazi tout',editHint:'Klike sou yon chif pou modifye · Enter = sere & liy anba',appTitle:'Peman travayè Dumez',appSub:'Fèy prezans → Pewòl → Kontablite voye lajan · Depatman Byen',login:'Konekte',loginHint:'Admin enpòte fèy prezans epi apwouve; Kontablite konfime transfè yo.',loginBtn:'Konekte',serverCfg:'Koneksyon Google Sheet',serverCfgHint:'Kole URL Web App la (Apps Script /exec). Vid = sere sou aparèy sa a sèlman.',logout:'Dekonekte',changePass:'Chanje modpas',
 tDash:'Apèsi',tPayroll:'Pewòl',tBank:'Transfè (Kontablite)',tWorkers:'Travayè & kont',tHist:'Istwa',tSet:'Paramèt',
 month:'Mwa',year:'Ane',reload:'Rechaje',byStatus:'Pa estati',byMethod:'Pa mwayen peman',needAttention:'Pou regle',trend:'Total pa mwa',
 importTs:'⬆ Enpòte fèy prezans',addLine:'+ Ajoute liy',save:'Sere',approve:'✔ Apwouve & voye bay kontablite',unapprove:'Anile apwobasyon',printReq:'🖨 Enprime demann peman',
@@ -537,7 +648,19 @@ async function sha(s) {
   var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
 }
+var PENDING = 0;
+function busy(on) {
+  PENDING = Math.max(0, PENDING + (on ? 1 : -1));
+  document.body.classList.toggle('busy', PENDING > 0);
+  var el = $('connState'); if (!el || el.classList.contains('hide')) return;
+  if (PENDING > 0) { el.dataset.prev = el.dataset.prev || el.innerHTML; el.textContent = '⟳ ' + t('syncing'); el.style.color = '#cfe9ff'; }
+  else if (el.dataset.prev != null) { setConn(S.connState || 'ok'); delete el.dataset.prev; }
+}
 async function api(action, data) {
+  busy(true);
+  try { return await api0(action, data); } finally { busy(false); }
+}
+async function api0(action, data) {
   if (GAS) {
     var body = JSON.stringify({ action: action, user: S.me, pass: S.pass, data: data || {} });
     var j0 = await new Promise(function (res, rej) { google.script.run.withSuccessHandler(function (x) { res(JSON.parse(x)); }).withFailureHandler(rej).apiCall(body); });
@@ -551,6 +674,7 @@ async function api(action, data) {
 }
 function online() { return !!(GAS || S.url); }
 function setConn(state) {
+  S.connState = state;
   var el = document.getElementById('connState');
   el.textContent = state === 'ok' ? '● ' + t('connOk') : state === 'err' ? '● ' + t('connErr') : '● ' + t('connLocal');
   el.style.color = state === 'ok' ? '#9ff0c4' : state === 'err' ? '#ffb4ad' : '#ffe2b3';
@@ -589,7 +713,7 @@ function hasRcpt(l) { return !!(l.receiptId); }
 function stTag(l) { if (l.status === 'PAID') return hasRcpt(l) ? '<span class="tag st-DONE">✔ ' + t('rcptDone') + '</span>' : '<span class="tag st-NORCPT">⚠ ' + t('rcptMissing') + '</span>'; return '<span class="tag st-' + l.status + '">' + t(l.status) + '</span>'; }
 function hasAcc(l) { var p = payInfo(l); return p.payMethod === 'Cash' || !!String(p.account || '').trim(); }
 function months() {
-  var set = {}; S.lines.forEach(function (l) { set[l.month] = 1; });
+  var set = {}; S.lines.forEach(function (l) { set[l.month] = 1; }); (S.months || []).forEach(function (m) { set[m] = 1; }); (S.att || []).forEach(function (a) { set[a.month] = 1; });
   var d = new Date(); var cur = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
   var prev = new Date(d.getFullYear(), d.getMonth() - 1, 1); var pm = prev.getFullYear() + '-' + ('0' + (prev.getMonth() + 1)).slice(-2);
   set[cur] = 1; set[pm] = 1;
@@ -600,6 +724,12 @@ function fillMonthSel(sel, keep) {
   sel.innerHTML = ms.map(function (m) { return '<option value="' + m + '">' + monthLabel(m) + '</option>'; }).join('');
   if (v && ms.indexOf(v) >= 0) sel.value = v;
   else { var withData = ms.find(function (m) { return S.lines.some(function (l) { return l.month === m; }); }); sel.value = withData || ms[0]; }
+}
+function defaultSince() { var d = new Date(); d.setMonth(d.getMonth() - 12); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+async function ensureMonth(m) { // tải thêm dữ liệu cũ khi chọn tháng trước mốc đã tải
+  if (!online() || !m || !S.since || m >= S.since) return;
+  S.since = m.slice(0, 4) + '-01';
+  try { await reloadAll(); } catch (e) { toast(e.message, true); }
 }
 function fillSel(sel, opts, keep) { var v = keep != null ? keep : sel.value; sel.innerHTML = opts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join(''); if (opts.some(function (o) { return o[0] === v; })) sel.value = v; }
 function modal(html, cls) {
@@ -643,20 +773,24 @@ async function doLogin() {
     S.role = me.role; S.fullName = me.fullName; S.users = users;
     fixTypes(); setConn('local');
   }
-  sessionStorage.setItem('ld_sess', JSON.stringify({ me: S.me, pass: S.pass, role: S.role, fullName: S.fullName }));
   S.defaultPass = (p === 'admin123' || p === 'account123' || p === 'pedro123');
+  sessionStorage.setItem('ld_sess', JSON.stringify({ me: S.me, pass: S.pass, role: S.role, fullName: S.fullName, defaultPass: S.defaultPass }));
   enterApp();
 }
 async function reloadAll() {
   if (!online()) { loadLocal(); fixTypes(); return; }
-  var j = await api('load');
+  if (!S.since) S.since = defaultSince();
+  var j = await api('load', { since: S.since });
+  S.months = j.months || [];
   S.workers = j.workers || []; S.lines = j.lines || []; S.att = j.attendance || []; S.settings = Object.assign({}, DEF_SETTINGS, j.settings || {}); S.users = j.users || [];
   S.role = j.role;
   fixTypes(); saveLocal();
 }
 function enterApp() {
-  $('loginView').classList.add('hide'); $('appView').classList.remove('hide'); $('whoBox').classList.remove('hide');
-  $('whoName').textContent = S.fullName || S.me; $('whoRole').textContent = S.role;
+  $('loginView').classList.add('hide'); $('appView').classList.remove('hide'); $('whoBox').classList.remove('hide'); $('connState').classList.remove('hide');
+  var nm = S.fullName || S.me || '';
+  $('whoName').textContent = nm; $('whoRole').textContent = S.me + ' · ' + S.role; $('userNm').textContent = nm;
+  $('userAv').textContent = (nm.replace(/\(.*\)/, '').trim().split(/\s+/).map(function (x) { return x[0]; }).join('').slice(0, 2) || 'U').toUpperCase();
   document.querySelectorAll('.adm').forEach(function (e) { e.classList.toggle('hide', !isAdmin()); });
   document.querySelectorAll('.att').forEach(function (e) { e.classList.toggle('hide', !canAtt()); });
   $('bPaid').classList.toggle('hide', !canPay()); $('bRcptGroup').classList.toggle('hide', !canPay()); $('bCash').classList.toggle('hide', !canPay()); $('bUnpaid').classList.toggle('hide', !canPay());
@@ -664,7 +798,7 @@ function enterApp() {
   if (weOnly()) { document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('hide', b.dataset.t !== 'att'); }); tab = 'att'; $('aType').value = 'WEEKEND'; document.querySelector('#aTypeSeg [data-ty=DUMEZ]').classList.add('hide'); }
   if (S.role === 'chamcong') { document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('hide', ['att', 'work'].indexOf(b.dataset.t) < 0); }); if (['att', 'work'].indexOf(tab) < 0) tab = 'att'; }
   showTab(tab);
-  if (S.defaultPass) toast(t('defaultPassWarn'), true);
+  $('passBanner').classList.toggle('hide', !(S.defaultPass && !sessionStorage.getItem('ld_bnx')));
 }
 function logout() { sessionStorage.removeItem('ld_sess'); location.reload(); }
 
@@ -682,11 +816,32 @@ function render() {
 }
 function typeOpts(all) { var o = [['DUMEZ', t('DUMEZ')], ['WEEKEND', t('WEEKEND')]]; return all ? [['', t('allTypes')]].concat(o) : o; }
 
+/* ======================= STEPPER ======================= */
+function stepper(m, ty) {
+  var L = S.lines.filter(function (l) { return l.month === m && (!ty || l.type === ty); });
+  var A = (S.att || []).filter(function (a) { return a.month === m && (!ty || a.type === ty) && attTotal(a) > 0; });
+  var aw = {}; A.forEach(function (a) { aw[a.workerId] = 1; });
+  var n = L.length, nA = Object.keys(aw).length;
+  var appr = L.filter(function (l) { return l.status !== 'DRAFT'; }).length, paid = L.filter(function (l) { return l.status === 'PAID'; }).length, rc = L.filter(function (l) { return l.status === 'PAID' && hasRcpt(l); }).length;
+  var P = t('people').toLowerCase();
+  var st = [
+    ['att', t('stAtt'), nA ? nA + ' ' + P : '—', nA > 0 ? 'done' : ''],
+    ['pay', t('stPay'), n ? n + ' ' + P : '—', n > 0 ? 'done' : ''],
+    ['pay', t('stAppr'), n ? appr + '/' + n : '—', n && appr === n ? 'done' : appr ? 'part' : ''],
+    ['bank', t('stPaid'), n ? paid + '/' + n : '—', n && paid === n ? 'done' : paid ? 'part' : ''],
+    ['bank', t('stRcpt'), n ? rc + '/' + n : '—', n && rc === n ? 'done' : rc ? 'part' : '']
+  ];
+  return st.map(function (x, i) { return '<div class="step ' + x[3] + '" data-go="' + x[0] + '"><span class="n">' + (x[3] === 'done' ? '✓' : i + 1) + '</span><div style="min-width:0"><div class="t1">' + esc(x[1]) + '</div><div class="t2">' + esc(x[2]) + '</div></div></div>'; }).join('');
+}
+function bindSteps(el) { el.querySelectorAll('[data-go]').forEach(function (d) { d.onclick = function () { if (canGo(d.dataset.go)) showTab(d.dataset.go); }; }); }
+function canGo(tab) { var b = document.querySelector('#tabs [data-t="' + tab + '"]'); return b && !b.classList.contains('hide'); }
+
 /* ======================= DASHBOARD ======================= */
 function sumBy(arr, f) { return arr.reduce(function (a, x) { return a + (+f(x) || 0); }, 0); }
 function renderDash() {
   fillMonthSel($('dMonth'));
   var m = $('dMonth').value;
+  $('dStep').innerHTML = stepper(m); bindSteps($('dStep'));
   var L = S.lines.filter(function (l) { return l.month === m; });
   var tot = sumBy(L, function (l) { return l.net; }), paid = sumBy(L.filter(function (l) { return l.status === 'PAID'; }), function (l) { return l.net; });
   var appr = sumBy(L.filter(function (l) { return l.status === 'APPROVED'; }), function (l) { return l.net; });
@@ -725,42 +880,83 @@ var PSEL = {};
 function renderPay() {
   fillMonthSel($('pMonth')); fillSel($('pType'), typeOpts(true));
   var m = $('pMonth').value, ty = $('pType').value, q = TS.nameKey($('pSearch').value);
+  $('pStep').innerHTML = stepper(m, ty); bindSteps($('pStep'));
   var L = S.lines.filter(function (l) { return l.month === m && (!ty || l.type === ty) && (!q || TS.nameKey(l.name).indexOf(q) >= 0); });
   L.sort(function (a, b) { return a.type === b.type ? (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name) : a.type < b.type ? -1 : 1; });
   var adm = isAdmin();
   var info = [];
   if (!L.length) info.push('<div class="alert i">' + t('noData') + '</div>');
   var noAcc = L.filter(function (l) { return l.status !== 'PAID' && !hasAcc(l); }).length;
-  if (noAcc) info.push('<div class="alert w">⚠ ' + t('missingAccWarn', { n: noAcc }) + ' — ' + t('tWorkers') + '</div>');
+  if (noAcc) info.push('<div class="alert w">⚠ ' + t('missingAccWarn', { n: noAcc }) + ' — <a href="#" id="pGoWork">' + t('quickAcc') + '</a></div>');
+  if (adm && L.some(function (l) { return l.status === 'DRAFT'; })) info.push('<div class="small muted" style="margin:4px 0 8px">✎ ' + t('editHint') + '</div>');
   $('pInfo').innerHTML = info.join('');
-  var h = '<thead><tr>' + (adm ? '<th><input type="checkbox" class="chk" id="pAll"></th>' : '') + '<th>#</th><th>' + t('name') + '</th><th>' + t('type') + '</th><th class="n">' + t('days') + '</th><th class="n">' + t('rate') + '</th><th class="n">' + t('ot') + '</th><th class="n">' + t('otAmt') + '</th><th class="n">' + t('bonus') + '</th><th class="n">' + t('advance') + '</th><th class="n">' + t('deduct') + '</th><th class="n">' + t('net') + '</th><th>' + t('method') + '</th><th>' + t('status') + '</th><th>' + t('note') + '</th><th></th></tr></thead><tbody>';
+  var gw = $('pGoWork'); if (gw) gw.onclick = function (e) { e.preventDefault(); if (adm) quickAccounts(); else showTab('work'); };
+  // optional columns: hide when all zero (unless toggled)
+  function any(f) { return L.some(function (l) { return +l[f]; }); }
+  var showAll = !!S.showAllCols;
+  var C = { ot: showAll || any('otHours'), bonus: showAll || any('bonus'), adv: showAll || any('advance'), ded: showAll || any('deduction') };
+  var h = '<thead><tr>' + (adm ? '<th><input type="checkbox" class="chk" id="pAll"></th>' : '') + '<th>#</th><th>' + t('name') + '</th><th>' + t('type') + '</th><th class="n">' + t('days') + '</th><th class="n">' + t('rate') + '</th>' +
+    (C.ot ? '<th class="n">' + t('ot') + '</th><th class="n">' + t('otAmt') + '</th>' : '') + (C.bonus ? '<th class="n">' + t('bonus') + '</th>' : '') + (C.adv ? '<th class="n">' + t('advance') + '</th>' : '') + (C.ded ? '<th class="n">' + t('deduct') + '</th>' : '') +
+    '<th class="n">' + t('net') + '</th><th>' + t('method') + '</th><th>' + t('status') + '</th><th>' + t('note') + '</th><th></th></tr></thead><tbody>';
   L.forEach(function (l, i) {
     var ed = adm && l.status === 'DRAFT';
-    function inp(f, w) { return ed ? '<input type="number" data-f="' + f + '" data-id="' + esc(l.id) + '" value="' + (+l[f] || 0) + '"' + (w ? ' style="width:' + w + 'px"' : '') + '>' : (adm ? '<span class="lockc" data-lock="' + esc(l.id) + '" title="' + esc(t(l.status === 'PAID' ? 'lockedPaid' : 'unlockQ')) + '">' + fm(l[f]) + ' <span class="lk">🔒</span></span>' : fm(l[f])); }
+    function cell(f, txt) {
+      var v = l[f];
+      if (ed) return '<span class="ed' + (txt ? ' txt' : '') + (!txt && !+v ? ' zero' : '') + '" tabindex="0" data-f="' + f + '" data-id="' + esc(l.id) + '">' + (txt ? esc(v || '') || '…' : fm(v)) + '</span>';
+      if (txt) return '<span class="small">' + esc(v || '') + '</span>';
+      return adm ? '<span class="lockc" data-lock="' + esc(l.id) + '" title="' + esc(t(l.status === 'PAID' ? 'lockedPaid' : 'unlockQ')) + '">' + fm(v) + ' <span class="lk">🔒</span></span>' : fm(v);
+    }
     var pi = payInfo(l);
     var warn = '';
     if (l.sheetAmount > 0 && Math.abs(l.sheetAmount - l.days * l.rate) >= 1) warn += ' <span class="warnic" title="' + esc(t('mismatch') + fm(l.sheetAmount) + ' Gds') + '">⚠</span>';
     if (l.status !== 'PAID' && !hasAcc(l)) warn += ' <span class="badic" title="' + esc(t('missingAcc')) + '">●</span>';
-    h += '<tr>' + (adm ? '<td><input type="checkbox" class="chk psel" data-id="' + esc(l.id) + '"' + (PSEL[l.id] ? ' checked' : '') + '></td>' : '') +
-      '<td>' + (i + 1) + '</td><td><b>' + esc(l.name) + '</b>' + warn + '<div class="small muted">' + esc((workerById(l.workerId) || {}).status || '') + (l.dayList ? ' · ' + esc(String(l.dayList).split(',').length) + ' ' + t('days').toLowerCase() : '') + '</div></td>' +
+    h += '<tr data-row="' + esc(l.id) + '">' + (adm ? '<td><input type="checkbox" class="chk psel" data-id="' + esc(l.id) + '"' + (PSEL[l.id] ? ' checked' : '') + '></td>' : '') +
+      '<td>' + (i + 1) + '</td><td><b>' + esc(l.name) + '</b>' + warn + '<div class="small muted">' + esc((workerById(l.workerId) || {}).status || '') + '</div></td>' +
       '<td><span class="tag tg-' + l.type + '">' + t(l.type) + '</span></td>' +
-      '<td class="n">' + inp('days', 56) + '</td><td class="n">' + inp('rate', 70) + '</td><td class="n">' + inp('otHours', 56) + '</td><td class="n">' + fm(l.otHours * l.otRate) + '</td>' +
-      '<td class="n">' + inp('bonus') + '</td><td class="n">' + inp('advance') + '</td><td class="n">' + inp('deduction') + '</td>' +
+      '<td class="n">' + cell('days') + '</td><td class="n">' + cell('rate') + '</td>' +
+      (C.ot ? '<td class="n">' + cell('otHours') + '</td><td class="n" data-ota="' + esc(l.id) + '">' + fm(l.otHours * l.otRate) + '</td>' : '') +
+      (C.bonus ? '<td class="n">' + cell('bonus') + '</td>' : '') + (C.adv ? '<td class="n">' + cell('advance') + '</td>' : '') + (C.ded ? '<td class="n">' + cell('deduction') + '</td>' : '') +
       '<td class="n"><b data-net="' + esc(l.id) + '">' + fm(l.net) + '</b></td>' +
       '<td>' + (pi.payMethod ? '<span class="dot" style="background:' + MCOL[pi.payMethod] + '"></span>' + esc(pi.payMethod) + ' <span class="muted small">' + esc(pi.account || '') + '</span>' : '<span class="muted">—</span>') + '</td>' +
-      '<td><span class="tag st-' + l.status + '">' + t(l.status) + '</span>' + (l.status === 'PAID' ? '<div class="small muted">' + esc(l.paidDate || '') + ' ' + esc(l.txRef || '') + '</div>' : '') + '</td>' +
-      '<td>' + (ed ? '<input type="text" data-f="note" data-id="' + esc(l.id) + '" value="' + esc(l.note || '') + '">' : '<span class="small">' + esc(l.note || '') + '</span>') + '</td>' +
-      '<td>' + (ed ? '<button class="btn sm bad" data-del="' + esc(l.id) + '">✕</button>' : '') + '</td></tr>';
+      '<td>' + stTag(l) + (l.status === 'PAID' ? '<div class="small muted">' + esc(l.paidDate || '') + ' ' + esc(l.txRef || '') + '</div>' : '') + '</td>' +
+      '<td>' + cell('note', true) + '</td>' +
+      '<td>' + (ed ? '<button class="btn sm bad" data-del="' + esc(l.id) + '" title="' + esc(t('del')) + '">✕</button>' : '') + '</td></tr>';
   });
-  h += '</tbody><tfoot><tr>' + (adm ? '<td></td>' : '') + '<td></td><td>' + t('totalWords') + ' (' + L.length + ')</td><td></td><td class="n">' + fm(sumBy(L, function (l) { return l.days; })) + '</td><td></td><td class="n">' + fm(sumBy(L, function (l) { return l.otHours; })) + '</td><td class="n">' + fm(sumBy(L, function (l) { return l.otHours * l.otRate; })) + '</td><td class="n">' + fm(sumBy(L, function (l) { return l.bonus; })) + '</td><td class="n">' + fm(sumBy(L, function (l) { return l.advance; })) + '</td><td class="n">' + fm(sumBy(L, function (l) { return l.deduction; })) + '</td><td class="n" id="pTotNet">' + fm(sumBy(L, function (l) { return l.net; })) + '</td><td colspan="4"></td></tr></tfoot>';
+  h += '</tbody><tfoot><tr>' + (adm ? '<td></td>' : '') + '<td></td><td>' + t('totalWords') + ' (' + L.length + ')</td><td></td><td class="n">' + fm(sumBy(L, function (l) { return l.days; })) + '</td><td></td>' +
+    (C.ot ? '<td class="n">' + fm(sumBy(L, function (l) { return l.otHours; })) + '</td><td class="n">' + fm(sumBy(L, function (l) { return l.otHours * l.otRate; })) + '</td>' : '') +
+    (C.bonus ? '<td class="n">' + fm(sumBy(L, function (l) { return l.bonus; })) + '</td>' : '') + (C.adv ? '<td class="n">' + fm(sumBy(L, function (l) { return l.advance; })) + '</td>' : '') + (C.ded ? '<td class="n">' + fm(sumBy(L, function (l) { return l.deduction; })) + '</td>' : '') +
+    '<td class="n" id="pTotNet">' + fm(sumBy(L, function (l) { return l.net; })) + '</td><td colspan="4"></td></tr></tfoot>';
   $('pTable').innerHTML = h;
-  $('pTable').querySelectorAll('input[data-f]').forEach(function (e) {
-    e.oninput = function () {
-      var l = S.lines.find(function (x) { return x.id === e.dataset.id; }); if (!l) return;
-      l[e.dataset.f] = e.dataset.f === 'note' ? e.value : (+e.value || 0); calc(l); S.dirty = true;
+  // click-to-edit
+  function openEd(sp) {
+    if (sp.querySelector('input')) return;
+    var l = S.lines.find(function (x) { return x.id === sp.dataset.id; }); if (!l) return;
+    var f = sp.dataset.f, isTxt = f === 'note';
+    var inp = document.createElement('input'); inp.type = isTxt ? 'text' : 'number'; inp.value = isTxt ? (l[f] || '') : (+l[f] || 0); if (!isTxt) inp.step = 'any';
+    sp.textContent = ''; sp.appendChild(inp); inp.focus(); inp.select();
+    var done = false;
+    function commit(move) {
+      if (done) return; done = true;
+      var nv = isTxt ? inp.value.trim() : (+inp.value || 0);
+      if (nv !== (isTxt ? (l[f] || '') : (+l[f] || 0))) { l[f] = nv; calc(l); S.dirty = true; l.updatedAt = new Date().toISOString(); l.updatedBy = S.me; }
+      sp.textContent = isTxt ? (l[f] || '…') : fm(l[f]); sp.classList.toggle('zero', !isTxt && !+l[f]);
       var nb = $('pTable').querySelector('[data-net="' + CSS.escape(l.id) + '"]'); if (nb) nb.textContent = fm(l.net);
+      var oa = $('pTable').querySelector('[data-ota="' + CSS.escape(l.id) + '"]'); if (oa) oa.textContent = fm(l.otHours * l.otRate);
       $('pTotNet').textContent = fm(sumBy(L, function (x) { return x.net; }));
+      if (move) {
+        var all = Array.from($('pTable').querySelectorAll('.ed[data-f="' + f + '"]')); var nx = all[all.indexOf(sp) + 1];
+        if (nx) openEd(nx);
+      }
+    }
+    inp.onkeydown = function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); commit(true); }
+      else if (e.key === 'Escape') { done = true; sp.textContent = isTxt ? (l[f] || '…') : fm(l[f]); }
     };
+    inp.onblur = function () { commit(false); };
+  }
+  $('pTable').querySelectorAll('.ed').forEach(function (sp) {
+    sp.onclick = function () { openEd(sp); };
+    sp.onkeydown = function (e) { if (e.key === 'Enter' && e.target === sp) { e.preventDefault(); openEd(sp); } };
   });
   $('pTable').querySelectorAll('[data-lock]').forEach(function (e) {
     e.onclick = async function () {
@@ -769,7 +965,7 @@ function renderPay() {
       if (!(await confirmBox(t('unlockQ') + ' — ' + l.name))) return;
       l.status = 'DRAFT'; l.approvedBy = ''; l.approvedAt = '';
       await saveMonth(l.month, [l.type]); renderPay();
-      var inpEl = $('pTable').querySelector('input[data-id="' + CSS.escape(l.id) + '"][data-f="days"]'); if (inpEl) { inpEl.focus(); inpEl.select(); }
+      var sp = $('pTable').querySelector('.ed[data-id="' + CSS.escape(l.id) + '"][data-f="days"]'); if (sp) openEd(sp);
     };
   });
   $('pTable').querySelectorAll('.psel').forEach(function (c) { c.onchange = function () { PSEL[c.dataset.id] = c.checked; }; });
@@ -1068,6 +1264,7 @@ function renderBank() {
   fillSel($('bStatus'), [['', t('allStatus')], ['APPROVED', t('APPROVED')], ['PAID', t('PAID')]]);
   fillSel($('bMethod'), [['', t('allMethods')]].concat(METHODS.map(function (x) { return [x, x]; })));
   var L = bankLines(), pay = canPay();
+  $('bStep').innerHTML = stepper($('bMonth').value, $('bType').value); bindSteps($('bStep'));
   var ap = L.filter(function (l) { return l.status === 'APPROVED'; }), pd = L.filter(function (l) { return l.status === 'PAID'; });
   var mk = {}; ap.forEach(function (l) { var k = payInfo(l).payMethod || t('missingAcc'); mk[k] = (mk[k] || 0) + l.net; });
   $('bKpis').innerHTML = '<div class="kpi warn"><div class="l">' + t('remainAmt') + '</div><div class="v">' + gds(sumBy(ap, function (l) { return l.net; })) + '</div><div class="s">' + ap.length + ' ' + t('people').toLowerCase() + '</div></div>' +
@@ -1090,14 +1287,32 @@ function renderBank() {
   });
   h += '</tbody><tfoot><tr>' + (pay ? '<td></td>' : '') + '<td></td><td>' + t('totalWords') + ' (' + L.length + ')</td><td></td><td class="n">' + fm(sumBy(L, function (l) { return l.net; })) + '</td><td colspan="10"></td></tr></tfoot>';
   $('bTable').innerHTML = h;
-  $('bTable').querySelectorAll('[data-cash1]').forEach(function (b) { b.onclick = function () { payCash([b.dataset.cash1]); }; });
-  $('bTable').querySelectorAll('[data-rc]').forEach(function (b) { b.onclick = function () { pickReceipt([b.dataset.rc]); }; });
-  $('bTable').querySelectorAll('[data-rv]').forEach(function (b) { b.onclick = function () { viewReceipt(S.lines.find(function (x) { return x.id === b.dataset.rv; })); }; });
-  $('bTable').querySelectorAll('[data-cp]').forEach(function (b) { b.onclick = function () { copyTxt(b.dataset.cp); }; });
-  $('bTable').querySelectorAll('.bsel').forEach(function (c) { c.onchange = function () { BSEL[c.dataset.id] = c.checked; }; });
+  // mobile cards
+  var c = '';
+  if (L.length && pay) c += '<label class="cards-top"><input type="checkbox" class="chk" id="bAll2"> ' + t('selectAll') + '</label>';
+  if (!L.length) c += '<div class="alert i">' + (S.lines.some(function (l) { return l.month === $('bMonth').value; }) ? t('draftWarn', { n: S.lines.filter(function (l) { return l.month === $('bMonth').value && l.status === 'DRAFT'; }).length }) : t('noData')) + '</div>';
+  L.forEach(function (l) {
+    var p = payInfo(l), unpaid = l.status === 'APPROVED';
+    c += '<div class="lc"><div class="lc-h">' + (pay ? '<input type="checkbox" class="chk bsel" data-id="' + esc(l.id) + '"' + (BSEL[l.id] ? ' checked' : '') + ' style="margin-top:4px">' : '') +
+      '<div class="nm"><b>' + esc(l.name) + '</b><span class="small muted">' + fm(l.days) + ' × ' + fm(l.rate) + (l.otHours ? ' + ' + l.otHours + 'h OT' : '') + (l.advance ? ' − ' + fm(l.advance) : '') + ' · ' + t(l.type) + '</span></div>' +
+      '<div class="amt">' + fm(l.net) + '</div></div>' +
+      '<div class="lc-r">' + stTag(l) + (l.paidDate ? '<span class="small muted">' + esc(l.paidDate) + ' · ' + esc(l.txRef || '') + '</span>' : '') + '</div>' +
+      (p.payMethod === 'Cash' ? '<div class="lc-acc">💵 <b>Cash</b></div>' : '<div class="lc-acc">' + (p.payMethod ? '<span class="dot" style="background:' + MCOL[p.payMethod] + '"></span>' + esc(p.payMethod) + (p.bank ? ' · ' + esc(p.bank) : '') : '') + ' ' +
+        (p.account ? '<b>' + esc(p.account) + '</b><button class="copy" data-cp="' + esc(p.account) + '">copy</button>' : '<span class="badic">' + t('noAccount') + '</span>') + '</div>') +
+      '<div class="lc-b">' + (pay && unpaid ? '<button class="btn ok" data-pay1="' + esc(l.id) + '">✔ ' + t('PAID') + '</button><button class="btn" data-cash1="' + esc(l.id) + '">' + t('cashPay') + '</button>' : '') +
+      (hasRcpt(l) ? '<button class="btn" data-rv="' + esc(l.id) + '">' + t('rcptView') + '</button>' : (pay ? '<button class="btn acc" data-rc="' + esc(l.id) + '">' + t('rcptTake') + '</button>' : '')) + '</div></div>';
+  });
+  $('bCards').innerHTML = c;
+  var all2 = $('bAll2'); if (all2) all2.onchange = function () { $('bCards').querySelectorAll('.bsel').forEach(function (x) { x.checked = all2.checked; BSEL[x.dataset.id] = all2.checked; }); };
+  var R = $('v-bank');
+  R.querySelectorAll('[data-cash1]').forEach(function (b) { b.onclick = function () { payCash([b.dataset.cash1]); }; });
+  R.querySelectorAll('[data-rc]').forEach(function (b) { b.onclick = function () { pickReceipt([b.dataset.rc]); }; });
+  R.querySelectorAll('[data-rv]').forEach(function (b) { b.onclick = function () { viewReceipt(S.lines.find(function (x) { return x.id === b.dataset.rv; })); }; });
+  R.querySelectorAll('[data-cp]').forEach(function (b) { b.onclick = function () { copyTxt(b.dataset.cp); }; });
+  R.querySelectorAll('.bsel').forEach(function (c) { c.onchange = function () { BSEL[c.dataset.id] = c.checked; }; });
   var all = $('bAll'); if (all) all.onchange = function () { $('bTable').querySelectorAll('.bsel').forEach(function (c) { c.checked = all.checked; BSEL[c.dataset.id] = all.checked; }); };
   $('bTable').querySelectorAll('[data-ref]').forEach(function (e) { e.oninput = function () { var l = S.lines.find(function (x) { return x.id === e.dataset.ref; }); if (l) l.txRef = e.value; }; });
-  $('bTable').querySelectorAll('[data-pay1]').forEach(function (b) { b.onclick = function () { markPaid([b.dataset.pay1], true); }; });
+  R.querySelectorAll('[data-pay1]').forEach(function (b) { b.onclick = function () { markPaid([b.dataset.pay1], true); }; });
   $('bTable').querySelectorAll('[data-ref1]').forEach(function (b) {
     b.onclick = async function () {
       var l = S.lines.find(function (x) { return x.id === b.dataset.ref1; }); var w = workerById(l.workerId) || {};
@@ -1271,6 +1486,38 @@ function editWorker(w) {
     md.remove(); await saveWorkers(); renderWorkers();
   };
 }
+function quickAccounts() {
+  var W = S.workers.filter(function (w) { return w.active; }).sort(function (a, b) {
+    var ma = a.payMethod !== 'Cash' && !String(a.account || '').trim(), mb = b.payMethod !== 'Cash' && !String(b.account || '').trim();
+    return (mb - ma) || a.name.localeCompare(b.name);
+  });
+  var mopt = function (v) { return ['', 'NatCash', 'MonCash', 'Bank', 'Cash'].map(function (x) { return '<option value="' + x + '"' + (x === (v || '') ? ' selected' : '') + '>' + (x || '—') + '</option>'; }).join(''); };
+  var h = '<h2>' + t('quickTitle') + '</h2><p class="small muted">' + t('quickHint') + '</p><div class="bar"><button class="btn" id="qaPh">📱 ' + t('phoneToWallet') + '</button></div>' +
+    '<div class="tw" style="max-height:60vh"><table class="qa"><thead><tr><th>' + t('name') + '</th><th>' + t('phone') + '</th><th style="width:120px">' + t('method') + '</th><th>' + t('bank') + '</th><th>' + t('account') + '</th><th>' + t('accName') + '</th></tr></thead><tbody>' +
+    W.map(function (w) {
+      var miss = w.payMethod !== 'Cash' && !String(w.account || '').trim();
+      return '<tr data-w="' + esc(w.id) + '" class="' + (miss ? 'missing' : '') + '"><td><b>' + esc(w.name) + '</b></td><td class="small">' + esc(w.phone || '') + '</td><td><select data-k="payMethod">' + mopt(w.payMethod) + '</select></td><td><input type="text" data-k="bank" value="' + esc(w.bank || '') + '"></td><td><input type="text" data-k="account" value="' + esc(w.account || '') + '" inputmode="numeric"></td><td><input type="text" data-k="accountName" value="' + esc(w.accountName || w.name) + '"></td></tr>';
+    }).join('') + '</tbody></table></div><div class="mfoot"><button class="btn" data-c>' + t('cancel') + '</button><button class="btn pri" data-o>' + t('saveAll') + '</button></div>';
+  var md = modal(h);
+  md.querySelector('[data-c]').onclick = function () { md.remove(); };
+  var accs = Array.from(md.querySelectorAll('[data-k=account]'));
+  accs.forEach(function (inp, i) { inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var nx = accs[i + 1]; if (nx) { nx.focus(); nx.select(); } } }; });
+  md.querySelector('#qaPh').onclick = function () {
+    md.querySelectorAll('tr[data-w]').forEach(function (tr) {
+      var w = workerById(tr.dataset.w), a = tr.querySelector('[data-k=account]'), m = tr.querySelector('[data-k=payMethod]');
+      if (!a.value.trim() && w.phone && m.value !== 'Cash' && m.value !== 'Bank') { a.value = String(w.phone).replace(/[^\d]/g, ''); if (!m.value) m.value = 'NatCash'; tr.classList.remove('missing'); }
+    });
+  };
+  md.querySelector('[data-o]').onclick = async function () {
+    md.querySelectorAll('tr[data-w]').forEach(function (tr) {
+      var w = workerById(tr.dataset.w); if (!w) return;
+      tr.querySelectorAll('[data-k]').forEach(function (e) { w[e.dataset.k] = e.value.trim(); });
+      if (w.account && !w.payMethod) w.payMethod = 'NatCash';
+    });
+    md.remove(); await saveWorkers(); render();
+  };
+  setTimeout(function () { var f = md.querySelector('tr.missing [data-k=account]') || accs[0]; if (f) f.focus(); }, 50);
+}
 function exportWorkers() {
   var rows = S.workers.map(function (w, i) { return { No: i + 1, Name: w.name, 'Other names': w.aliases, Group: w.group, Statut: w.status, Phone: w.phone, 'Emp ID': w.empId, 'Fee/Day': w.rate, 'Sat-Sun Fee': rateFor(w, 'WEEKEND'), Method: w.payMethod, Bank: w.bank, Account: w.account, 'Account holder': w.accountName, Active: w.active ? 'Y' : 'N', Note: w.note }; });
   var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Workers'); XLSX.writeFile(wb, 'Nhan_cong_Dumez.xlsx');
@@ -1278,7 +1525,7 @@ function exportWorkers() {
 
 /* ======================= HISTORY ======================= */
 function renderHist() {
-  var years = Array.from(new Set(S.lines.map(function (l) { return l.month.slice(0, 4); }).concat([String(new Date().getFullYear())]))).sort().reverse();
+  var years = Array.from(new Set(S.lines.map(function (l) { return l.month.slice(0, 4); }).concat((S.months || []).map(function (m) { return String(m).slice(0, 4); })).concat([String(new Date().getFullYear())]))).sort().reverse();
   fillSel($('hYear'), years.map(function (y) { return [y, y]; })); fillSel($('hType'), typeOpts(true));
   var y = $('hYear').value, ty = $('hType').value, q = TS.nameKey($('hSearch').value);
   var L = S.lines.filter(function (l) { return l.month.slice(0, 4) === y && (!ty || l.type === ty); });
@@ -1347,6 +1594,8 @@ function changePass() {
     if (online()) { try { await api('changePass', { newHash: h }); } catch (e) { return toast(t('errSave') + e.message, true); } }
     else { var u = S.localUsers.find(function (x) { return x.username === S.me; }); if (u) u.passHash = h; saveLocal(); }
     S.pass = h; sessionStorage.setItem('ld_sess', JSON.stringify({ me: S.me, pass: S.pass, role: S.role, fullName: S.fullName }));
+    S.defaultPass = false; $('passBanner').classList.add('hide');
+    sessionStorage.setItem('ld_sess', JSON.stringify({ me: S.me, pass: S.pass, role: S.role, fullName: S.fullName }));
     md.remove(); toast(t('passChanged'));
   };
 }
@@ -1361,11 +1610,11 @@ document.querySelectorAll('.langs button').forEach(function (b) { b.onclick = fu
 document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { if (S.dirty && (CUR === 'pay' || CUR === 'att') && !confirm('Chưa lưu / Unsaved — tiếp tục?')) return; S.dirty = false; showTab(b.dataset.t); }; });
 $('lgBtn').onclick = doLogin; $('lgPass').onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
 $('btnLogout').onclick = logout; $('btnPass').onclick = changePass;
-['dMonth'].forEach(function (id) { $(id).onchange = renderDash; });
+['dMonth'].forEach(function (id) { $(id).onchange = async function () { await ensureMonth(this.value); renderDash(); }; });
 document.querySelector('[data-act=reload]').onclick = async function () { try { await reloadAll(); setConn(online() ? 'ok' : 'local'); toast('OK'); } catch (e) { setConn('err'); toast(e.message, true); } render(); };
-['pMonth', 'pType'].forEach(function (id) { $(id).onchange = function () { PSEL = {}; renderPay(); }; }); $('pSearch').oninput = renderPay;
+['pMonth', 'pType'].forEach(function (id) { $(id).onchange = async function () { if (S.dirty && !confirm(t('unsavedAtt') + ' — OK?')) { renderPay(); return; } S.dirty = false; PSEL = {}; await ensureMonth($('pMonth').value); renderPay(); }; }); $('pSearch').oninput = renderPay;
 document.querySelectorAll('#aTypeSeg button').forEach(function (b) { b.onclick = function () { if (AST.dirty && !confirm(t('unsavedAtt') + ' — OK?')) return; AST.dirty = false; S.dirty = false; $('aType').value = b.dataset.ty; renderAtt(); }; });
-['aMonth'].forEach(function (id) { $(id).onchange = function () { if (AST.dirty && !confirm(t('unsavedAtt') + ' — OK?')) return; AST.dirty = false; S.dirty = false; renderAtt(); }; });
+['aMonth'].forEach(function (id) { $(id).onchange = async function () { if (AST.dirty && !confirm(t('unsavedAtt') + ' — OK?')) return; AST.dirty = false; S.dirty = false; await ensureMonth(this.value); renderAtt(); }; });
 document.querySelectorAll('#aMode button').forEach(function (b) { b.onclick = function () { AST.mode = b.dataset.m; localStorage.setItem('ld_amode', AST.mode); renderAtt(); }; });
 $('aSave').onclick = function () { saveAtt($('aMonth').value, $('aType').value).then(renderAtt); };
 $('aAllIn').onclick = function () {
@@ -1380,13 +1629,13 @@ $('pImport').onclick = importDialog; $('pAdd').onclick = addLine;
 $('pSave').onclick = async function () { var m = $('pMonth').value; await saveMonth(m, ['DUMEZ', 'WEEKEND']); renderPay(); };
 $('pApprove').onclick = function () { approve(true); }; $('pUnapprove').onclick = function () { approve(false); };
 $('pPrint').onclick = function () { var m = $('pMonth').value, ty = $('pType').value; printRequest(m, S.lines.filter(function (l) { return l.month === m && (!ty || l.type === ty); })); };
-['bMonth', 'bType', 'bStatus', 'bMethod'].forEach(function (id) { $(id).onchange = function () { BSEL = {}; renderBank(); }; });
+['bMonth', 'bType', 'bStatus', 'bMethod'].forEach(function (id) { $(id).onchange = async function () { BSEL = {}; await ensureMonth($('bMonth').value); renderBank(); }; });
 $('bPaid').onclick = function () { markPaid(Object.keys(BSEL).filter(function (k) { return BSEL[k]; }), true); };
 $('bUnpaid').onclick = function () { markPaid(Object.keys(BSEL).filter(function (k) { return BSEL[k]; }), false); };
 $('bExport').onclick = exportBank;
 $('bPrint').onclick = function () { printRequest($('bMonth').value, bankLines()); };
 $('wSearch').oninput = renderWorkers; $('wFilter').onchange = renderWorkers; $('wAdd').onclick = function () { editWorker(null); }; $('wExport').onclick = exportWorkers;
-['hYear', 'hType'].forEach(function (id) { $(id).onchange = renderHist; }); $('hSearch').oninput = renderHist; $('hExport').onclick = exportHist;
+['hYear', 'hType'].forEach(function (id) { $(id).onchange = async function () { await ensureMonth($('hYear').value + '-01'); renderHist(); }; }); $('hSearch').oninput = renderHist; $('hExport').onclick = exportHist;
 $('sUrlSave').onclick = async function () {
   var u = $('sUrl').value.trim();
   if (!S.url && u) { try { localStorage.setItem(LS + '_offline', localStorage.getItem(LS) || '{}'); } catch (e) {} }
@@ -1415,6 +1664,17 @@ $('sRuleSave').onclick = async function () {
   if (online()) { try { await api('saveSettings', { settings: S.settings }); toast(t('saved')); } catch (e) { toast(t('errSave') + e.message, true); } } else toast(t('savedLocal'));
 };
 $('uAdd').onclick = function () { editUser(null); };
+document.addEventListener('click', function (e) {
+  var mb = e.target.closest('[data-more]');
+  document.querySelectorAll('.more.open').forEach(function (x) { if (!mb || x !== mb.parentNode) x.classList.remove('open'); });
+  if (mb) mb.parentNode.classList.toggle('open');
+  else if (e.target.closest('.menu .btn')) e.target.closest('.more').classList.remove('open');
+  var ub = e.target.closest('#userBtn');
+  if (ub) $('whoBox').classList.toggle('open'); else if (!e.target.closest('.udrop') || e.target.closest('.udrop button')) $('whoBox').classList.remove('open');
+});
+$('bnPass').onclick = changePass; $('bnClose').onclick = function () { sessionStorage.setItem('ld_bnx', '1'); $('passBanner').classList.add('hide'); };
+$('pCols').onclick = function () { S.showAllCols = !S.showAllCols; renderPay(); };
+$('wQuick').onclick = function () { quickAccounts(); };
 window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ======================= BOOT ======================= */
@@ -1426,10 +1686,12 @@ setConn(S.url ? 'ok' : 'local');
   var ss = JSON.parse(sessionStorage.getItem('ld_sess') || 'null');
   if (!ss) return;
   Object.assign(S, ss);
-  try { await reloadAll(); setConn(online() ? 'ok' : 'local'); }
-  catch (e) { loadLocal(); fixTypes(); setConn('err'); }
-  if (!online()) { S.users = S.localUsers; }
-  enterApp();
+  // 1) hiện ngay dữ liệu đã lưu trên máy  2) đồng bộ Google Sheet ở phía sau
+  loadLocal(); fixTypes();
+  if (!online()) { S.users = S.localUsers; setConn('local'); enterApp(); return; }
+  setConn('ok'); enterApp();
+  try { await reloadAll(); setConn('ok'); if (!S.dirty && !AST.dirty && !document.querySelector('.modal')) render(); }
+  catch (e) { setConn('err'); if (e.message === 'AUTH') logout(); }
 })();
 </script>
 </body>
