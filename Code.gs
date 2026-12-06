@@ -38,7 +38,7 @@ function setup() {
   Object.keys(COLS).forEach(function (n) {
     var sh = ss.getSheetByName(n) || ss.insertSheet(n);
     if (sh.getLastRow() === 0) {
-      sh.getRange(1, 1, 1, COLS[n].length).setValues([COLS[n]]).setFontWeight('bold').setBackground('#0f3d56').setFontColor('#fff');
+      sh.getRange(1, 1, 1, COLS[n].length).setValues([COLS[n]]).setFontWeight('bold').setBackground('#c2410c').setFontColor('#fff');
       sh.setFrozenRows(1);
     }
   });
@@ -62,7 +62,7 @@ function ensure_() {
   Object.keys(COLS).forEach(function (n) {
     if (!ss.getSheetByName(n)) {
       var sh = ss.insertSheet(n);
-      sh.getRange(1, 1, 1, COLS[n].length).setValues([COLS[n]]).setFontWeight('bold').setBackground('#0f3d56').setFontColor('#fff');
+      sh.getRange(1, 1, 1, COLS[n].length).setValues([COLS[n]]).setFontWeight('bold').setBackground('#c2410c').setFontColor('#fff');
       sh.setFrozenRows(1);
     }
   });
