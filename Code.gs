@@ -86,10 +86,19 @@ function sha256_(s) {
   return b.map(function (x) { return ('0' + (x & 0xff).toString(16)).slice(-2); }).join('');
 }
 
+var UI_URL = 'https://raw.githubusercontent.com/luuducthang2027-bit/luongDumez/main/index.html';
+
 function doGet(e) {
   if (e && e.parameter && e.parameter.ping) return json_({ ok: true, app: 'luong-dumez', time: new Date().toISOString() });
-  // Phát giao diện web app (file HTML tên "index" trong dự án Apps Script)
-  return HtmlService.createHtmlOutputFromFile('index')
+  // Giao diện: tự lấy bản mới nhất từ GitHub (cập nhật tự động); lỗi mạng → dùng file "index" trong dự án
+  var out;
+  try {
+    var r = UrlFetchApp.fetch(UI_URL + '?t=' + Date.now(), { muteHttpExceptions: true });
+    var html = r.getResponseCode() === 200 ? r.getContentText('UTF-8') : '';
+    if (html.indexOf('<html') < 0) throw new Error('bad ui');
+    out = HtmlService.createHtmlOutput(html);
+  } catch (err) { out = HtmlService.createHtmlOutputFromFile('index'); }
+  return out
     .setTitle('Dumez Workers Payroll')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
