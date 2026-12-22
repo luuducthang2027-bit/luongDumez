@@ -450,7 +450,7 @@ nav button .lb-s{display:none}
           <label data-i="jobTypeHTLbl"></label><input type="text" id="sJobHT">
           <label data-i="signPlaceLbl"></label><input type="text" id="sPlace">
           <label data-i="payAfterLbl"></label><input type="number" min="0" id="sPayAfter">
-          <label data-i="rTimesLbl"></label><input type="text" id="sRollTimes" placeholder="08:00,13:30,17:00">
+          <label data-i="rTimesLbl"></label><input type="text" id="sRollTimes" placeholder="07:50,13:30,17:00">
           <label data-i="rGraceLbl"></label><input type="number" min="0" id="sRollGrace">
           <label data-i="rLockLbl"></label><input type="number" min="1" id="sRollLock">
           <label data-i="cashOnlyLbl"></label><input type="checkbox" id="sCashOnly" style="justify-self:start;width:18px;height:18px">
@@ -711,7 +711,7 @@ function applyI18n() {
 
 /* ======================= STATE / STORAGE ======================= */
 var LS = 'luongDumez_v1';
-var DEF_SETTINGS = { rateDUMEZ: 830, rateWEEKEND: 1650, weekendMult: 1.5, cashOnly: true, payCycle: 'M', hirerName: 'Wyselanda ST HILAIRE', hirerPhone: '509 5544-4586', jobType: 'Thuê nhân công vận chuyển hàng hoá', jobTypeHT: 'Chaje, dechaje ak transpòte machandiz', signPlace: 'Port-au-Prince', payAfterDays: 7, rollTimes: '08:00,13:30,17:00', rollGrace: 10, rollLockDays: 2, otRate: 150, company: 'NATCOM S.A. — PHÒNG QUẢN LÝ TÀI SẢN', signers: 'ASSET DEPT, HR DEPT, ACCOUNTING, CTO' };
+var DEF_SETTINGS = { rateDUMEZ: 830, rateWEEKEND: 1650, weekendMult: 1.5, cashOnly: true, payCycle: 'M', hirerName: 'Wyselanda ST HILAIRE', hirerPhone: '509 5544-4586', jobType: 'Thuê nhân công vận chuyển hàng hoá', jobTypeHT: 'Chaje, dechaje ak transpòte machandiz', signPlace: 'Port-au-Prince', payAfterDays: 7, rollTimes: '07:50,13:30,17:00', rollGrace: 0, rollLockDays: 2, otRate: 150, company: 'NATCOM S.A. — PHÒNG QUẢN LÝ TÀI SẢN', signers: 'ASSET DEPT, HR DEPT, ACCOUNTING, CTO' };
 var S = { workers: [], lines: [], att: [], users: [], settings: Object.assign({}, DEF_SETTINGS), me: null, role: null, url: localStorage.getItem('ld_url') || 'https://script.google.com/macros/s/AKfycby52Ux7yjOn5fLYlFN36CgI5KRNAzPlL9QIWaLBkyO_gAEnvsr1Yqrp6i0iUpgv18wV/exec' };
 var METHODS = ['NatCash', 'MonCash', 'Bank', 'Cash'];
 var MCOL = { NatCash: '#ea580c', MonCash: '#c23b32', Bank: '#2a64b5', Cash: '#6b7b86', '': '#b9c3ca' };
@@ -1368,8 +1368,8 @@ function renderAttDay(m, ty, W, ed) {
 /* ======================= ĐIỂM DANH GIỜ (giờ cấu hình trong Cài đặt) ======================= */
 var RCYC = ['', 'P', 'L', 'E', 'A'];
 var RST = { mode: 'day', date: '', month: '', group: '', q: '', timer: null, pend: {} };
-function rSes() { var tm = (S.settings.rollTimes || '08:00,13:30,17:00').split(',').map(function (x) { return x.trim(); }); return [['s1', 't1', tm[0] || '08:00'], ['s2', 't2', tm[1] || '13:30'], ['s3', 't3', tm[2] || '17:00']]; }
-function rGrace() { return S.settings.rollGrace != null && S.settings.rollGrace !== '' ? +S.settings.rollGrace : 10; }
+function rSes() { var tm = (S.settings.rollTimes || '07:50,13:30,17:00').split(',').map(function (x) { return x.trim(); }); return [['s1', 't1', tm[0] || '07:50'], ['s2', 't2', tm[1] || '13:30'], ['s3', 't3', tm[2] || '17:00']]; }
+function rGrace() { return S.settings.rollGrace != null && S.settings.rollGrace !== '' ? +S.settings.rollGrace : 0; }
 function hm2m(s) { var p = String(s || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
 function htNow() { var x = new Date().toLocaleString('sv-SE', { timeZone: 'America/Port-au-Prince' }); return { date: x.slice(0, 10), time: x.slice(11, 16) }; }
 function addDays(ds, n) { var d = new Date(ds + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
@@ -2185,7 +2185,7 @@ function renderSet() {
   $('sUrl').value = S.url;
   $('sRateD').value = S.settings.rateDUMEZ; $('sRateW').value = S.settings.rateWEEKEND; $('sMult').value = S.settings.weekendMult; $('sOt').value = S.settings.otRate;
   $('sCompany').value = S.settings.company; $('sCashOnly').checked = cashOnly();
-  fillSel($('sCycle'), [['M', t('perM')], ['H', t('perH')], ['W', t('perW')]], S.settings.payCycle || 'M'); $('sHirer').value = S.settings.hirerName || ''; $('sHirerPh').value = S.settings.hirerPhone || ''; $('sJob').value = S.settings.jobType || ''; $('sJobHT').value = S.settings.jobTypeHT || ''; $('sPlace').value = S.settings.signPlace || ''; $('sPayAfter').value = S.settings.payAfterDays != null ? S.settings.payAfterDays : 7; $('sRollTimes').value = S.settings.rollTimes || '08:00,13:30,17:00'; $('sRollGrace').value = rGrace(); $('sRollLock').value = S.settings.rollLockDays != null && S.settings.rollLockDays !== '' ? S.settings.rollLockDays : 2; $('sSigners').value = S.settings.signers;
+  fillSel($('sCycle'), [['M', t('perM')], ['H', t('perH')], ['W', t('perW')]], S.settings.payCycle || 'M'); $('sHirer').value = S.settings.hirerName || ''; $('sHirerPh').value = S.settings.hirerPhone || ''; $('sJob').value = S.settings.jobType || ''; $('sJobHT').value = S.settings.jobTypeHT || ''; $('sPlace').value = S.settings.signPlace || ''; $('sPayAfter').value = S.settings.payAfterDays != null ? S.settings.payAfterDays : 7; $('sRollTimes').value = S.settings.rollTimes || '07:50,13:30,17:00'; $('sRollGrace').value = rGrace(); $('sRollLock').value = S.settings.rollLockDays != null && S.settings.rollLockDays !== '' ? S.settings.rollLockDays : 2; $('sSigners').value = S.settings.signers;
   if (!isAdmin()) return;
   var U = online() ? S.users : (S.localUsers || []);
   $('uTable').innerHTML = '<thead><tr><th>' + t('username') + '</th><th>' + t('fullName') + '</th><th>' + t('role') + '</th><th>' + t('active') + '</th><th></th></tr></thead><tbody>' + U.map(function (u) { return '<tr><td><b>' + esc(u.username) + '</b></td><td>' + esc(u.fullName || '') + '</td><td>' + esc(u.role) + '</td><td>' + (String(u.active) === 'false' ? '✕' : '✓') + '</td><td><button class="btn sm" data-eu="' + esc(u.username) + '">' + t('edit') + '</button></td></tr>'; }).join('') + '</tbody>';
@@ -2282,7 +2282,7 @@ $('sPush').onclick = async function () {
 };
 $('sRuleSave').onclick = async function () {
   S.settings.rateDUMEZ = +$('sRateD').value || 0; S.settings.rateWEEKEND = +$('sRateW').value || 0; S.settings.weekendMult = +$('sMult').value || 1.5; S.settings.otRate = +$('sOt').value || 0;
-  S.settings.company = $('sCompany').value; S.settings.cashOnly = $('sCashOnly').checked; S.settings.payCycle = $('sCycle').value; S.settings.hirerName = $('sHirer').value.trim(); S.settings.hirerPhone = $('sHirerPh').value.trim(); S.settings.jobType = $('sJob').value.trim(); S.settings.jobTypeHT = $('sJobHT').value.trim(); S.settings.signPlace = $('sPlace').value.trim(); S.settings.payAfterDays = Math.max(0, +$('sPayAfter').value || 0); var rtm = $('sRollTimes').value.split(',').map(function (x) { var m2 = x.trim().match(/^(\d{1,2})[:h](\d{2})$/); return m2 ? pad(+m2[1]) + ':' + m2[2] : ''; }).filter(Boolean); S.settings.rollTimes = rtm.length === 3 ? rtm.join(',') : '08:00,13:30,17:00'; S.settings.rollGrace = Math.max(0, +$('sRollGrace').value || 0); S.settings.rollLockDays = Math.max(1, +$('sRollLock').value || 2); S.settings.signers = $('sSigners').value;
+  S.settings.company = $('sCompany').value; S.settings.cashOnly = $('sCashOnly').checked; S.settings.payCycle = $('sCycle').value; S.settings.hirerName = $('sHirer').value.trim(); S.settings.hirerPhone = $('sHirerPh').value.trim(); S.settings.jobType = $('sJob').value.trim(); S.settings.jobTypeHT = $('sJobHT').value.trim(); S.settings.signPlace = $('sPlace').value.trim(); S.settings.payAfterDays = Math.max(0, +$('sPayAfter').value || 0); var rtm = $('sRollTimes').value.split(',').map(function (x) { var m2 = x.trim().match(/^(\d{1,2})[:h](\d{2})$/); return m2 ? pad(+m2[1]) + ':' + m2[2] : ''; }).filter(Boolean); S.settings.rollTimes = rtm.length === 3 ? rtm.join(',') : '07:50,13:30,17:00'; S.settings.rollGrace = Math.max(0, +$('sRollGrace').value || 0); S.settings.rollLockDays = Math.max(1, +$('sRollLock').value || 2); S.settings.signers = $('sSigners').value;
   saveLocal();
   if (online()) { try { await api('saveSettings', { settings: S.settings }); toast(t('saved')); } catch (e) { toast(t('errSave') + e.message, true); } } else toast(t('savedLocal'));
 };
