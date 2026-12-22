@@ -1358,7 +1358,7 @@ function rollRoster(date) {
   var g = RST.group, have = {};
   (S.roll || []).forEach(function (r) { if (date ? r.date === date : r.month === RST.month) have[r.workerId] = 1; });
   return S.workers.filter(function (w) {
-    var gg = w.group || 'WORKER'; if (gg !== 'EMP' && gg !== 'WORKER') return false;
+    if ((w.group || 'WORKER') === 'OUTSRC') return false; // EMP = nhân viên; WORKER + STAFF (T7–CN) = công nhân
     if (g && rGrp(w) !== g) return false;
     return w.active || have[w.id];
   }).sort(function (a, b) { return (rGrp(a) === 'EMP' ? 0 : 1) - (rGrp(b) === 'EMP' ? 0 : 1) || (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name); });
