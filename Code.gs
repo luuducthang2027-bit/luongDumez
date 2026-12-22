@@ -60,7 +60,7 @@ function setup() {
 /* tạo sheet còn thiếu + đổi tài khoản ketoan cũ -> account/account123 */
 function ensure_() {
   var cache = CacheService.getScriptCache();
-  if (cache.get('ensure_v6')) return;
+  if (cache.get('ensure_v7')) return;
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss.getSheetByName(SH.USERS)) { setup(); return; }
   Object.keys(COLS).forEach(function (n) {
@@ -80,7 +80,14 @@ function ensure_() {
     if (!findRow_(SH.USERS, 'username', 'pedro')) append_(SH.USERS, { username: 'pedro', passHash: sha256_('pedro123'), role: 'chamcong_t7', fullName: 'Pedro', active: true });
     props.setProperty('mig_pedro', '1');
   }
-  cache.put('ensure_v6', '1', 21600);
+  if (!props.getProperty('mig_emp6')) { // 6 nhân viên điểm danh giờ (nhóm EMP, không vào bảng lương)
+    var have = {}; read_(SH.WORKERS).forEach(function (w) { have[String(w.name).trim().toLowerCase()] = 1; });
+    ['Djimitry St Ange', 'Renald JEAN', 'Jeffrey Alexander Fanfan', 'JEAN ONAL SAINT-FORT', 'Jameson GERNIS', 'POLO FAET'].forEach(function (nm, i) {
+      if (!have[nm.toLowerCase()]) append_(SH.WORKERS, { id: 'E' + Date.now().toString(36) + i, name: nm, group: 'EMP', active: true, updatedAt: new Date().toISOString() });
+    });
+    props.setProperty('mig_emp6', '1');
+  }
+  cache.put('ensure_v7', '1', 21600);
 }
 
 function sha256_(s) {
