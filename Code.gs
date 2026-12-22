@@ -19,7 +19,8 @@ var SH = {
   LOG: 'NhatKy',
   ATT: 'DiemDanh',
   ATT_WE: 'LamT7CN',
-  ATT_OUT: 'ThueNgoai'
+  ATT_OUT: 'ThueNgoai',
+  ROLL: 'DiemDanhGio'
 };
 var COLS = {
   NhanVien: ['id', 'name', 'aliases', 'group', 'status', 'phone', 'empId', 'idNo', 'address', 'rate', 'weekendRate', 'crew', 'hireDate', 'payMethod', 'bank', 'account', 'accountName', 'active', 'note', 'updatedAt'],
@@ -30,10 +31,11 @@ var COLS = {
   NhatKy: ['time', 'user', 'action', 'detail'],
   DiemDanh: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy'],
   LamT7CN: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy'],
-  ThueNgoai: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy']
+  ThueNgoai: ['id', 'month', 'type', 'workerId', 'name', 'marks', 'otMarks', 'total', 'otTotal', 'updatedAt', 'updatedBy'],
+  DiemDanhGio: ['id', 'date', 'month', 'workerId', 'name', 'group', 's1', 't1', 's2', 't2', 's3', 't3', 'note', 'updatedAt', 'updatedBy']
 };
 
-var TEXT_COLS = ['idNo', 'hireDate', 'id', 'month', 'phone', 'account', 'empId', 'dayList', 'txRef', 'paidDate', 'passHash', 'workerId', 'username', 'key', 'value', 'approvedAt', 'updatedAt', 'marks', 'otMarks', 'receiptId', 'receiptAt'];
+var TEXT_COLS = ['idNo', 'hireDate', 'id', 'month', 'phone', 'account', 'empId', 'dayList', 'txRef', 'paidDate', 'passHash', 'workerId', 'username', 'key', 'value', 'approvedAt', 'updatedAt', 'marks', 'otMarks', 'receiptId', 'receiptAt', 'date', 't1', 't2', 't3', 's1', 's2', 's3'];
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -58,7 +60,7 @@ function setup() {
 /* tạo sheet còn thiếu + đổi tài khoản ketoan cũ -> account/account123 */
 function ensure_() {
   var cache = CacheService.getScriptCache();
-  if (cache.get('ensure_v5')) return;
+  if (cache.get('ensure_v6')) return;
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss.getSheetByName(SH.USERS)) { setup(); return; }
   Object.keys(COLS).forEach(function (n) {
@@ -78,7 +80,7 @@ function ensure_() {
     if (!findRow_(SH.USERS, 'username', 'pedro')) append_(SH.USERS, { username: 'pedro', passHash: sha256_('pedro123'), role: 'chamcong_t7', fullName: 'Pedro', active: true });
     props.setProperty('mig_pedro', '1');
   }
-  cache.put('ensure_v5', '1', 21600);
+  cache.put('ensure_v6', '1', 21600);
 }
 
 function sha256_(s) {
@@ -146,7 +148,8 @@ function handle_(req) {
         L0 = L0.filter(function (r) { return String(r.month) >= ss0; });
         A0 = A0.filter(function (r) { return String(r.month) >= ss0; });
       }
-      var out = { ok: true, role: me.role, workers: read_(SH.WORKERS), lines: L0, attendance: A0, months: mo, since: d.since || '', settings: settings_() };
+      var R0 = read_(SH.ROLL); if (d.since) R0 = R0.filter(function (r) { return String(r.month) >= String(d.since); });
+      var out = { ok: true, role: me.role, workers: read_(SH.WORKERS), lines: L0, attendance: A0, roll: R0, months: mo, since: d.since || '', settings: settings_() };
       if (me.role === 'admin') out.users = read_(SH.USERS).map(function (u) { return { username: u.username, role: u.role, fullName: u.fullName, active: u.active }; });
       return (out);
     }
@@ -197,6 +200,16 @@ function handle_(req) {
       var allA = read_(shA).filter(function (r) { return !(r.month === d.month && r.type === d.type); });
       writeAll_(shA, allA.concat(d.rows || []));
       log_(me.username, 'saveAttendance', d.month + ' ' + d.type + ' ' + (d.rows || []).length);
+      return ({ ok: true });
+    }
+    if (a === 'saveRoll') { // điểm danh theo giờ (8:00 · 13:30 · 17:00): admin + kế toán
+      if (!isEditor_(me)) return ({ ok: false, error: 'ROLE' });
+      var dt = String(d.date || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return ({ ok: false, error: 'DATE' });
+      var keepR = read_(SH.ROLL).filter(function (r) { return String(r.date) !== dt; });
+      var nowR = new Date().toISOString();
+      var rowsR = (d.rows || []).map(function (r) { r.date = dt; r.month = dt.slice(0, 7); r.id = dt + '|' + r.workerId; r.updatedAt = nowR; r.updatedBy = me.username; return r; });
+      writeAll_(SH.ROLL, keepR.concat(rowsR));
+      log_(me.username, 'saveRoll', dt + ' ' + rowsR.length);
       return ({ ok: true });
     }
     // kế toán (account) làm toàn bộ quy trình, trừ duyệt — admin là người duyệt
