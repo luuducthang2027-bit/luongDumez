@@ -751,16 +751,26 @@ async function api(action, data) {
   busy(true);
   try { return await api0(action, data); } finally { busy(false); }
 }
+function revKey(a, d) { return a === 'saveWorkers' ? 'W' : a === 'saveLines' ? 'L|' + d.month : a === 'saveAttendance' ? 'A|' + d.month + '|' + d.type : a === 'saveRoll' ? 'R|' + d.date : ''; }
 async function api0(action, data) {
+  var rk = revKey(action, data || {});
+  if (rk && S.revs) data = Object.assign({}, data, { rev: S.revs[rk] || '' }); // máy chủ từ chối nếu người khác vừa sửa phần này
+  var j = await api1(action, data);
+  if (j.revs) S.revs = action === 'load' ? j.revs : Object.assign(S.revs || {}, j.revs);
+  return j;
+}
+function apiErr(e) { return e === 'CONFLICT' ? ({ vi: 'Người khác vừa sửa phần này. Bấm Tải lại rồi nhập lại để không ghi đè lên nhau.', ht: 'Yon lòt moun fèk chanje done sa yo. Peze Rechaje epi antre yo ankò.' }[LANG_()] || 'Someone else has just changed this data. Press Reload, then enter your change again.') : (e || 'ERR'); }
+function LANG_() { return document.documentElement.lang || 'en'; }
+async function api1(action, data) {
   if (GAS) {
     var body = JSON.stringify({ action: action, user: S.me, pass: S.pass, data: data || {} });
     var j0 = await new Promise(function (res, rej) { google.script.run.withSuccessHandler(function (x) { res(JSON.parse(x)); }).withFailureHandler(rej).apiCall(body); });
-    if (!j0.ok) throw new Error(j0.error || 'ERR');
+    if (!j0.ok) throw new Error(apiErr(j0.error));
     return j0;
   }
   var r = await fetch(S.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, user: S.me, pass: S.pass, data: data || {} }), redirect: 'follow' });
   var j = await r.json();
-  if (!j.ok) throw new Error(j.error || 'ERR');
+  if (!j.ok) throw new Error(apiErr(j.error));
   return j;
 }
 function online() { return !!(GAS || S.url); }
