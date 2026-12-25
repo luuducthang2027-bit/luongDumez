@@ -7,8 +7,8 @@
  *       Thực thi dưới dạng: Tôi | Người có quyền truy cập: Bất kỳ ai
  *  4. Tạo thêm file HTML tên "index" (Tệp → + → HTML) → dán toàn bộ nội dung index.html vào
  *  5. Triển khai lại → mở URL /exec là dùng được tool (chạy trên script.google.com, không bị cảnh báo)
- * Tài khoản mặc định: admin / admin123  và  account / account123 (kế toán)  — đổi ngay sau khi đăng nhập
- * Quyền: admin | account (kế toán) | chamcong (chỉ điểm danh) | chamcong_t7 (chỉ điểm danh thứ 7–CN, vd pedro/pedro123) | xem
+ * Tài khoản ban đầu: admin, account (kế toán), pedro. Mật khẩu sinh ngẫu nhiên, xem ở Nhật ký thực thi khi chạy setup().
+ * Quyền: admin | account (kế toán) | chamcong (chỉ điểm danh) | chamcong_t7 (chỉ điểm danh thứ 7–CN, vd pedro) | xem
  */
 
 var SH = {
@@ -48,9 +48,9 @@ function setup() {
   });
   var us = ss.getSheetByName(SH.USERS);
   if (us.getLastRow() < 2) {
-    us.appendRow(['admin', sha256_('admin123'), 'admin', 'Quản trị (Phòng QLTS)', true]);
-    us.appendRow(['account', sha256_('account123'), 'account', 'Accounting', true]);
-    us.appendRow(['pedro', sha256_('pedro123'), 'chamcong_t7', 'Pedro', true]);
+    us.appendRow(['admin', firstPass_('admin'), 'admin', 'Quản trị (Phòng QLTS)', true]);
+    us.appendRow(['account', firstPass_('account'), 'account', 'Accounting', true]);
+    us.appendRow(['pedro', firstPass_('pedro'), 'chamcong_t7', 'Pedro', true]);
   }
   var d = ss.getSheetByName('Sheet1') || ss.getSheetByName('Trang tính1');
   if (d && ss.getSheets().length > 1 && d.getLastRow() === 0) ss.deleteSheet(d);
@@ -73,11 +73,11 @@ function ensure_() {
   var props = PropertiesService.getScriptProperties();
   if (!props.getProperty('mig_account')) {
     if (findRow_(SH.USERS, 'username', 'ketoan') && !findRow_(SH.USERS, 'username', 'account'))
-      updateWhere_(SH.USERS, 'username', 'ketoan', { username: 'account', passHash: sha256_('account123'), role: 'account', fullName: 'Accounting' });
+      updateWhere_(SH.USERS, 'username', 'ketoan', { username: 'account', passHash: firstPass_('account'), role: 'account', fullName: 'Accounting' });
     props.setProperty('mig_account', '1');
   }
   if (!props.getProperty('mig_pedro')) {
-    if (!findRow_(SH.USERS, 'username', 'pedro')) append_(SH.USERS, { username: 'pedro', passHash: sha256_('pedro123'), role: 'chamcong_t7', fullName: 'Pedro', active: true });
+    if (!findRow_(SH.USERS, 'username', 'pedro')) append_(SH.USERS, { username: 'pedro', passHash: firstPass_('pedro'), role: 'chamcong_t7', fullName: 'Pedro', active: true });
     props.setProperty('mig_pedro', '1');
   }
   if (!props.getProperty('mig_emp6')) { // 6 nhân viên điểm danh giờ (nhóm EMP, không vào bảng lương)
@@ -90,6 +90,11 @@ function ensure_() {
   cache.put('ensure_v7', '1', 21600);
 }
 
+function firstPass_(name) {
+  var p = 'Nc' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+  Logger.log('Mật khẩu ban đầu của ' + name + ': ' + p);
+  return sha256_(p);
+}
 function sha256_(s) {
   var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8);
   return b.map(function (x) { return ('0' + (x & 0xff).toString(16)).slice(-2); }).join('');
@@ -136,8 +141,12 @@ function run_(req) {
 }
 
 function handle_(req) {
+    // Sai 10 lần thì khóa tài khoản đó 15 phút
+    var fc = CacheService.getScriptCache(), fk = 'f_' + String(req.user || '').toLowerCase().slice(0, 40), fails = Number(fc.get(fk) || 0);
+    if (fails >= 10) return ({ ok: false, error: 'AUTH' });
     var me = auth_(req.user, req.pass);
-    if (!me) return ({ ok: false, error: 'AUTH' });
+    if (!me) { fc.put(fk, String(fails + 1), 900); return ({ ok: false, error: 'AUTH' }); }
+    if (fails) fc.remove(fk);
     var a = req.action, d = req.data || {};
     if (a === 'login') return ({ ok: true, role: me.role, fullName: me.fullName });
     if (a === 'load' && (me.role === 'chamcong' || me.role === 'chamcong_t7')) { // chỉ thấy tên nhân công + điểm danh
@@ -180,6 +189,8 @@ function handle_(req) {
     if (a === 'uploadReceipt' || a === 'removeReceipt' || a === 'getReceipt') {
       if (me.role !== 'admin' && me.role !== 'account' && me.role !== 'ketoan') return ({ ok: false, error: 'ROLE' });
       if (a === 'getReceipt') {
+        // chỉ mở đúng ảnh phiếu ký đang gắn với một dòng lương, không mở file Drive bất kỳ
+        if (!d.fileId || !read_(SH.LINES).some(function (l) { return String(l.receiptId) === String(d.fileId); })) return ({ ok: false, error: 'FILE' });
         var fb = DriveApp.getFileById(d.fileId).getBlob();
         return ({ ok: true, dataUrl: 'data:' + fb.getContentType() + ';base64,' + Utilities.base64Encode(fb.getBytes()) });
       }
