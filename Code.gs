@@ -356,6 +356,7 @@ function handle_(req) {
       if (ex) updateWhere_(SH.USERS, 'username', ex.username, patch);
       else { if (!u.passHash) return ({ ok: false, error: 'PASS' }); patch.lastLogin = ''; append_(SH.USERS, patch); }
       if (ex && (u.passHash || ex.role !== u.role || String(ex.active) !== String(act))) bumpSv_(ex.username); // đổi quyền/khoá → đăng xuất ngay
+      fc.remove('f_' + uname.toLowerCase()); // admin lưu tài khoản = mở khoá đăng nhập sai nhiều lần
       log_(me.username, 'saveUser', uname + ' ' + u.role + (act ? '' : ' (khoá)') + (u.passHash ? ' đặt lại mật khẩu' : ''));
       return ({ ok: true });
     }
