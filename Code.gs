@@ -351,7 +351,7 @@ function handle_(req) {
       var patch = { username: ex ? ex.username : uname, role: u.role, fullName: String(u.fullName || '').slice(0, 80), active: act };
       if (u.passHash) {
         if (!/^[0-9a-f]{64}$/.test(String(u.passHash)) || isWeak_(u.passHash)) return ({ ok: false, error: 'WEAKPASS' });
-        patch.passHash = hashStore_(u.passHash); patch.mustChange = true; // mật khẩu do admin đặt: người dùng phải tự đổi lần đầu
+        patch.passHash = hashStore_(u.passHash); patch.mustChange = u.forceChange === true; // admin chọn có bắt đổi ở lần đăng nhập đầu hay không
       }
       if (ex) updateWhere_(SH.USERS, 'username', ex.username, patch);
       else { if (!u.passHash) return ({ ok: false, error: 'PASS' }); patch.lastLogin = ''; append_(SH.USERS, patch); }
