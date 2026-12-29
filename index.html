@@ -712,7 +712,7 @@ function applyI18n() {
 
 /* ======================= STATE / STORAGE ======================= */
 var LS = 'luongDumez_v1';
-var DEF_SETTINGS = { rateDUMEZ: 830, rateWEEKEND: 1650, weekendMult: 1.5, cashOnly: true, payCycle: 'M', hirerName: '', hirerPhone: '', // lưu trong Google Sheet (Cài đặt), không để trong code công khai jobType: 'Thuê nhân công vận chuyển hàng hoá', jobTypeHT: 'Chaje, dechaje ak transpòte machandiz', signPlace: 'Port-au-Prince', payAfterDays: 7, rollTimes: '07:50,13:30,17:00', rollGrace: 0, rollLockDays: 2, otRate: 150, company: 'NATCOM S.A. — PHÒNG QUẢN LÝ TÀI SẢN', signers: 'ASSET DEPT, HR DEPT, ACCOUNTING, CTO' };
+var DEF_SETTINGS = { rateDUMEZ: 830, rateWEEKEND: 1650, weekendMult: 1.5, cashOnly: true, payCycle: 'M', hirerName: '', hirerPhone: '', /* lưu trong Google Sheet (Cài đặt), không để trong code công khai */ jobType: 'Thuê nhân công vận chuyển hàng hoá', jobTypeHT: 'Chaje, dechaje ak transpòte machandiz', signPlace: 'Port-au-Prince', payAfterDays: 7, rollTimes: '07:50,13:30,17:00', rollGrace: 0, rollLockDays: 2, otRate: 150, company: 'NATCOM S.A. — PHÒNG QUẢN LÝ TÀI SẢN', signers: 'ASSET DEPT, HR DEPT, ACCOUNTING, CTO' };
 var S = { workers: [], lines: [], att: [], users: [], settings: Object.assign({}, DEF_SETTINGS), me: null, role: null, url: 'https://script.google.com/macros/s/AKfycby52Ux7yjOn5fLYlFN36CgI5KRNAzPlL9QIWaLBkyO_gAEnvsr1Yqrp6i0iUpgv18wV/exec', token: null };
 var METHODS = ['NatCash', 'MonCash', 'Bank', 'Cash'];
 var MCOL = { NatCash: '#ea580c', MonCash: '#c23b32', Bank: '#2a64b5', Cash: '#6b7b86', '': '#b9c3ca' };
