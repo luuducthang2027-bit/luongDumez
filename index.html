@@ -2,6 +2,7 @@
 <html lang="en" data-q="luong">
 <head>
 <meta charset="UTF-8">
+<script src="/assethome/xlsx-en.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Trả lương nhân công Dumez</title>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
@@ -2344,5 +2345,6 @@ try { localStorage.removeItem(LS); localStorage.removeItem(LS + '_offline'); loc
   catch (e) { setConn('err'); if (e.message !== 'SESSION') { $('lgMsg').textContent = t('connErr') + ': ' + e.message; } }
 })();
 </script>
+<script>if(window.XLEN){XLEN.dict(I18N.vi,I18N.en)}</script>
 </body>
 </html>
