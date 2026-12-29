@@ -888,6 +888,12 @@ async function doLogin() {
   } finally { $('lgBtn').disabled = false; }
   enterApp();
 }
+/* Đăng nhập 1 lần từ AssetHome: máy chủ kiểm tra phiên trang chủ, không cần mật khẩu tool */
+window.qltsSSO = async function (pt) {
+  var j = await api1('ssoLogin', { portalToken: pt });
+  S.me = j.user; S.token = j.token; S.role = j.role; S.fullName = j.fullName; S.mustChange = false; saveSess();
+  await reloadAll(); setConn('ok'); enterApp();
+};
 function enterShell() { $('loginView').classList.add('hide'); }
 async function reloadAll() {
   if (!online()) { loadLocal(); fixTypes(); return; }

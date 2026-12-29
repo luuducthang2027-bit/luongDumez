@@ -201,6 +201,16 @@ function handle_(req) {
       log_(u.username, 'login', must ? 'phải đổi mật khẩu' : '');
       return ({ ok: true, token: newSession_(u), role: u.role, fullName: u.fullName, mustChange: must });
     }
+    if (a === 'ssoLogin') { // Đăng nhập 1 lần từ AssetHome: tool chỉ dành cho admin trang chủ, hoặc người có tài khoản tool trùng tên đăng nhập
+      var q = qltsUser_(d.portalToken, 'luong'); if (!q) return ({ ok: false, error: 'SSO' });
+      var us2 = read_(SH.USERS).filter(function (x) { return String(x.active) !== 'false'; }), u2 = null;
+      us2.forEach(function (x) { if (!u2 && String(x.username).toLowerCase() === q.user) u2 = x; });
+      if (!u2 && q.role === 'admin') us2.forEach(function (x) { if (!u2 && x.role === 'admin') u2 = x; });
+      if (!u2) { log_(q.user, 'ssoFail', 'không có tài khoản tool'); return ({ ok: false, error: 'SSO' }); }
+      updateWhere_(SH.USERS, 'username', u2.username, { lastLogin: new Date().toISOString() });
+      log_(u2.username, 'ssoLogin', 'AssetHome: ' + q.user);
+      return ({ ok: true, token: newSession_(u2), user: u2.username, role: u2.role, fullName: u2.fullName, mustChange: false });
+    }
     me = session_(req.token);
     if (!me) return ({ ok: false, error: 'SESSION' });
     if (a === 'logout') { fc.remove('S_' + req.token); return ({ ok: true }); }
@@ -437,3 +447,25 @@ function settings_() {
   var o = {}; read_(SH.SETTINGS).forEach(function (r) { try { o[r.key] = JSON.parse(r.value); } catch (e) { o[r.key] = r.value; } }); return o;
 }
 function log_(u, a, d) { try { append_(SH.LOG, { time: new Date().toISOString(), user: u, action: a, detail: String(d) }); } catch (e) {} }
+
+/* ===== Đăng nhập 1 lần qua AssetHome (29/12/2026) =====
+   Trang của tool gửi phiên đăng nhập trang chủ; máy chủ tự đọc Sheet "Home Web" (cùng tài khoản chủ)
+   để biết người đó là ai, có quyền tool này không. Không còn mật khẩu tool nào đi qua trình duyệt. */
+var QLTS_HOME_ID = '1pU9gkyYcVsawNL8U0Ck2kvjwCp6wwWr9C7cMMxWSodM';
+function qltsUser_(token, app) {
+  token = String(token || '');
+  if (token.length < 40 || token.length > 120) return null;
+  var c = CacheService.getScriptCache(), k = 'qu_' + token, raw = c.get(k), u = null;
+  if (raw) u = JSON.parse(raw);
+  else {
+    var ss = SpreadsheetApp.openById(QLTS_HOME_ID), s = ss.getSheetByName('Sessions').getDataRange().getValues(), name = '';
+    for (var i = 1; i < s.length; i++) if (s[i][0] === token && new Date(s[i][3]) > new Date()) { name = String(s[i][1]).toLowerCase(); break; }
+    if (!name) return null;
+    ss.getSheetByName('Users').getDataRange().getValues().slice(1).forEach(function (r) {
+      if (String(r[0]).toLowerCase() === name && !(r[7] === false || String(r[7]).toUpperCase() === 'FALSE')) u = { user: name, name: String(r[3] || name), role: String(r[4]), apps: String(r[5] || '') };
+    });
+    if (!u) return null;
+    c.put(k, JSON.stringify(u), 300);
+  }
+  return u.role === 'admin' || u.apps === '*' || u.apps.split(',').indexOf(app) >= 0 ? u : null;
+}
