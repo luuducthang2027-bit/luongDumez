@@ -1833,7 +1833,7 @@ async function viewReceipt(l) {
   try {
     var src = l.receiptData;
     if (!src && online()) { var j = await api('getReceipt', { fileId: l.receiptId }); src = j.dataUrl; }
-    md.querySelector('#rvImg').innerHTML = src ? '<img src="' + src + '" style="max-width:100%;border:1px solid var(--line);border-radius:8px">' : '—';
+    md.querySelector('#rvImg').innerHTML = src && /^data:image\/(?:jpeg|jpg|png|gif|webp);base64,/i.test(src) ? '<img src="' + esc(src) + '" style="max-width:100%;border:1px solid var(--line);border-radius:8px">' : '—';
   } catch (e) { md.querySelector('#rvImg').textContent = e.message; }
 }
 $('bRcptGroup').onclick = async function () {
@@ -1915,7 +1915,7 @@ async function payCash(ids) {
   var L = S.lines.filter(function (l) { return ids.indexOf(l.id) >= 0 && l.status === 'APPROVED'; });
   if (!L.length) return toast(t('selectFirst'), true);
   if (!(await confirmBox(t('cashQ', { n: L.length, amt: gds(sumBy(L, function (l) { return l.net; })) })))) return;
-  var today = new Date().toISOString().slice(0, 10);
+  var today = htNow().date;
   pickReceipt(L.map(function (l) { return l.id; }), async function () {
     var items = L.map(function (l) { return { id: l.id, status: 'PAID', txRef: l.txRef || 'CASH', paidDate: today, payMethod: 'Cash' }; });
     if (online()) await api('pay', { items: items });
@@ -1928,7 +1928,7 @@ async function markPaid(ids, on) {
   if (!ids.length) return toast(t('selectFirst'), true);
   var L = S.lines.filter(function (l) { return ids.indexOf(l.id) >= 0 && l.status === (on ? 'APPROVED' : 'PAID'); });
   if (!L.length) return toast(t('selectFirst'), true);
-  var today = new Date().toISOString().slice(0, 10), ref = '';
+  var today = htNow().date, ref = '';
   if (on) {
     var ok = await new Promise(function (res) {
       var noA = L.filter(function (l) { return !hasAcc(l); });
@@ -2292,7 +2292,7 @@ $('aAllIn').onclick = function () {
 };
 $('aToPay').onclick = attToPayroll;
 $('pImport').onclick = importDialog; $('pAdd').onclick = addLine;
-$('pSave').onclick = async function () { var m = $('pMonth').value; await saveMonth(m, ['DUMEZ', 'WEEKEND']); renderPay(); };
+$('pSave').onclick = async function () { var m = $('pMonth').value; await saveMonth(m, ['DUMEZ', 'WEEKEND', 'OUTSRC']); renderPay(); };
 $('pApprove').onclick = function () { approve(true); }; $('pUnapprove').onclick = function () { approve(false); };
 $('pPrint').onclick = function () { var m = $('pMonth').value, ty = $('pType').value, per = $('pPeriod').value; printRequest(m, S.lines.filter(function (l) { return l.month === m && tyOk(l.type, ty) && perOk(l, per); })); };
 ['bMonth', 'bType', 'bPeriod', 'bStatus', 'bMethod'].forEach(function (id) { $(id).onchange = async function () { BSEL = {}; await ensureMonth($('bMonth').value); renderBank(); }; });
